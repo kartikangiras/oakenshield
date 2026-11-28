@@ -398,7 +398,9 @@ Tried on a copy of this repository against a snapshot shaped like the arena's ex
 | The desk's `getExperimentFlag` call replaced by a plain flag read, which enrols nobody | pass | block (EG002) |
 | What a playbook's fallback side means changed in `playbook.ts` | pass | block (EG006) |
 
-The workflow in `.github/workflows/experiment-guard.yml` has a step for the arena. It runs on this repository's pull requests once the variable `ARENA_FLAGSMITH_ENVIRONMENT` holds the Arena environment's key.
+The same check then ran against the real experiment. On 28 November 2026, with experiment 1687 running in the `Arena` environment, Guard read it from Flagsmith: the rename of `trade_won` was blocked on both lines that declare it (EG001), and the branch that edits a metric's display name and a comment passed. Guard asks Flagsmith for the experiment, its metrics, the flag and its segments. It never asks for results.
+
+The workflow in `.github/workflows/experiment-guard.yml` has a step for the arena. It runs on this repository's pull requests while the variable `ARENA_FLAGSMITH_ENVIRONMENT` holds the Arena environment's key. [Pull request #1](https://github.com/kartikangiras/oakenshield/pull/1) made the same rename while the experiment ran: the `guard` check failed, its comment names both lines and suggests the fix, and the pull request was closed without merging.
 
 ## Controls
 
