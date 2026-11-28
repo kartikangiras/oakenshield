@@ -48,8 +48,11 @@ export interface Brief {
   past: { hours: number; held_hours: number };
   rule: { min_per_arm: number; win_above: number; harm_below: number };
   split: Record<AgentKey, number>;
-  /** The operator's loss limit for the runner. It is not shown to the agents and no playbook can read it. */
-  risk?: Risk;
+  /**
+   * The operator's loss limit for the runner. It is not shown to the agents and no playbook can read it.
+   * `flag` names a Flagsmith flag that can pause every version and serve a tighter limit, never a looser one.
+   */
+  risk?: Risk & { flag?: string };
 }
 
 export interface Usage { ms: number; tokens: { in: number; out: number }; cost: number }

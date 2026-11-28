@@ -19,6 +19,14 @@ export interface Seat {
   enrolled: boolean;
 }
 
+/** What the operator's flag says about the whole arena, whichever version trades a market. */
+export interface Limits {
+  /** False when the flag is off: nothing trades for any version until it is on again. */
+  trading: boolean;
+  /** The loss limit in the flag's value, when it holds one. */
+  max_loss?: number;
+}
+
 export interface Desk {
   seat(market: string): Promise<Seat>;
   event(name: string, market: string, value?: number): void;
@@ -28,6 +36,11 @@ export interface Desk {
   acked(name: string, market: string): boolean;
   /** Whether Flagsmith has accepted this market's exposure. Asking for its seat again sends a new one. */
   exposed(market: string): boolean;
+  /**
+   * The operator's flag, when the arena has one. `read` asks Flagsmith afresh: null when the
+   * environment has no such flag, and it throws when Flagsmith did not answer.
+   */
+  limits?: { flag: string; read(): Promise<Limits | null> };
   close(): Promise<void>;
 }
 
@@ -36,10 +49,19 @@ export interface DeskConfig {
   flag: string;
   /** The planned value of every arm. Names the arm once the experiment is over and the flag serves one value to all. */
   values?: Record<string, string>;
+  /** The operator's flag: off pauses every version, and its value may hold a loss limit. */
+  limits?: string;
   apiUrl?: string;
   eventsUrl?: string;
   /** Hears about every answer of the events API that is not a yes. */
   warn?: (line: string) => void;
+}
+
+/** The flag's value is JSON such as {"max_loss": 450}. Anything else leaves the limit to the brief. */
+export function limitsOf(enabled: boolean, value: unknown): Limits {
+  let max: unknown;
+  try { max = ((typeof value === 'string' ? JSON.parse(value) : value) as { max_loss?: unknown } | null)?.max_loss; } catch { /* not JSON */ }
+  return { trading: enabled, ...(typeof max === 'number' && max > 0 ? { max_loss: max } : {}) };
 }
 
 const quiet = { debug() {}, info() {}, warn() {}, error() {}, fatal() {}, trace() {}, child() { return quiet; } };
@@ -84,6 +106,16 @@ export function flagsmithDesk(c: DeskConfig): Desk {
     flush: () => client.flushEvents(),
     acked: (name, market) => took.has(ackKey(name, market)),
     exposed: market => took.has(ackKey('$flag_exposure', market)),
+    ...(c.limits ? {
+      limits: {
+        flag: c.limits,
+        // The environment's own flags: this one is the same for every market, so no identity is involved.
+        async read() {
+          const flag = (await client.getEnvironmentFlags()).allFlags().find(f => f.featureName === c.limits);
+          return flag ? limitsOf(flag.enabled, flag.value) : null;
+        },
+      },
+    } : {}),
     async close() { await client.flushEvents(); await client.close(); },
   };
 }

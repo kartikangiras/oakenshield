@@ -21,13 +21,16 @@ export interface SkipLine { t: 'skip'; at: string; slug: string; why: string }
 export interface VoidLine { t: 'void'; at: string; slug: string; why: string }
 /** The settled trades whose events Flagsmith has acknowledged. */
 export interface ReportedLine { t: 'reported'; at: string; slugs: string[] }
-/** The loss limit the runner trades under: written before its first trade and whenever it changes. */
-export interface LimitLine { t: 'limit'; at: string; max_loss: number; over: number }
+/** The loss limit the runner trades under: written before its first trade and whenever it changes. `from` names the flag that served it, when one did. */
+export interface LimitLine { t: 'limit'; at: string; max_loss: number; over: number; from?: string }
 /** The loss limit was reached. Nothing new is traded until a person restarts the arena. */
 export interface HaltLine { t: 'halt'; at: string; lost: number; max_loss: number; over: number }
 /** A person restarted the arena after a halt. Losses are counted from here again. */
 export interface ResumeLine { t: 'resume'; at: string; halted_at: string; by: string }
-export type Line = OpenLine | SettleLine | SkipLine | VoidLine | ReportedLine | LimitLine | HaltLine | ResumeLine;
+/** The operator's flag was turned off in Flagsmith. Nothing new is traded until it is on again. */
+export interface PauseLine { t: 'pause'; at: string; flag: string }
+export interface UnpauseLine { t: 'unpause'; at: string }
+export type Line = OpenLine | SettleLine | SkipLine | VoidLine | ReportedLine | LimitLine | HaltLine | ResumeLine | PauseLine | UnpauseLine;
 
 export interface Trade extends OpenLine { settle?: SettleLine; void?: VoidLine; reported?: boolean }
 
@@ -40,6 +43,8 @@ export class Ledger {
   limit: LimitLine | null = null;
   /** Set while the loss limit holds the arena. */
   halted: HaltLine | null = null;
+  /** Set while the operator's flag is off, as the runner last heard it. */
+  paused: PauseLine | null = null;
   /** When a person last restarted the arena; empty when nobody has. */
   since = '';
 
@@ -61,6 +66,8 @@ export class Ledger {
     else if (line.t === 'limit') this.limit = line;
     else if (line.t === 'halt') this.halted = line;
     else if (line.t === 'resume') { this.halted = null; this.since = line.at; }
+    else if (line.t === 'pause') this.paused = line;
+    else if (line.t === 'unpause') this.paused = null;
     else { const tr = this.trades.get(line.slug); if (tr) { if (line.t === 'settle') tr.settle = line; else tr.void = line; } }
   }
 
@@ -107,8 +114,13 @@ export interface ArenaState {
   voided: number;
   first?: string;
   last?: string;
-  /** The loss limit, what the last `over` settled markets have lost against it, and when it stopped the arena. */
-  risk?: { max_loss: number; over: number; lost: number; halted_at?: string };
+  /**
+   * The loss limit, what the last `over` settled markets have lost against it, and when it stopped
+   * the arena. `planned` is the brief's limit, present while the operator's flag serves a tighter one.
+   */
+  risk?: { max_loss: number; over: number; lost: number; halted_at?: string; planned?: number };
+  /** The operator's flag in Flagsmith: when the runner last heard from it, and since when it has paused the arena. */
+  limits?: { flag: string; heard_at?: string; paused_at?: string };
   /** Something the runner wants a reader to know, such as the flag being off. */
   note?: string;
 }
