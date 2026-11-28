@@ -14,7 +14,7 @@ An agent can write a trading strategy in a minute and argue well for it. Arguing
 
 | Part | Path | What it is |
 |---|---|---|
-| **The arena** | `packages/arena`, `arenas/up-or-down` | Two playbooks written by AI agents and a coin paper trade live five minute markets. One Flagsmith experiment with three versions, where one market is one unit, says whether either playbook beats the coin. |
+| **The arena** | `packages/arena`, `arenas/up-or-down`, `arenas/us-large-caps` | Two playbooks written by AI agents and a coin paper trade live five minute markets. One Flagsmith experiment with three versions, where one market is one unit, says whether either playbook beats the coin. Scenarios carry the same arena to US stocks, sector funds and crypto spot, for a desk to run on its own tickers. |
 | **The `flagsmith-duel` Agent Skill** | `skills/flagsmith-duel` | The Flagsmith half of the job for any coding agent and any flag, on the Flagsmith CLI: plan, start, seal, audit, verdict, rollout. One line of JSON per step. |
 | **Experiment Guard** | `packages/guard`, `action.yml` | The referee for code. It blocks pull requests that would silently corrupt a running Flagsmith experiment. |
 | **The first screen duel** | `packages/duel`, `duels/first-screen` | An earlier experiment on the same skill: two agents each wrote a first screen for this project's own dashboard, and experiment 1497 picked between them. |
@@ -76,9 +76,13 @@ The control is a coin because it is the honest baseline. Both sides of a market 
 
 ### The two agents and the coin
 
+The agents have names. **Flagbearer** carries the flag forward: it trades with the move. **Turncoat** changes sides: it trades against the move. The control is the **Coin**. The names are three lines of the brief, and a team that runs its own arena writes its own. In Flagsmith the variations keep the keys `agent_a` and `agent_b` whatever the agents are called, so a new name never touches a running experiment.
+
+The first arena's record and plan were written before the names, so `arenas/up-or-down/record.json` still says Agent A and Agent B.
+
 Both agents are the same model (`opus`, called through the `claude` command with no tools). They get the same fact sheet: how often Up won on 4,608 past markets (25 November 07:30 to 27 November 07:30 UTC, 2026), overall, by day, and split by each of ten price signals. They get opposite convictions, so the experiment tests two ideas and not two samples of one.
 
-| | Agent A: Momentum | Agent B: Reversal |
+| | Flagbearer: momentum | Turncoat: reversal |
 |---|---|---|
 | The conviction it was given | Short moves continue. Large orders are worked over minutes, and other traders chase what just moved, so the next five minutes tend to look like the last five. Trade with the recent move, and trust it more when it is broad, fresh and backed by volume. | Short moves overshoot. Most of a sharp five minute move is noise and thin liquidity, and it comes back once the pressure is gone. Trade against the recent move, hardest when it is stretched, late and unsupported by the wider market. |
 | Its playbook | Measured momentum, broad tape v3 | Fade the stretch, trimmed |
@@ -91,7 +95,7 @@ The coin was right on 50.5% of the same 48 hours (2,329 of 4,608) and on 50.8% o
 
 The playbooks in plain words. The first rule that fits makes the call.
 
-| | Agent A, when | Call |
+| | Flagbearer, when | Call |
 |---|---|---|
 | 1 | Bitcoin's 15 minute change is at least 0.21% | Down |
 | 2 | The 5 minute change is from 0.04% to 0.15%, and Bitcoin's 15 minute change is at least −0.04% | Up |
@@ -99,7 +103,7 @@ The playbooks in plain words. The first rule that fits makes the call.
 | 4 | The 5 minute change is under −0.13% | Down |
 | | Otherwise | Up |
 
-| | Agent B, when | Call |
+| | Turncoat, when | Call |
 |---|---|---|
 | 1 | The 5 minute change is at most −0.37%, and volume against the hour's average is at least 1.5× | Up |
 | 2 | Bitcoin's 15 minute change is at least 0.21% | Down |
@@ -115,8 +119,8 @@ A playbook is data, not code. It is one JSON object: an ordered list of at most 
 Eight model calls, 67 seconds, 50,696 tokens (40,576 in and 10,120 out). The record keeps every answer.
 
 - **Two proposals.** The referee rejected each agent's first playbook and sent it back once. The second drafts passed: "Measured momentum, broad tape v2" with 5 rules, right on 54.2% of the past markets, and "Fade the stretch" with 7 rules, right on 52.4%.
-- **Two attacks.** Each agent got the other's playbook with its score on the past markets, rule by rule. Agent A on its rival: "Rules 3, 4, 5 and 7 each lost on past data: 44.9% of 296, 34.7% of 49, 47.3% of 112 and 47.3% of 476. That is 933 calls below 50%, worse than a coin." Agent B on its rival: "Strip out rule 1, which both playbooks share, and the momentum rules lose". Both conceded the same point: the strongest signal on the fact sheet is that Up won only 44.0% of the 904 markets that followed a Bitcoin rise of at least 0.21% in 15 minutes. Both playbooks carry that rule, and for the momentum agent it is a call against the move.
-- **Two revisions.** Agent A dropped one rule: "I dropped rule 5 (own 15m run-up -> down), which was right only 47.0% in-sample and faded a move against my own momentum conviction". Agent B cut its fades: "I dropped the four fade rules that lost on past data (15m run, 5m spike, up streak, last-minute pop)". Both finalists are the revised playbooks.
+- **Two attacks.** Each agent got the other's playbook with its score on the past markets, rule by rule. Flagbearer on its rival: "Rules 3, 4, 5 and 7 each lost on past data: 44.9% of 296, 34.7% of 49, 47.3% of 112 and 47.3% of 476. That is 933 calls below 50%, worse than a coin." Turncoat on its rival: "Strip out rule 1, which both playbooks share, and the momentum rules lose". Both conceded the same point: the strongest signal on the fact sheet is that Up won only 44.0% of the 904 markets that followed a Bitcoin rise of at least 0.21% in 15 minutes. Both playbooks carry that rule, and for the momentum agent it is a call against the move.
+- **Two revisions.** Flagbearer dropped one rule: "I dropped rule 5 (own 15m run-up -> down), which was right only 47.0% in-sample and faded a move against my own momentum conviction". Turncoat cut its fades: "I dropped the four fade rules that lost on past data (15m run, 5m spike, up streak, last-minute pop)". Both finalists are the revised playbooks.
 - **The day nobody saw.** The newest 2,304 markets (27 November 07:30 to 28 November 07:30 UTC) were held back from both agents and scored after the last revision. There the playbooks were right 50.8% and 50.4% of the time, and the coin 50.8%. The 54.5% and 55.3% belong to the hours the playbooks were fitted to. So the result to expect, before the first live market, is that the coin stays, and both agents say as much in their own hypotheses. The two playbooks make the same call on 71.1% of the held back markets.
 
 ### The experiment in Flagsmith
@@ -163,15 +167,15 @@ Each agent's prediction is scored by its mean absolute error against the observe
 
 **TODO(result): not run yet.** This section is written once, after the verdict is read. Until then there is no result, and every number above is from before the start.
 
-| | Coin (control) | `agent_a`, Momentum | `agent_b`, Reversal |
+| | Coin (control) | Flagbearer (`agent_a`) | Turncoat (`agent_b`) |
 |---|---|---|---|
 | Markets (Flagsmith's exposures) | TODO(result) | TODO(result) | TODO(result) |
 | Trade won | TODO(result) | TODO(result) | TODO(result) |
 | Chance to beat the coin (Flagsmith) | | TODO(result) | TODO(result) |
 | Trade placed (guardrail) | TODO(result) | TODO(result) | TODO(result) |
 | Paper profit per market, mean (watched) | TODO(result) | TODO(result) | TODO(result) |
-| Predicted by Agent A before the start | 50% | 52% | 51% |
-| Predicted by Agent B before the start | 50% | 51.5% | 52% |
+| Predicted by Flagbearer before the start | 50% | 52% | 51% |
+| Predicted by Turncoat before the start | 50% | 51.5% | 52% |
 
 - The experiment's number, its start and its end: TODO(result)
 - The verdict in one sentence (`why` in `duel.verdict.json`): TODO(result)
@@ -190,6 +194,126 @@ Each agent's prediction is scored by its mean absolute error against the observe
 - **Both agents are one model.** They differ only in the conviction they were given.
 - **Not financial advice.** Nothing in this repository is.
 - **Approvals are a convention**, as described below.
+
+## Other markets: scenarios for a desk or a team
+
+The arena is not tied to Polymarket or to crypto. A venue is one driver: where the prices come from, what a paper trade costs and how it settles. The flag, the split, the rule, the loss limit and the approvals stay the same around it. A scenario is a brief that is ready to run, and `init` writes one into a new folder for a team to edit.
+
+```bash
+npm run arena -- scenarios
+npm run arena -- init arenas/my-desk --scenario us-large-caps --assets aapl,msft,nvda,amzn
+```
+
+| Scenario | Markets | A paper trade | Loss limit | How it runs |
+|---|---|---|---|---|
+| `crypto-up-or-down` | Polymarket's five minute "Up or Down" contracts on eight crypto assets | 10 dollars, filled from the real order book and settled by Polymarket | 600 dollars over 100 markets | Live, around the clock. The experiment above |
+| `us-large-caps` | Five minute positions in eight large US stocks (aapl, msft, nvda, amzn, googl, meta, tsla, jpm). SPY leads | 10,000 dollars long or short, 0.01% a side | 1,800 dollars over 100 markets | A replay of recorded sessions, or the live session on a market day |
+| `us-sectors` | Five minute positions in eight sector funds (xlk, xlf, xle, xlv, xly, xlp, xli, xlu). SPY leads | 10,000 dollars long or short, 0.01% a side | 1,100 dollars over 100 markets | The same |
+| `crypto-spot` | Five minute positions in eight crypto assets at Binance's spot prices. Bitcoin leads | 1,000 dollars long or short, 0.02% a side | 300 dollars over 100 markets | Live, around the clock |
+
+Every arena is a folder under `arenas/` with its own flag in its own Flagsmith environment, so one team can run several side by side. The dashboard lists them and shows each at `/app/#/arena/<folder>`.
+
+### What a team changes
+
+All of it is in `brief.json`. Nothing below needs a code change except a new price feed.
+
+| What | Where in the brief |
+|---|---|
+| The assets and the leader whose moves every playbook may read | `venue.assets`, `venue.leader`, or `--assets` at `init` |
+| The stake and what a trade costs a side | `venue.stake`, `venue.cost_bps` |
+| The agents: what each is called, its stance and the conviction it argues from. What the control is called | `agents.agent_a` and `agents.agent_b`, each with `name`, `stance` and `conviction`. `control.name` |
+| The rule: the sample per version and the chance a winner must clear | `rule.min_per_arm`, `rule.win_above`, `rule.harm_below` |
+| The loss limit and the operator's flag | `risk.max_loss`, `risk.over`, `risk.flag` |
+| Where the experiment lives in Flagsmith | `project`, `flag`, `environment` |
+| The price feed | `venue.source`: `binance` or `yahoo`. A desk's own feed is one driver, the `VenueDriver` interface in `packages/arena/src/venue.ts`: candles, a quote and a settlement |
+
+A team that wants to test trend following against its own mean reversion idea, or two risk models against each other, writes the two convictions in its own words. The variation keys in Flagsmith stay `agent_a` and `agent_b`.
+
+### A position instead of a contract
+
+On Polymarket a share pays a dollar or nothing. On the other three venues the trader holds a position for the five minutes: long when the playbook says Up, short when it says Down. The position opens at the close of the minute that ends as the market opens, closes at the close five minutes later, and pays the brief's cost on each side. The market still resolves Up or Down, a tie is Up, and `trade_won` still counts right calls, so the experiment and its rule do not change. The watched metric matters more here: a right call on a small move loses money after costs, and paper profit per market shows it.
+
+The playbooks use the same language with the venue's own assets. On a stock venue the two leader signals follow SPY (`lead_ret_5m` and `lead_ret_15m`) the way they follow Bitcoin on a crypto venue. The session is the regular one in New York. The first market opens at 10:35 and the last at 15:55, which gives 65 windows and 520 markets a day on eight stocks.
+
+### Stocks run as a replay of recorded sessions
+
+An exchange is open six and a half hours on a weekday, so a stock scenario starts as a replay. The brief names the recorded sessions (`venue.replay`) and `npm run arena -- replay` walks them in order. It is still a whole Flagsmith experiment. For every recorded market the runner asks Flagsmith who trades it, Flagsmith records the exposure, each outcome goes to Flagsmith as an event, the loss limit stops every version at the recorded market where it trips, and the same rule reads the result once. Only the prices are from the past, and everything a replay produces is labelled a replay of recorded sessions.
+
+Three rules keep a replay honest.
+
+- **The agents never see the sessions of the experiment.** The fact sheet ends where the replay begins: a brief whose `past.end` is later than `venue.replay.from` is refused. The newest days before that are held back from both agents, as in the first arena.
+- **A rehearsal never trades them either.** `replay --dry` trades the held back days, which the record already scores, and not the sessions of the experiment. Nobody knows the experiment's result before Flagsmith is read once.
+- **A market is dropped before anyone is asked.** A recorded market with no price at its open or at its end is skipped before Flagsmith is asked who trades it.
+
+With `venue.replay` taken out, the same brief is a live arena for the next session, and `npm run arena -- run` waits for the exchange to open.
+
+### The second arena: US large caps
+
+`arenas/us-large-caps` is the first scenario written out: the brief from `init`, the whole debate (`record.json`) and the plan (`duel.json`). **It is ready to start and has not been started. No experiment exists for it in Flagsmith, and there is no result.** The plan step read Flagsmith and reports what the start would do: make the environment `Large caps`, the flag `trader_large_caps` with both variations, the three metrics and the experiment. A person approves that on their own terminal.
+
+Both agents are `opus`. They saw 5,442 past markets from the sessions of 2 to 16 November 2026, where Up won 48.7%. The 2,080 markets of 17 to 20 November were held back. The experiment would replay the recorded sessions from 23 November on, which no agent and no rehearsal has seen.
+
+| | Flagbearer: momentum | Turncoat: reversal |
+|---|---|---|
+| Its playbook | Follow the last five minutes | Fade the stretch, back the dip |
+| Its hypothesis, in its own words | "Five minute direction is close to a coin flip; following the last five minutes will land near 49-50%, and neither playbook is likely to clear 95% confidence after 240 markets." | "Fading stretched drops and SPY dips while defaulting down after rises edges past the coin by a point or two out of sample, not enough for 95% at 240 markets." |
+| Its predicted right calls: coin, Flagbearer, Turncoat | 50%, 49%, 51% | 50%, 49.5%, 51% |
+| Right calls on the sessions it saw | 48.8% (2,653 of 5,442) | 53.5% (2,913 of 5,442) |
+| Right calls on the sessions held back | 48.0% (999 of 2,080) | 50.9% (1,059 of 2,080) |
+
+The coin was right on 49.3% of the sessions the agents saw (2,684 of 5,442) and on 51.7% of the sessions held back (1,075 of 2,080), which is more than either playbook. The two playbooks make the same call on 20.7% of the held back markets, so this arena tests two ideas that really differ. The debate took seven model calls, 53 seconds and 49,105 tokens (40,978 in and 8,127 out).
+
+The debate went against momentum. Turncoat's attack: "Rule 4 (ret_5m>=0 -> up) carries 2035 markets and was right 47.5%." Flagbearer answered by dropping its filters and keeping the plain bet: "I kept the plain momentum bet rather than tune a reversal book to past noise." It then predicted 49% for itself. An agent that forecasts its own loss is the record working as intended: the conviction was given, the forecast is its own.
+
+| | Flagbearer, when | Call |
+|---|---|---|
+| 1 | The 5 minute change is at most −0.27%, and volume against the hour's average is at least 1.5× | Down |
+| 2 | The 5 minute change is 0% or more | Up |
+| | Otherwise | Down |
+
+| | Turncoat, when | Call |
+|---|---|---|
+| 1 | The 5 minute change is at most −0.27%, and volume against the hour's average is under 1.5× | Up |
+| 2 | The 5 minute change is at least 0.27%, and volume against the hour's average is at least 1.5× | Down |
+| 3 | SPY's 5 minute change is under −0.06% | Up |
+| 4 | The hour (UTC) is 15 or earlier, which is the first 25 minutes of the session | Up |
+| 5 | The 5 minute change is under −0.11% | Up |
+| 6 | The 15 minute change is under −0.2% | Up |
+| | Otherwise | Down |
+
+A rehearsal without Flagsmith (`replay --dry`) traded the four held back sessions, 2,080 markets split by a hash of their name, in a few seconds:
+
+| | Coin | Flagbearer | Turncoat |
+|---|---|---|---|
+| Markets | 711 | 662 | 707 |
+| Right calls | 51.1% (363) | 48.6% (322) | 52.3% (370) |
+| Paper profit after costs, dollars | −824.00 | −2,248.09 | −228.80 |
+
+Every version lost paper money. A round trip costs 2 dollars and half of the five minute moves of these stocks are worth between 4 and 18 dollars on the position, so a trader needs a real edge to pay its costs, and a coin has none. These are the held back sessions the record already scores. They are not the experiment.
+
+### The replay rehearsed against Flagsmith
+
+The replay's whole path ran once against real Flagsmith in a disposable environment: experiment 1776 in `Duel rehearsal`, on the flag `trader_replay_rehearsal`, with 60 markets per version, two playbooks from a separate debate on earlier sessions, and the recorded session of 17 November. Plan, approval, start, replay, verdict and the second reading all ran from the commands above. A script typed the approval there in place of a person, which only a disposable environment allows.
+
+- Flagsmith dealt 184 recorded markets in 49 seconds: 60 to the coin, 60 to `agent_a` and 64 to `agent_b`. Every exposure and every outcome was confirmed before the replay said the result could be read.
+- The verdict, read four minutes later: the coin 53.3%, `agent_a` 38.3% with a 2.8% chance to beat the coin, `agent_b` 54.7% with a 55.9% chance. Neither cleared 95%, so the coin stays.
+- The second reading agrees with Flagsmith. It redraws whole five minute windows 10,000 times from the trade log and puts `agent_a` ahead of the coin in 6.2% of the draws and `agent_b` in 55.6%.
+
+It is a rehearsal of the plumbing on one session, and its numbers say nothing about the playbooks in `arenas/us-large-caps`.
+
+### How the loss limits were sized
+
+A coin has no edge, so its worst stretch is what chance alone does. For each scenario a coin with 400 different seeds traded the scenario's past markets, 780 at a time as an experiment does, and the worst loss over any 100 settled markets in a row was noted. The limit sits where fewer than one of those runs in a thousand lost more: 1,800 dollars for the large caps (the 99.9th percentile was 1,724), 1,100 for the sector funds (1,043) and 300 for crypto spot (218). A version that trips its limit is losing in a way chance does not explain.
+
+The same measurement set the cost of a trade on crypto spot. Half of the five minute moves there are worth between 40 cents and 1.70 dollars on a 1,000 dollar position. At a retail rate of 0.1% a side a round trip would cost 2 dollars and nothing could win, so the scenario charges 0.02% a side, a large desk's rate, and says so in its brief.
+
+### What the scenarios do not show yet
+
+- **The stock feed is a demonstration feed.** One minute prices come from Yahoo's public chart data, which is unofficial and keeps 30 days. A desk replaces it with its own feed by writing one driver.
+- **The live stock session has not run.** US exchanges are closed for the weekend as this is written, on 28 November 2026. The live path is the one `crypto-spot` trades with, plus the exchange's hours. It was rehearsed live on crypto spot only: 24 positions over three windows on 28 November 2026, without Flagsmith and with sample playbooks, all opened and closed at Binance's prices.
+- **A position fills at the recorded close.** There is no slippage, no market impact and no cost of borrowing a stock to short it. 10,000 dollars is small against a minute's volume in these stocks. A larger stake is not.
+- **`us-sectors` and `crypto-spot` are briefs.** Their costs and limits are measured, and neither has been debated or run as an experiment.
+- **A replay is not a live run.** It shows what the playbooks would have called on sessions they never saw, dealt and judged by Flagsmith. It does not show a feed that is late or a session that has not happened yet.
 
 ## How it uses Flagsmith
 
@@ -225,7 +349,8 @@ npm run arena -- run --dry --windows 3
 
 echo "FLAGSMITH_API_KEY=<organisation API key>" >> .env
 
-# 1 to 3: write a brief (copy arenas/up-or-down/brief.json), then let the agents argue
+# 1 to 3: write a brief from a scenario (npm run arena -- scenarios lists them), then let the agents argue
+npm run arena -- init arenas/my-arena --scenario crypto-spot
 npm run arena -- debate arenas/my-arena --model opus
 npm run arena -- show arenas/my-arena
 
@@ -237,6 +362,10 @@ npm run arena -- start arenas/my-arena --approve <code>
 # 5 and 6: the runner trades every market with whatever the flag serves
 npm run arena -- run arenas/my-arena
 npm run arena -- audit arenas/my-arena
+
+# 5 and 6 for a stock scenario: the recorded sessions instead of the live market
+npm run arena -- replay arenas/my-arena --dry        # the held back sessions, without Flagsmith
+npm run arena -- replay arenas/my-arena              # the experiment: Flagsmith deals every recorded market
 
 # 7 and 8
 npm run arena -- verdict arenas/my-arena
