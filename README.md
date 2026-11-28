@@ -259,6 +259,53 @@ Without a folder the commands use `arenas/up-or-down`. The brief names the Flags
 
 To see the Arena page, run `npm run demo` and open `http://127.0.0.1:8787/app/#/arena` (`OAKENSHIELD_ARENA_DIR` points the server at another arena's folder). When the dashboard is hosted elsewhere, set `ARENA_PUSH_URL` to its `/api/arena/state` address and `OAKENSHIELD_TOKEN` to its token, and the runner sends the state and the arena's files there after every change.
 
+### On a host instead of a laptop
+
+The runner is one Node process with no local state beyond its own files, so it can trade from a container as well as from a terminal. Three things make that work.
+
+| | |
+|---|---|
+| **A place for its files** | `ARENA_DATA_DIR` names the directory for the trade log, the state, the restarts and the lock. On a host that replaces its disk with every deploy, that is where the volume is mounted. The arena's own directory keeps what is committed: brief, record, plan, seal, verdict. `resume` and `check` read the same place. |
+| **A lock that survives a handover** | The lock names the runner's process and machine, and the runner touches it twice a minute. A new container that finds the lock of the one before it waits until that lock has been quiet for three minutes, then trades. A second runner on the same machine is refused at once. |
+| **An answer for the health check** | `run --serve` answers `GET /api/health` on `PORT` with the last lines the runner said. It takes nothing in and serves no file. |
+
+`npm start` picks the role from one variable, so the same build serves the dashboard or trades the arena:
+
+| Env | Default | |
+|---|---|---|
+| `OAKENSHIELD_ROLE` | | `runner` makes `npm start` run `arena run --serve` in place of the dashboard's server |
+| `ARENA_DATA_DIR` | the arena's directory | Where the runner keeps its trade log, state, restarts and lock |
+| `ARENA_RUN_ARGS` | | Added to the runner's command, for a rehearsal on the host: `--dry --windows 2` |
+| `ARENA_PUSH_URL`, `OAKENSHIELD_TOKEN` | | The dashboard's `/api/arena/state` address and its token |
+| `PORT`, `HOST` | `8788`, `127.0.0.1` | Where the health check listens. A host usually sets `PORT` and needs `HOST=0.0.0.0` |
+
+The runner needs no organisation API key: it reads flags and sends events with the environment's client side key, which the seal carries. Keep the organisation key on the machine where a person approves the start and the rollout.
+
+On Railway, for example, with the arena started from your own machine first so that the upload carries `duel.seal.json`:
+
+```bash
+railway add --service arena-runner
+railway volume add --service arena-runner --mount-path /data
+railway variable set --service arena-runner --skip-deploys OAKENSHIELD_ROLE=runner ARENA_DATA_DIR=/data HOST=0.0.0.0 \
+  ARENA_PUSH_URL=https://<your dashboard>/api/arena/state OAKENSHIELD_TOKEN=<its token>
+railway up --service arena-runner --ci
+
+# After a halt, a person restarts it in a terminal on the host
+railway ssh --service arena-runner
+ARENA_DATA_DIR=/data npm run arena -- resume
+
+# After the verdict was read on your machine, deploy again so the host has duel.verdict.json
+railway up --service arena-runner --ci
+
+# The trade log lives on the volume. Bring it home for the second reading and for the commit
+railway ssh --service arena-runner cat /data/trades.jsonl > arenas/my-arena/trades.jsonl
+railway ssh --service arena-runner cat /data/state.json > arenas/my-arena/state.json
+```
+
+One arena, one runner. The lock guards one trade log, so it cannot stop a laptop and a host from trading the same experiment at once, each with a log of its own. Pick one place before the start and stay there.
+
+This path has been rehearsed on one machine the way a host runs it, not yet on a host. On 28 November 2026, `OAKENSHIELD_ROLE=runner npm start` with a data directory of its own traded one five minute window of live markets in a disposable Flagsmith environment: seven trades opened, settled and reported from the data directory, with the health check answering throughout. In a dry run the same command stopped cleanly on the SIGTERM a host sends on a deploy and left no lock behind.
+
 ## The `flagsmith-duel` Agent Skill
 
 The Flagsmith half of both experiments is an [Agent Skill](https://agentskills.io): one job from plan to rollout, for any coding agent and any flag, on the Flagsmith CLI. It is not tied to trading or to screens. A version's value is any text or JSON, so it settles a disagreement about a message, a price, a screen or a trading playbook the same way.
@@ -365,7 +412,7 @@ The guards above keep the experiment honest. The controls below keep the run its
 | **Heartbeat** | The runner publishes its state at least once a minute. The Arena page shows that the runner is live, and after three quiet minutes it says when the runner was last heard. |
 | **Fixed sample, read once** | 240 markets per version, set before the start. Outcomes are not fetched before that, and the first verdict is kept. |
 | **Caps on every market** | 10 paper dollars a market and no more. A market is skipped, before any version is asked, when a side costs more than 65 cents a share or the order book is too thin for the stake. |
-| **One runner** | A lock file beside the trade log (`runner.lock`) keeps a second runner from trading the same markets twice. |
+| **One runner** | A lock beside the trade log (`runner.lock`) names the runner's process and machine, and the runner touches it twice a minute. A second runner on the same machine is refused. On a host, a new container waits until the lock of the one before it has been quiet for three minutes. See "On a host instead of a laptop". |
 | **Pull requests** | While the experiment runs, Experiment Guard blocks a pull request that renames the flag or an event in the brief, removes the flag read, or changes a playbook file. See "What guards the run". |
 
 **How the loss limit was sized.** The limit is there to catch a broken playbook or a broken feed, not ordinary bad luck. On 96 hours of past markets we simulated 4,000 runs of 720 markets with the plan's three traders. The worst stretch of 100 markets in any run lost 554 paper dollars. In one run out of 100 the worst stretch lost 455 or more, and in a typical run it lost 284. A loss of 600 over 100 markets means 21 or fewer right calls out of 100.
