@@ -4,12 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { after, before, describe, it } from 'node:test';
-import { loadScenarioSet } from '@oakenshield/guard';
 import { createApp } from '../src/app.ts';
-import { ExperimentService } from '../src/experiments.ts';
-import { Store } from '../src/store.ts';
 
-const scenarios = loadScenarioSet();
 const root = mkdtempSync(join(tmpdir(), 'arenas-'));
 const put = (id: string, file: string, body: unknown) => {
   mkdirSync(join(root, id), { recursive: true });
@@ -19,12 +15,7 @@ let base = '';
 let close: () => void;
 
 before(async () => {
-  const experiments = new ExperimentService({ mode: 'demo', config: scenarios.config, demoFiles: scenarios.baseFiles });
-  await experiments.refresh();
-  const { server } = createApp({
-    store: new Store(null), experiments, scenarios, baseConfig: scenarios.config, ingestToken: 'secret',
-    arenaDir: join(root, 'up-or-down'),
-  });
+  const { server } = createApp({ ingestToken: 'secret', arenaDir: join(root, 'up-or-down') });
   await new Promise<void>(r => server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   close = () => server.close();
