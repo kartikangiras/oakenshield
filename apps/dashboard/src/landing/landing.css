@@ -30,7 +30,7 @@ h1, h2, h3, p, ol, ul, dl, dd, figure, pre { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 img, svg { display: block; }
 a { color: inherit; }
-code, .mono { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.875em; }
+code { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.875em; }
 h1, h2, h3 { text-wrap: balance; }
 p, dd, li, summary { text-wrap: pretty; }
 :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; border-radius: 4px; }
@@ -261,7 +261,7 @@ p, dd, li, summary { text-wrap: pretty; }
 .t-name { font-weight: 600; }
 .t-what { color: var(--muted); }
 
-/* Three guards */
+/* The guards */
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .card { padding: 32px; border-radius: 24px; background: var(--paper); border: 1px solid var(--line); transition: transform 700ms var(--ease), box-shadow 700ms var(--ease); }
 .card:hover { transform: translateY(-4px); box-shadow: 0 24px 48px rgba(120, 60, 40, 0.08); }
@@ -271,18 +271,6 @@ p, dd, li, summary { text-wrap: pretty; }
 .note { margin-top: 24px; padding: 32px; border-radius: 24px; background: var(--cream-2); border: 1px solid var(--line); }
 .note h3 { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
 .note p { max-width: 880px; margin-top: 8px; color: var(--ink-2); }
-
-.two-col { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; }
-.two-col > * { min-width: 0; }
-.two-col .section-head { margin-bottom: 0; }
-.two-col .section-head .sub-title { margin-bottom: 0; }
-.rules { display: grid; gap: 8px; }
-.rules li { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); }
-.rule-id { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 14px; line-height: 20px; color: var(--muted); }
-.sev { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; line-height: 16px; padding: 2px 8px; border-radius: 9999px; }
-.sev-block { background: #fbdccb; color: #9c3a15; }
-.sev-warn { background: #f4e7c2; color: #74550f; }
-.sev-read { background: var(--cream-2); color: var(--ink-2); }
 
 /* The experiment: the two agents and their playbooks */
 .agents { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -318,20 +306,11 @@ p, dd, li, summary { text-wrap: pretty; }
 .result h3 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
 .result-meta { margin-top: 4px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 14px; line-height: 20px; color: var(--lilac); }
 .verdict { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 14px; line-height: 20px; padding: 4px 16px; border-radius: 9999px; background: rgba(255, 176, 122, 0.16); color: #ffc49b; border: 1px solid rgba(255, 176, 122, 0.3); }
-.result table { width: 100%; margin-top: 24px; border-collapse: collapse; }
-.result th, .result td { padding: 12px 0 12px 16px; text-align: right; border-top: 1px solid rgba(255, 255, 255, 0.14); }
-.result th:first-child { padding-left: 0; text-align: left; }
-.result thead th { border-top: 0; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--lilac); vertical-align: bottom; }
-.result tbody th { font-weight: 400; }
-.result tbody td { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 14px; line-height: 24px; white-space: nowrap; }
-.result .won th, .result .won td { font-weight: 600; color: #ffc49b; }
 .result-why { max-width: 680px; margin-top: 24px; font-size: 18px; line-height: 28px; }
 .result .text-link { color: #ffc49b; }
-.result.first { margin-top: 0; }
 .result-notes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 32px; padding-top: 32px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
 .result-notes dt { font-size: 14px; line-height: 20px; font-weight: 600; color: #ffc49b; }
 .result-notes dd { margin-top: 4px; font-size: 14px; line-height: 20px; color: #e6d6ea; }
-.result-caveat { max-width: 680px; margin-top: 32px; font-size: 14px; line-height: 20px; color: var(--lilac); }
 
 /* The Agent Skill */
 .section-head:has(+ .install-block) { margin-bottom: 32px; }
@@ -351,9 +330,16 @@ p, dd, li, summary { text-wrap: pretty; }
 .copy svg { width: 16px; height: 16px; fill: currentColor; }
 .copy .done-ico, .copy.copied .copy-ico { display: none; }
 .copy.copied .done-ico { display: block; }
-.cmds li { grid-template-columns: 72px 1fr auto; }
+.two-col { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; }
+.two-col > * { min-width: 0; }
+.cmds { display: grid; gap: 8px; }
+.cmds li { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line); }
 .cmds code { font-size: 14px; line-height: 20px; color: var(--ink); }
 .cmds li > span:nth-child(2) { color: var(--ink-2); }
+/* Whether a command only reads Flagsmith or changes it */
+.does { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; line-height: 16px; padding: 2px 8px; border-radius: 9999px; }
+.does-write { background: #fbdccb; color: #9c3a15; }
+.does-read { background: var(--cream-2); color: var(--ink-2); }
 .stats { display: grid; gap: 16px; }
 .stats div { display: grid; grid-template-columns: 112px 1fr; align-items: baseline; gap: 16px; }
 .stats dd { order: -1; font-size: 36px; line-height: 40px; font-weight: 600; letter-spacing: -0.03em; }
@@ -448,10 +434,8 @@ p, dd, li, summary { text-wrap: pretty; }
   .agent-body { padding: 16px; }
   .screen { padding: 16px; }
   .result { margin-top: 48px; padding: 24px 16px; }
-  .result th, .result td { padding-left: 8px; }
-  .result tbody td { font-size: 12px; }
-  .rules li { grid-template-columns: 1fr auto; gap: 4px 16px; }
-  .rule-id, .cmds code { grid-column: 1 / -1; }
+  .cmds li { grid-template-columns: 1fr auto; gap: 4px 16px; }
+  .cmds code { grid-column: 1 / -1; }
   .install { padding-left: 16px; }
   .sub > .install code { white-space: pre-wrap; }
   .footer-row { flex-direction: column; align-items: flex-start; }

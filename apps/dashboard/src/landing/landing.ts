@@ -1,8 +1,8 @@
 /*
- * Landing page behaviour: the island menu, the arena in the hero, scroll reveals, the current
- * section in the nav, the tagline that lights up word by word, and the copy button. No Flagsmith here:
- * an experiment only enrols a visitor who opens /app/ with no page in the link, and every link on this
- * page names a page.
+ * Landing page behaviour: the island menu, the arena in the hero, the state of each scenario, scroll
+ * reveals, the current section in the nav, the tagline that lights up word by word, and the copy
+ * buttons. The page reads this site's own server and nothing else: it sends no events and keeps
+ * nothing in the browser.
  */
 import type { AgentKey } from '../../../../packages/arena/src/agents.ts';
 import type { ArenaRecord } from '../../../../packages/arena/src/debate.ts';
@@ -35,7 +35,7 @@ if (navWrap && burger && menu) {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 }
 
-// The arena, from the files the dashboard's Arena page reads (GET /api/arena). The page ships with
+// The arena, from the files the dashboard reads (GET /api/arena). The page ships with
 // the debate's numbers written in; they are filled again from the record, so the two cannot drift.
 // Once a person has started the experiment and markets have settled, the hero card replays them:
 // one dot per market, in the order they settled. Before that it shows the backtest and the rule.
@@ -80,7 +80,7 @@ function fill(record: ArenaRecord, leader?: string) {
     const value = values[el.dataset.fill ?? ''];
     if (value !== undefined) el.textContent = value;
   }
-  // The playbooks, in the same words the Arena page uses.
+  // The playbooks, in the same words the dashboard uses.
   for (const list of document.querySelectorAll<HTMLElement>('[data-rules]')) {
     const playbook = finalists[list.dataset.rules as AgentKey]?.playbook;
     if (!playbook) continue;
@@ -107,7 +107,11 @@ function showArena(view: ArenaView | null) {
   fill(record, view?.venue?.leader);
   // Until a person has started the experiment, anything else in the directory is a rehearsal.
   const seal = view?.seal as Seal | null;
-  if (!seal?.started_at) return;
+  const status = one('[data-arena-status]');
+  if (!seal?.started_at) {
+    if (status) status.textContent = 'Waiting for a person to start it';
+    return;
+  }
   const state = (view?.state ?? null) as ArenaState | null;
   const verdict = (view?.verdict ?? null) as Verdict | null;
   const name = (k: string) => nameOf(names, k);
@@ -117,7 +121,6 @@ function showArena(view: ArenaView | null) {
   const result = decided ? (winner ? `${name(winner)} wins` : 'The coin stays') : verdict ? 'Void' : `${count(settled)} markets settled`;
 
   say('[data-arena-meta]', `Experiment ${seal.experiment} in Flagsmith · Paper money`);
-  const status = one('[data-arena-status]');
   const stage = one('[data-arena-viz]');
   if (state && settled && stage) {
     stage.replaceChildren();
@@ -158,6 +161,7 @@ fetch('/api/arena', { headers: { accept: 'application/json' } })
   .catch(() => {});
 
 // The scenarios: each says how far the arena of that name has come, and nothing when there is none.
+// Without the server the first one keeps its plain link to the arena.
 function showScenes(arenas: ArenaSummary[]) {
   for (const el of document.querySelectorAll<HTMLElement>('[data-scene]')) {
     const arena = arenas.find(a => a.id === el.dataset.scene);
