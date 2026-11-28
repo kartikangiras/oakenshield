@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Ask } from '@oakenshield/duel';
+import type { Ask } from '../src/llm.ts';
 import { debate, planOf } from '../src/debate.ts';
 import type { Brief } from '../src/agents.ts';
 import { factSheet } from '../src/history.ts';

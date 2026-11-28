@@ -4,8 +4,8 @@
  * one JSON object: it writes a playbook, attacks, revises and predicts, and can do nothing else.
  * It never sees a key, a market or the held out data.
  */
-import { jsonIn } from '@oakenshield/duel';
-import type { Ask, Reply } from '@oakenshield/duel';
+import { jsonIn } from './llm.ts';
+import type { Ask, Reply } from './llm.ts';
 import { LIMITS, OPS, SIGNALS, describe, parsePlaybook, review, tape } from './playbook.ts';
 import type { Language, Playbook, Problem, Situation, Tape } from './playbook.ts';
 import type { Risk } from './runner.ts';

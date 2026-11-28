@@ -3,7 +3,7 @@
  * one revision each, the referee's check on every playbook, and its score on the day of markets
  * no agent saw. Nothing here touches Flagsmith or a market.
  */
-import type { Ask } from '@oakenshield/duel';
+import type { Ask } from './llm.ts';
 import { AGENT_KEYS, agentsOf, attack, languageOf, propose, revise, rivalOf } from './agents.ts';
 import type { Agent, AgentKey, Attack, Brief, Proposal, Revision } from './agents.ts';
 import { factSheet } from './history.ts';

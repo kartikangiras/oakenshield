@@ -31,7 +31,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
-import { claude } from '@oakenshield/duel';
+import { claude } from './llm.ts';
 import { AGENT_KEYS, languageOf, namesOf, rivalOf, tapeText } from './agents.ts';
 import type { Brief } from './agents.ts';
 import { check } from './check.ts';

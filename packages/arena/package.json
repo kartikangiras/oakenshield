@@ -16,8 +16,7 @@
     "node": ">=22.18"
   },
   "dependencies": {
-    "@flagsmith/nodejs": "^9.5.0",
-    "@oakenshield/duel": "0.1.0"
+    "@flagsmith/nodejs": "^9.5.0"
   },
   "scripts": {
     "test": "node --test \"test/**/*.test.ts\"",
