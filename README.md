@@ -8,9 +8,9 @@ The proof is a trading arena. Two AI agents each write a trading playbook. A coi
 
 An agent can write a trading strategy in a minute and argue well for it. Arguing does not settle whether it beats a coin. Oakenshield gives two agents the same fact sheet and opposite convictions: one trades with the recent move, the other against it. Each writes a playbook and attacks the other's. Then the argument stops: both playbooks and a coin trade Polymarket's live five minute crypto markets in one Flagsmith experiment, and Flagsmith deals every market to one of the three at random. All of it is paper trading. No order is ever placed, and there is no account, wallet or key. The agents hold no credentials. Nothing starts and nothing rolls out without a person's yes.
 
-![The Arena page before the start: both playbooks in plain words, with their right calls on the hours the agents saw and on the hours held back](docs/images/arena.png)
+![The dashboard: both playbooks in plain words, with their right calls on the hours the agents saw and on the hours held back](docs/images/arena.png)
 
-<!-- TODO(result): after the verdict is read, add a picture of the decided Arena page here. -->
+<!-- TODO(result): after the verdict is read, add a picture of the decided arena on the dashboard here. -->
 
 | Part | Path | What it is |
 |---|---|---|
@@ -516,7 +516,7 @@ The guards above keep the experiment honest. The controls below keep the run its
 | **Loss limit** | `risk` in the brief: `max_loss` 600 over the last 100 settled markets. Once those markets, every version together, have lost 600 paper dollars, the runner opens nothing for any version. All three stop, so the stop cannot favour one. |
 | **Restart by a person** | A stop outlasts a restart of the runner. `npm run arena -- resume` only works in a person's own terminal and asks them to type the environment's name. The trade log records who approved it, and losses are counted afresh from there. |
 | **Pause and tighten from Flagsmith** | `risk.flag` in the brief names the operator's flag, here `arena_trading`. Turn it off in Flagsmith and the runner opens nothing for any version in about half a minute, while open trades still settle. Turn it on and trading resumes. Its value, such as `{"max_loss": 450}`, lowers the loss limit while the arena trades. A value above the brief's is ignored and the runner says so. If Flagsmith does not answer, its last answer stands. Every pause and every change of the limit is a line in the trade log. |
-| **Heartbeat** | The runner publishes its state at least once a minute. The Arena page shows that the runner is live, and after three quiet minutes it says when the runner was last heard. |
+| **Heartbeat** | The runner publishes its state at least once a minute. The dashboard shows that the runner is live, and after three quiet minutes it says when the runner was last heard. |
 | **Fixed sample, read once** | 240 markets per version, set before the start. Outcomes are not fetched before that, and the first verdict is kept. |
 | **Caps on every market** | 10 paper dollars a market and no more. A market is skipped, before any version is asked, when a side costs more than 65 cents a share or the order book is too thin for the stake. |
 | **One runner** | A lock beside the trade log (`runner.lock`) names the runner's process and machine, and the runner touches it twice a minute. A second runner on the same machine is refused. On a host, a new container waits until the lock of the one before it has been quiet for three minutes. See "On a host instead of a laptop". |
@@ -534,9 +534,9 @@ flagsmith flag enable arena_trading -e <the Arena environment's key>    # trade 
 flagsmith flag update arena_trading -e <the Arena environment's key> --value '{"max_loss":450}'
 ```
 
-**Break even beside the win rate.** Beating the coin is not making money. A right call pays one dollar a share, so the share of calls a version needs right to lose nothing is what it paid, fees included, divided by the shares it bought: about 53 percent on these markets. The Arena page shows that number beside each version's share of right calls. The rule judges right calls, and paper profit is watched, not judged. A win here earns the next rung of the ladder, not real money.
+**Break even beside the win rate.** Beating the coin is not making money. A right call pays one dollar a share, so the share of calls a version needs right to lose nothing is what it paid, fees included, divided by the shares it bought: about 53 percent on these markets. The dashboard shows that number beside each version's share of right calls. The rule judges right calls, and paper profit is watched, not judged. A win here earns the next rung of the ladder, not real money.
 
-**A second reading, by window.** The eight markets of one five minute window move together, so Flagsmith's chance to beat the coin, which counts every market as its own unit, is more confident than the evidence. After the verdict is read, `npm run arena -- check` reads `trades.jsonl` again: it draws whole windows with replacement, 10,000 times with a fixed seed, and writes `check.json` with each playbook's lead over the coin in right calls, the range that holds 95% of the draws, and the share of draws in which the playbook was ahead. The Arena page shows it beside Flagsmith's numbers. The check refuses to run before the verdict has been read, and it never changes the verdict: Flagsmith's numbers and the rule decide.
+**A second reading, by window.** The eight markets of one five minute window move together, so Flagsmith's chance to beat the coin, which counts every market as its own unit, is more confident than the evidence. After the verdict is read, `npm run arena -- check` reads `trades.jsonl` again: it draws whole windows with replacement, 10,000 times with a fixed seed, and writes `check.json` with each playbook's lead over the coin in right calls, the range that holds 95% of the draws, and the share of draws in which the playbook was ahead. The dashboard shows it beside Flagsmith's numbers. The check refuses to run before the verdict has been read, and it never changes the verdict: Flagsmith's numbers and the rule decide.
 
 ## Dashboard and API
 
