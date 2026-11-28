@@ -10,11 +10,13 @@
  *   start | finish | stop [dir] --approve <code>
  *   run [dir] [--dry] [--windows n]  the runner: trades every market with whatever the flag serves
  *   resume [dir] [--dry]             a person restarts the arena after its loss limit stopped it
+ *   limits [dir]                     make sure Flagsmith has the operator's flag, and say what it serves
  *   check [dir]                      the arena's own reading of its trade log, once the result was read
  *
- * Every Flagsmith write is the flagsmith-duel skill's script (skills/flagsmith-duel), so the
- * engine and an agent using the skill do exactly the same thing. The runner only reads the flag
- * and sends events, through Flagsmith's Node SDK.
+ * Every Flagsmith write to the experiment is the flagsmith-duel skill's script
+ * (skills/flagsmith-duel), so the engine and an agent using the skill do exactly the same thing.
+ * `limits` creates one more flag, the operator's, through the same `flagsmith` CLI. The runner
+ * only reads flags and sends events, through Flagsmith's Node SDK.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -52,6 +54,7 @@ function loadBrief(dir: string): Brief {
   if (unknown.length) throw new Error(`brief.json names assets without five minute markets: ${unknown.join(', ')}.`);
   const r = brief.risk;
   if (r && !(r.max_loss > 0 && Number.isInteger(r.over) && r.over > 0)) throw new Error('brief.json: risk needs max_loss above 0 and over as a whole number of markets.');
+  if (r?.flag !== undefined && (!/^[a-z][a-z0-9_]*$/.test(r.flag) || r.flag === brief.flag)) throw new Error('brief.json: risk.flag is a flag of its own, in lower case letters, digits and underscores.');
   return brief;
 }
 
@@ -165,6 +168,48 @@ async function resume(dir: string, at: string): Promise<void> {
   out('resume: approved. A runner that is going picks it up within ten seconds; otherwise: npm run arena -- run');
 }
 
+/**
+ * The operator's flag. Created on and with the brief's limit, so making it changes nothing: from
+ * then on a person, or an agent, can pause every version or tighten the limit in Flagsmith.
+ */
+async function limits(dir: string): Promise<void> {
+  const brief = loadBrief(dir);
+  const risk = brief.risk;
+  if (!risk?.flag) throw new Error('brief.json names no flag for the limits. Add "flag" to its "risk".');
+  const flagsmith = (args: string[]) => {
+    const done = spawnSync(process.env.FLAGSMITH_BIN ?? 'flagsmith', ['--no-input', ...(brief.project ? ['-p', String(brief.project)] : []), ...args, '--json'], { encoding: 'utf8' });
+    if (done.error) throw new Error('The flagsmith CLI is not installed (brew install Flagsmith/tap/flagsmith).');
+    return done;
+  };
+  const value = JSON.stringify({ max_loss: risk.max_loss });
+  const had = flagsmith(['feature', 'get', risk.flag]).status === 0;
+  if (had) out(`limits: the project has the flag ${risk.flag}.`);
+  else {
+    const made = flagsmith(['feature', 'create', risk.flag, '--value', value, '--enabled', '--description', `The operator's switch for the trading arena. Off pauses every version; the value can tighten the loss limit, never loosen it.`]);
+    if (made.status !== 0) throw new Error(`flagsmith feature create: ${made.stderr.split('\n').find(l => l.trim())?.replace(/^Error:\s*/, '') ?? 'failed'}`);
+    out(`limits: created the flag ${risk.flag}: on, with the value ${value}. Every environment of the project gets it; only the arena's runner reads it.`);
+  }
+  const sealPath = join(dir, 'duel.seal.json');
+  if (!existsSync(sealPath)) { out(`${brief.environment} does not exist yet. When start creates it, it gets the flag the way the project holds it.`); return; }
+  const seal = readJson<Seal>(sealPath);
+  const desk = flagsmithDesk({ environmentKey: seal.environment.key, flag: brief.flag, limits: risk.flag, ...(process.env.ARENA_FLAGSMITH_API ? { apiUrl: process.env.ARENA_FLAGSMITH_API } : {}) });
+  // A flag made a moment ago takes a few seconds to reach the SDK's endpoint.
+  let now = await desk.limits!.read();
+  for (let i = 0; !had && !now && i < 5; i++) { await sleep(3000); now = await desk.limits!.read(); }
+  await desk.close().catch(() => {});
+  const key = seal.environment.key;
+  if (!now) out(`${seal.environment.name} does not serve it, so only the brief's limit applies.`);
+  else if (!now.trading) out(`In ${seal.environment.name} it is off: every version is paused. To trade again: flagsmith flag enable ${risk.flag} -e ${key}`);
+  else {
+    const max = now.max_loss;
+    out(`In ${seal.environment.name} it is on. Loss limit: ${max === undefined || max >= risk.max_loss ? `the brief's ${risk.max_loss}` : `${max}, tighter than the brief's ${risk.max_loss}`} paper dollars over ${risk.over} settled markets.`
+      + (max !== undefined && max > risk.max_loss ? ` The flag asks for ${max}, which is looser, so the runner ignores it.` : ''));
+    out(`To pause every version:  flagsmith flag disable ${risk.flag} -e ${key}`);
+    out(`To tighten the limit:    flagsmith flag update ${risk.flag} -e ${key} --value '{"max_loss":${Math.round(risk.max_loss * 0.75)}}'`);
+    out('Both can be done in Flagsmith\'s dashboard too. The runner follows in about half a minute.');
+  }
+}
+
 /** The second reading: the trade log grouped by five minute window, written beside Flagsmith's verdict. */
 function second(dir: string): void {
   const verdictPath = join(dir, 'duel.verdict.json');
@@ -217,12 +262,13 @@ async function runner(dir: string, flags: Set<string>, windows: number | undefin
   };
   out(`Paper trading only. ${brief.venue.stake} dollars a market on ${brief.venue.assets.join(', ')}; no order is ever placed.`);
   if (risk) out(`Loss limit: every version stops once ${risk.over} settled markets in a row have lost ${risk.max_loss} paper dollars between them. Only a person restarts it.`);
+  const limit = risk && { max_loss: risk.max_loss, over: risk.over };
 
   if (dry) {
     const at = join(dir, 'dry');
     mkdirSync(at, { recursive: true });
     out(`Rehearsal without Flagsmith: markets are split by a hash of their name. Trades go to ${at}/trades.jsonl.`);
-    await alone(at, () => run({ ...common, dir: at, dry: true, ...(risk ? { risk, restarted: restartedIn(at) } : {}), desk: localDesk({ control: plan.control, versions: plan.versions, split: { control: 100 - used, ...plan.split } }) }));
+    await alone(at, () => run({ ...common, dir: at, dry: true, ...(limit ? { risk: limit, restarted: restartedIn(at) } : {}), desk: localDesk({ control: plan.control, versions: plan.versions, split: { control: 100 - used, ...plan.split } }) }));
     return;
   }
 
@@ -247,9 +293,10 @@ async function runner(dir: string, flags: Set<string>, windows: number | undefin
   await alone(dir, () => run({
     ...common, dir, ...(publish ? { publish } : {}),
     target: brief.rule.min_per_arm, decided: () => existsSync(join(dir, 'duel.verdict.json')),
-    ...(risk ? { risk, restarted: restartedIn(dir) } : {}),
+    ...(limit ? { risk: limit, restarted: restartedIn(dir) } : {}),
     desk: flagsmithDesk({
       environmentKey: seal.environment.key, flag: brief.flag, warn: line => out(`  ${line}`),
+      ...(risk?.flag ? { limits: risk.flag } : {}),
       values: { control: plan.control, ...Object.fromEntries(Object.entries(plan.versions).map(([k, v]) => [k, v.value])) },
       ...(process.env.ARENA_FLAGSMITH_API ? { apiUrl: process.env.ARENA_FLAGSMITH_API } : {}),
       ...(process.env.ARENA_FLAGSMITH_EVENTS ? { eventsUrl: process.env.ARENA_FLAGSMITH_EVENTS } : {}),
@@ -302,10 +349,11 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   if (command === 'show') { show(readJson<ArenaRecord>(recordPath)); return; }
   if (command === 'run') { await runner(dir, flags, windows); return; }
   if (command === 'check') { second(dir); return; }
+  if (command === 'limits') { await limits(dir); return; }
   if (command === 'resume') { await resume(dir, flags.has('--dry') ? join(dir, 'dry') : dir); return; }
   if (STEPS.includes(command)) {
     process.exitCode = step(dir, command, [...words.filter(w => ['start', 'finish', 'stop'].includes(w)), ...passed]);
     return;
   }
-  throw new Error(`Unknown command "${command}". One of: debate, show, facts, run, resume, check, ${STEPS.join(', ')}.`);
+  throw new Error(`Unknown command "${command}". One of: debate, show, facts, run, resume, limits, check, ${STEPS.join(', ')}.`);
 }

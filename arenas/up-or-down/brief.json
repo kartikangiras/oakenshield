@@ -55,6 +55,7 @@
   },
   "risk": {
     "max_loss": 600,
-    "over": 100
+    "over": 100,
+    "flag": "arena_trading"
   }
 }
