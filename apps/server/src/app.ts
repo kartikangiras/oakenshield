@@ -6,7 +6,7 @@ import {
   type GuardConfig, type Report, type RuleId, type ScenarioSet,
 } from '@oakenshield/guard';
 import type { CheckRecord, ClientConfig, FlagsmithAlert, Health, ScenarioView, Settings, StreamEvent } from './api-types.ts';
-import { Arena } from './arena.ts';
+import { Arenas } from './arena.ts';
 import { readDuel } from './duel.ts';
 import type { ExperimentService } from './experiments.ts';
 import { newId } from './seed.ts';
@@ -30,7 +30,7 @@ export interface AppOptions {
   client?: ClientConfig;
   /** Where the agent duel's record lives (duels/first-screen). */
   duelDir?: string;
-  /** Where the trading arena's files live (arenas/up-or-down). */
+  /** Where the default trading arena's files live (arenas/up-or-down). The directories beside it are the other arenas. */
   arenaDir?: string;
 }
 
@@ -152,12 +152,20 @@ export function createApp(opts: AppOptions): { server: Server; broadcast: (e: St
   route('GET', '/api/client-config', (_q, res) => send(res, 200, opts.client ?? { experiments: null }));
   route('GET', '/api/duel', (_q, res) => send(res, 200, readDuel(opts.duelDir)));
 
-  const arena = new Arena(opts.arenaDir);
-  route('GET', '/api/arena', (_q, res) => send(res, 200, arena.view()));
-  // The runner's own report of its paper trades. Without a token configured nobody can write it.
-  route('POST', '/api/arena/state', async (req, res) => {
+  const arenas = new Arenas(opts.arenaDir);
+  /** The arena a request names with ?id=, or the default one. */
+  const arenaId = (url: URL) => {
+    const id = arenas.resolve(url.searchParams.get('id'));
+    if (id === undefined) throw new HttpError(404, 'No such arena');
+    return id;
+  };
+  route('GET', '/api/arenas', (_q, res) => send(res, 200, { arenas: arenas.list() }));
+  route('GET', '/api/arena', (_q, res, _p, url) => send(res, 200, arenas.view(arenaId(url))));
+  // A runner's own report of its paper trades. Without a token configured nobody can write it.
+  route('POST', '/api/arena/state', async (req, res, _p, url) => {
     if (!opts.ingestToken || req.headers.authorization !== `Bearer ${opts.ingestToken}`) throw new HttpError(401, 'Bad or missing token');
-    arena.push(await readJson(req));
+    const id = arenaId(url);
+    arenas.push(id, await readJson(req));
     send(res, 200, { ok: true });
   });
 
