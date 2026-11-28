@@ -7,8 +7,10 @@
 import { createHash } from 'node:crypto';
 
 export type Side = 'up' | 'down';
-export const ASSETS = ['btc', 'eth', 'sol', 'xrp', 'doge', 'bnb', 'hype', 'zec'] as const;
-export type Asset = (typeof ASSETS)[number];
+/** The crypto assets with five minute markets on Polymarket: the assets of the first venue, and the default. */
+export const ASSETS: readonly string[] = ['btc', 'eth', 'sol', 'xrp', 'doge', 'bnb', 'hype', 'zec'];
+/** An asset's key, in lower case: btc on a crypto venue, aapl on a stock venue. The venue says which exist. */
+export type Asset = string;
 
 /** Every number a rule may look at. All of them are known one minute before the market opens. */
 export const SIGNALS = {
@@ -18,14 +20,31 @@ export const SIGNALS = {
   ret_60m: { min: -25, max: 25, about: 'the asset\'s price change over the last 60 minutes, in percent' },
   btc_ret_5m: { min: -10, max: 10, about: 'Bitcoin\'s price change over the last 5 minutes, in percent (equal to ret_5m when the asset is btc)' },
   btc_ret_15m: { min: -15, max: 15, about: 'Bitcoin\'s price change over the last 15 minutes, in percent' },
+  lead_ret_5m: { min: -10, max: 10, about: 'the leader\'s price change over the last 5 minutes, in percent (equal to ret_5m when the asset is the leader)' },
+  lead_ret_15m: { min: -15, max: 15, about: 'the leader\'s price change over the last 15 minutes, in percent' },
   streak: { min: -12, max: 12, about: 'how many five minute steps in a row the price moved the same way: 3 is three rises in a row, -2 is two falls in a row, 0 is an unchanged last step' },
   range_15m: { min: 0, max: 20, about: 'the highest price minus the lowest over the last 15 minutes, in percent of the price: how wild the market is' },
   volume_ratio: { min: 0, max: 50, about: 'the last 5 minutes of traded volume divided by the average 5 minutes of the last hour: 1 is normal, 3 is a burst' },
   hour_utc: { min: 0, max: 23, about: 'the hour of the day the market opens in, UTC' },
 } as const;
 export type SignalName = keyof typeof SIGNALS;
-export type Signals = Record<SignalName, number>;
-export const SIGNAL_NAMES = Object.keys(SIGNALS) as SignalName[];
+/**
+ * The two signals that follow the venue's leader carry its name where it has one: btc_ on the
+ * crypto venues, lead_ everywhere else. A market has one pair or the other, never both.
+ */
+export type LeaderSignal = 'btc_ret_5m' | 'btc_ret_15m' | 'lead_ret_5m' | 'lead_ret_15m';
+export type Signals = Record<Exclude<SignalName, LeaderSignal>, number> & Partial<Record<LeaderSignal, number>>;
+const LEADER: Record<'btc' | 'lead', LeaderSignal[]> = { btc: ['btc_ret_5m', 'btc_ret_15m'], lead: ['lead_ret_5m', 'lead_ret_15m'] };
+/** The signals a venue offers: the leader's pair under its own name, the rest as they are. */
+export const signalNames = (leader: string): SignalName[] => {
+  const drop = LEADER[leader === 'btc' ? 'lead' : 'btc'] as SignalName[];
+  return (Object.keys(SIGNALS) as SignalName[]).filter(n => !drop.includes(n));
+};
+/** The first venue's signals, and the default. */
+export const SIGNAL_NAMES = signalNames('btc');
+/** What a playbook may name: a venue's assets and its signals. Left out, it is the first venue's. */
+export interface Language { assets: readonly Asset[]; signals: readonly SignalName[] }
+const FIRST: Language = { assets: ASSETS, signals: SIGNAL_NAMES };
 
 export const OPS = ['>', '>=', '<', '<='] as const;
 export type Op = (typeof OPS)[number];
@@ -48,7 +67,15 @@ export const LIMITS = { rules: 8, conditions: 4, name: 48, why: 160, minSideShar
 
 export interface Problem { code: string; message: string }
 /** One market the way a playbook sees it, with how it resolved. The referee and the backtest run on these. */
-export interface Situation { asset: Asset; start: number; signals: Signals; up: boolean }
+export interface Situation {
+  asset: Asset;
+  start: number;
+  signals: Signals;
+  up: boolean;
+  /** The market's name on its venue, which is what the coin flips on. Left out, it is Polymarket's. */
+  market?: string;
+}
+const nameOf = (s: Situation) => s.market ?? `${s.asset}-updown-5m-${s.start}`;
 
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const isSide = (x: unknown): x is Side => x === 'up' || x === 'down';
@@ -57,7 +84,7 @@ const isSide = (x: unknown): x is Side => x === 'up' || x === 'down';
  * Reads a playbook an agent wrote. Returns the playbook with only the fields the language has,
  * or the reasons it is not one. Bounds are checked here; what it does on real data is `review`.
  */
-export function parsePlaybook(value: unknown): { playbook: Playbook | null; problems: Problem[] } {
+export function parsePlaybook(value: unknown, lang: Language = FIRST): { playbook: Playbook | null; problems: Problem[] } {
   const problems: Problem[] = [];
   const bad = (code: string, message: string) => { problems.push({ code, message }); };
   if (typeof value === 'string') { try { value = JSON.parse(value); } catch { value = null; } }
@@ -76,7 +103,7 @@ export function parsePlaybook(value: unknown): { playbook: Playbook | null; prob
     if (whenRaw.length < 1 || whenRaw.length > LIMITS.conditions) bad('when', `${at}: "when" holds 1 to ${LIMITS.conditions} conditions.`);
     const when: Condition[] = [];
     for (const c of whenRaw.slice(0, LIMITS.conditions)) {
-      if (!isObject(c) || typeof c.signal !== 'string' || !(c.signal in SIGNALS)) { bad('signal', `${at}: unknown signal ${JSON.stringify(isObject(c) ? c.signal : c)}. The signals are ${SIGNAL_NAMES.join(', ')}.`); continue; }
+      if (!isObject(c) || typeof c.signal !== 'string' || !lang.signals.includes(c.signal as SignalName)) { bad('signal', `${at}: unknown signal ${JSON.stringify(isObject(c) ? c.signal : c)}. The signals are ${lang.signals.join(', ')}.`); continue; }
       const signal = c.signal as SignalName;
       if (!OPS.includes(c.op as Op)) { bad('op', `${at}: "op" is one of ${OPS.join(' ')}.`); continue; }
       const { min, max } = SIGNALS[signal];
@@ -86,7 +113,7 @@ export function parsePlaybook(value: unknown): { playbook: Playbook | null; prob
     let assets: Asset[] | undefined;
     if (r.assets !== undefined) {
       const list = Array.isArray(r.assets) ? r.assets : [];
-      if (!list.length || list.some(a => !ASSETS.includes(a as Asset))) bad('assets', `${at}: "assets" is a list from ${ASSETS.join(', ')}, or is left out.`);
+      if (!list.length || list.some(a => !lang.assets.includes(a as Asset))) bad('assets', `${at}: "assets" is a list from ${lang.assets.join(', ')}, or is left out.`);
       else assets = [...new Set(list as Asset[])];
     }
     const why = typeof r.why === 'string' ? r.why.trim().slice(0, LIMITS.why) : undefined;
@@ -97,15 +124,17 @@ export function parsePlaybook(value: unknown): { playbook: Playbook | null; prob
 }
 
 /** Whatever the flag serves, as a trader. Null when the value is not one, and then nothing trades. */
-export function parseTrader(value: unknown): Trader | null {
+export function parseTrader(value: unknown, lang: Language = FIRST): Trader | null {
   if (typeof value === 'string') { try { value = JSON.parse(value); } catch { return null; } }
   if (!isObject(value)) return null;
   if (value.kind === 'coin') return typeof value.seed === 'string' && value.seed ? { version: 1, kind: 'coin', seed: value.seed } : null;
-  return parsePlaybook(value).playbook;
+  return parsePlaybook(value, lang).playbook;
 }
 
 const holds = (c: Condition, s: Signals): boolean => {
   const x = s[c.signal];
+  // A signal this market does not have holds for no rule.
+  if (x === undefined) return false;
   return c.op === '>' ? x > c.value : c.op === '>=' ? x >= c.value : c.op === '<' ? x < c.value : x <= c.value;
 };
 
@@ -142,7 +171,7 @@ export function tape(trader: Trader, situations: Situation[]): Tape {
   const rules = Array.from({ length: n + 1 }, (_, i) => ({ rule: i === n ? 0 : i + 1, fired: 0, right: 0 }));
   let right = 0, up = 0;
   for (const s of situations) {
-    const call = decide(trader, s.signals, s.asset, `${s.asset}-updown-5m-${s.start}`);
+    const call = decide(trader, s.signals, s.asset, nameOf(s));
     const ok = (call.side === 'up') === s.up;
     const row = rules[call.rule === 0 ? n : call.rule - 1]!;
     row.fired++;
@@ -176,7 +205,7 @@ export function review(playbook: Playbook, situations: Situation[]): Problem[] {
 export function agreement(a: Trader, b: Trader, situations: Situation[]): number {
   if (!situations.length) return 0;
   const same = situations.filter(s => {
-    const m = `${s.asset}-updown-5m-${s.start}`;
+    const m = nameOf(s);
     return decide(a, s.signals, s.asset, m).side === decide(b, s.signals, s.asset, m).side;
   }).length;
   return same / situations.length;

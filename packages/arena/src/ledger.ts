@@ -14,7 +14,8 @@ export interface OpenLine {
   arm: string; phase: Phase; side: Side; rule: number; signals: Signals;
   price: number; top: number; shares: number; cost: number; fee: number;
 }
-export interface SettleLine { t: 'settle'; at: string; slug: string; winner: Side; won: boolean; payout: number; profit: number }
+/** `exit` is the price a position was closed at, on a venue that settles on prices. */
+export interface SettleLine { t: 'settle'; at: string; slug: string; winner: Side; won: boolean; payout: number; profit: number; exit?: number }
 /** A market that was not traded, decided before any version was asked for it. */
 export interface SkipLine { t: 'skip'; at: string; slug: string; why: string }
 /** A trade whose market never resolved in time. It counts for nobody. */
@@ -93,6 +94,8 @@ export interface Totals { markets: number; settled: number; won: number; staked:
 export interface FeedRow {
   slug: string; asset: Asset; start: number; arm: string; phase: Phase; side: Side; rule: number; price: number;
   winner?: Side; won?: boolean; profit?: number;
+  /** The price a position was closed at. */
+  exit?: number;
 }
 /** Everything the page needs, small enough to send whole after every market. */
 export interface ArenaState {
@@ -123,6 +126,8 @@ export interface ArenaState {
   limits?: { flag: string; heard_at?: string; paused_at?: string };
   /** Something the runner wants a reader to know, such as the flag being off. */
   note?: string;
+  /** Present when the markets were recorded sessions traded again, not live ones: the days they cover. */
+  recorded?: { from: string; to: string };
 }
 
 const zero = (): Totals => ({ markets: 0, settled: 0, won: 0, staked: 0, fees: 0, shares: 0, profit: 0 });
@@ -159,7 +164,7 @@ export function summarize(trades: Iterable<Trade>, order: string[], skipped = 0,
   const replay = settled.map(t => (keys.indexOf(t.arm) * 2 + (t.settle!.won ? 1 : 0)).toString(36)).join('');
   const feed = all.filter(t => !t.void).slice(-60).reverse().map((t): FeedRow => ({
     slug: t.slug, asset: t.asset, start: t.start, arm: t.arm, phase: t.phase, side: t.side, rule: t.rule, price: t.price,
-    ...(t.settle ? { winner: t.settle.winner, won: t.settle.won, profit: t.settle.profit } : {}),
+    ...(t.settle ? { winner: t.settle.winner, won: t.settle.won, profit: t.settle.profit, ...(t.settle.exit === undefined ? {} : { exit: t.settle.exit }) } : {}),
   }));
   return {
     version: 1, updated_at: now.toISOString(), paper: true, order: keys, arms, after, replay, curve: { at, profit }, feed,

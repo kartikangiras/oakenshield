@@ -7,7 +7,8 @@
 import { SIGNAL_NAMES } from './playbook.ts';
 import type { Asset, SignalName, Situation } from './playbook.ts';
 import { LOOKBACK_MINUTES, situations } from './signals.ts';
-import { history } from './spot.ts';
+import { polymarket } from './venue.ts';
+import type { VenueDriver } from './venue.ts';
 
 export interface Past {
   from: number;
@@ -18,16 +19,18 @@ export interface Past {
   held: Situation[];
 }
 
-export async function loadPast(assets: Asset[], hours: number, heldHours: number, end = Math.floor(Date.now() / 1000)): Promise<Past> {
+/** `venue` says where the prices come from and which asset leads; left out, it is the first venue's. */
+export async function loadPast(assets: Asset[], hours: number, heldHours: number, end = Math.floor(Date.now() / 1000), venue: VenueDriver = polymarket({ assets, stake: 0 })): Promise<Past> {
   const to = Math.floor(end / 300) * 300;
   const from = to - hours * 3600;
   const cut = to - heldHours * 3600;
-  const need = hours + Math.ceil(LOOKBACK_MINUTES / 60) + 1;
-  const btc = await history('btc', need, to);
+  const since = from - (Math.ceil(LOOKBACK_MINUTES / 60) + 1) * 3600;
+  const leader = await venue.history(venue.leader, since, to);
   const all: Situation[] = [];
   for (const asset of assets) {
-    const own = asset === 'btc' ? btc : await history(asset, need, to);
-    all.push(...situations(asset, own, btc, from, to));
+    const own = asset === venue.leader ? leader : await venue.history(asset, since, to);
+    // A market the venue would not have listed (an exchange outside its session) is not a past market either.
+    all.push(...situations(asset, own, leader, from, to, venue.named).filter(s => venue.trades(s.start)).map(s => ({ ...s, market: venue.slug(s.asset, s.start) })));
   }
   all.sort((a, b) => a.start - b.start || a.asset.localeCompare(b.asset));
   return { from, cut, to, seen: all.filter(s => s.start < cut), held: all.filter(s => s.start >= cut) };
@@ -52,22 +55,26 @@ function bySignal(rows: Situation[], signal: SignalName): string {
     return groups.map(([label, f]) => cell(label, rows.filter(s => f(s.signals.streak)))).join(' | ');
   }
   if (signal === 'hour_utc') {
+    // A venue that trades around the clock is split in four; an exchange's session is short enough to show hour by hour.
+    const hours = [...new Set(rows.map(s => s.signals.hour_utc))].sort((a, b) => a - b);
+    if (hours.length <= 8) return hours.map(h => cell(`${h}`, rows.filter(s => s.signals.hour_utc === h))).join(' | ');
     return [0, 6, 12, 18].map(h => cell(`${h} to ${h + 5}`, rows.filter(s => s.signals.hour_utc >= h && s.signals.hour_utc < h + 6))).join(' | ');
   }
-  const cuts = quintiles(rows.map(s => s.signals[signal]));
+  const of = (s: Situation) => s.signals[signal] ?? 0;
+  const cuts = quintiles(rows.map(of));
   const groups = [-Infinity, ...cuts, Infinity];
   return groups.slice(0, -1).map((lo, i) => {
     const hi = groups[i + 1]!;
     const label = lo === -Infinity ? `below ${hi}` : hi === Infinity ? `${lo} or more` : `${lo} to ${hi}`;
-    return cell(label, rows.filter(s => s.signals[signal] >= lo && s.signals[signal] < hi));
+    return cell(label, rows.filter(s => of(s) >= lo && of(s) < hi));
   }).join(' | ');
 }
 
-/** The fact sheet: how often "up" won in the seen markets, overall and split by each signal. */
-export function factSheet(rows: Situation[], from: number, to: number): string {
+/** The fact sheet: how often "up" won in the seen markets, overall and split by each signal the venue offers. */
+export function factSheet(rows: Situation[], from: number, to: number, signals: readonly SignalName[] = SIGNAL_NAMES): string {
   if (!rows.length) return 'No past markets were available.';
   const assets = [...new Set(rows.map(s => s.asset))];
-  const sign = (a: SignalName, b: SignalName, sa: number, sb: number) => rows.filter(s => Math.sign(s.signals[a]) === sa && Math.sign(s.signals[b]) === sb);
+  const sign = (a: 'ret_5m' | 'ret_60m', b: 'ret_5m' | 'ret_60m', sa: number, sb: number) => rows.filter(s => Math.sign(s.signals[a]) === sa && Math.sign(s.signals[b]) === sb);
   const move = rows.map(s => Math.abs(s.signals.ret_5m)).sort((a, b) => a - b);
   const big = Math.round(move[Math.floor(0.9 * (move.length - 1))]! * 100) / 100;
   const stretched = (dir: number, burst: boolean) => rows.filter(s => s.signals.ret_5m * dir >= big && (s.signals.volume_ratio >= 1.5) === burst);
@@ -78,7 +85,7 @@ export function factSheet(rows: Situation[], from: number, to: number): string {
     'A share measured on 1,000 markets is uncertain by about 3 points either way, on 300 markets by about 6. Most differences below are inside that noise.',
     '',
     'How often up won, split by each signal (share, then number of markets):',
-    ...SIGNAL_NAMES.map(n => `${n}  ${bySignal(rows, n)}`),
+    ...signals.map(n => `${n}  ${bySignal(rows, n)}`),
     `asset  ${assets.map(a => cell(a, rows.filter(s => s.asset === a))).join(' | ')}`,
     '',
     'Two signals at once:',
