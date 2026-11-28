@@ -53,7 +53,7 @@ const unreadable = { name: 'RSI', rules: [{ when: [{ signal: 'rsi_14', op: '>', 
 const read = (value: unknown) => parsePlaybook(value).playbook!;
 
 const reply = (value: unknown) => ({ text: '```json\n' + JSON.stringify(value) + '\n```', ms: 10, tokens: { in: 100, out: 20 }, cost: 0.001 });
-const who = (system: string) => (system.includes('You are Agent A') ? 'A' : 'B');
+const who = (system: string) => (system.includes('You are Flagbearer') ? 'A' : 'B');
 
 /** A model that plays both agents from a script: `answers[agent][kind of question]`. */
 function scripted(answers: Record<string, Record<string, unknown>>): Ask {
@@ -99,7 +99,7 @@ test('both agents propose, attack, revise and predict; the revisions enter the e
   assert.equal(record.revisions.agent_a?.changed, 'A slower signal.');
 
   const a = record.finalists.agent_a!, b = record.finalists.agent_b!;
-  assert.deepEqual({ by: a.by, from: a.from, hypothesis: a.hypothesis }, { by: 'Agent A', from: 'revision', hypothesis: 'If A, revised' });
+  assert.deepEqual({ by: a.by, from: a.from, hypothesis: a.hypothesis }, { by: 'Flagbearer', from: 'revision', hypothesis: 'If A, revised' });
   assert.deepEqual(a.playbook, read(withMove('A revised', 'ret_15m')));
   assert.deepEqual(b.playbook, read(againstMove('B revised', 'ret_15m')));
   assert.deepEqual(a.predicts, { control: 0.5, agent_a: 0.54, agent_b: 0.52 });
@@ -133,8 +133,8 @@ test('the plan carries the coin as control and each finalist as a version, all a
     assert.deepEqual(parseTrader(plan.versions[k]!.value), record.finalists[k]!.playbook);
     assert.deepEqual(plan.versions[k]!.predicts, { control: 0.5, agent_a: 0.54, agent_b: 0.52 });
   }
-  assert.deepEqual({ by: plan.versions.agent_a!.by, hypothesis: plan.versions.agent_a!.hypothesis }, { by: 'Agent A (momentum)', hypothesis: 'If A, revised' });
-  assert.equal(plan.versions.agent_b!.by, 'Agent B (reversal)');
+  assert.deepEqual({ by: plan.versions.agent_a!.by, hypothesis: plan.versions.agent_a!.hypothesis }, { by: 'Flagbearer (momentum)', hypothesis: 'If A, revised' });
+  assert.equal(plan.versions.agent_b!.by, 'Turncoat (reversal)');
   assert.deepEqual(plan.split, { agent_a: 33, agent_b: 33 });
   assert.deepEqual(plan.goal, { event: 'trade_won', name: 'Trade won' });
   assert.deepEqual(plan.guardrails, [{ event: 'trade_placed', name: 'Trade placed' }]);

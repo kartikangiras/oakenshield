@@ -57,5 +57,16 @@
     "max_loss": 600,
     "over": 100,
     "flag": "arena_trading"
+  },
+  "agents": {
+    "agent_a": {
+      "name": "Flagbearer"
+    },
+    "agent_b": {
+      "name": "Turncoat"
+    }
+  },
+  "control": {
+    "name": "Coin"
   }
 }

@@ -4,8 +4,8 @@
  * no agent saw. Nothing here touches Flagsmith or a market.
  */
 import type { Ask } from '@oakenshield/duel';
-import { AGENTS, AGENT_KEYS, attack, propose, revise, rivalOf } from './agents.ts';
-import type { AgentKey, Attack, Brief, Proposal, Revision } from './agents.ts';
+import { AGENT_KEYS, agentsOf, attack, languageOf, propose, revise, rivalOf } from './agents.ts';
+import type { Agent, AgentKey, Attack, Brief, Proposal, Revision } from './agents.ts';
 import { factSheet } from './history.ts';
 import type { Past } from './history.ts';
 import { agreement, tape } from './playbook.ts';
@@ -33,7 +33,7 @@ export interface ArenaRecord {
   created_at: string;
   model: string;
   brief: Brief;
-  agents: typeof AGENTS;
+  agents: Record<AgentKey, Agent>;
   past: { from: number; cut: number; to: number; seen: number; held: number; up_seen: number; up_held: number };
   /** The fact sheet both agents were given, word for word. */
   facts: string;
@@ -61,7 +61,8 @@ export async function debate(ask: Ask, brief: Brief, past: Past, model: string, 
     const done = await Promise.all(AGENT_KEYS.map(f));
     return Object.fromEntries(AGENT_KEYS.flatMap((k, i) => (done[i] === undefined ? [] : [[k, done[i]]]))) as Partial<Record<AgentKey, T>>;
   };
-  const facts = factSheet(past.seen, past.from, past.cut);
+  const facts = factSheet(past.seen, past.from, past.cut, languageOf(brief).signals);
+  const agents = agentsOf(brief);
 
   say('Round 1: each agent writes a playbook.');
   const proposals = await both(k => propose(counted, k, brief, facts, past.seen));
@@ -89,14 +90,14 @@ export async function debate(ask: Ask, brief: Brief, past: Past, model: string, 
     const last = revisions[k];
     const pick = last?.playbook ? { playbook: last.playbook, hypothesis: last.hypothesis, from: 'revision' as const }
       : first ? { playbook: first.playbook, hypothesis: first.hypothesis, from: 'proposal' as const } : null;
-    if (pick) finalists[k] = { by: AGENTS[k].name, ...pick, predicts: last?.predicts ?? null, seen: tape(pick.playbook, past.seen), held: tape(pick.playbook, past.held) };
+    if (pick) finalists[k] = { by: agents[k].name, ...pick, predicts: last?.predicts ?? null, seen: tape(pick.playbook, past.seen), held: tape(pick.playbook, past.held) };
   }
   const coin = coinOf(brief);
   const [a, b] = [finalists.agent_a, finalists.agent_b];
 
   const spent = [...Object.values(proposals), ...Object.values(attacks), ...Object.values(revisions)];
   return {
-    version: 1, name: brief.name, created_at: new Date(started).toISOString(), model, brief, agents: AGENTS,
+    version: 1, name: brief.name, created_at: new Date(started).toISOString(), model, brief, agents,
     past: { from: past.from, cut: past.cut, to: past.to, seen: past.seen.length, held: past.held.length, up_seen: share(past.seen), up_held: share(past.held) },
     facts, proposals, attacks, revisions, finalists,
     coin: { trader: coin, seen: tape(coin, past.seen), held: tape(coin, past.held) },
@@ -125,7 +126,7 @@ export function planOf(record: ArenaRecord, project?: number): Record<string, un
     control: JSON.stringify(record.coin.trader),
     versions: Object.fromEntries(keys.map(k => {
       const f = record.finalists[k]!;
-      return [k, { by: `${f.by} (${AGENTS[k].stance.toLowerCase()})`, hypothesis: f.hypothesis, ...(f.predicts ? { predicts: f.predicts } : {}), value: JSON.stringify(f.playbook) }];
+      return [k, { by: `${f.by} (${record.agents[k].stance.toLowerCase()})`, hypothesis: f.hypothesis, ...(f.predicts ? { predicts: f.predicts } : {}), value: JSON.stringify(f.playbook) }];
     })),
     split: Object.fromEntries(keys.map(k => [k, b.split[k]])),
     goal: { event: b.event.key, name: b.event.name },
