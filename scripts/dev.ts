@@ -40,5 +40,5 @@ process.on('SIGINT', () => shutdown(0));
 process.on('SIGTERM', () => shutdown(0));
 
 const port = process.env.PORT ?? '8787';
-run('server', 35, process.execPath, ['--watch-path=apps/server/src', '--watch-path=packages/guard/src', 'apps/server/src/main.ts'], { PORT: port });
+run('server', 35, process.execPath, ['--watch-path=apps/server/src', 'apps/server/src/main.ts'], { PORT: port });
 run('dashboard', 36, isWin ? 'npm.cmd' : 'npm', ['run', 'dev', '-w', '@oakenshield/dashboard'], { PORT: port });
