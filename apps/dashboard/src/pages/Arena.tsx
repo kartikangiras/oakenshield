@@ -89,6 +89,9 @@ function headline(record: ArenaRecord, seal: Seal | null, verdict: Verdict | nul
   if (!verdict && state?.risk?.halted_at) {
     return { title: 'The loss limit stopped the arena', sub: `Every version stopped at ${clock(state.risk.halted_at)}, so the stop cannot favour one. Nothing trades until a person restarts it.` };
   }
+  if (!verdict && state?.limits?.paused_at) {
+    return { title: 'Paused from Flagsmith', sub: `The flag ${state.limits.flag} was turned off at ${clock(state.limits.paused_at)}. Every version waits, so the pause cannot favour one, and open trades still settle. Trading resumes when the flag is on again.` };
+  }
   if (!verdict) {
     const least = state ? Math.min(...state.order.map(k => state.arms[k]?.markets ?? 0)) : 0;
     return { title: 'The arena is running', sub: `Experiment ${seal.experiment} in Flagsmith. The result is read once, when every version has ${need} markets. The slowest has ${num(Math.min(least, need))}.` };
@@ -179,6 +182,9 @@ function Controls({ record, state, planned }: { record: ArenaRecord; state: Aren
   const limit = state?.risk ?? planned ?? brief.risk ?? null;
   const lost = state?.risk?.lost;
   const stopped = !!state?.risk?.halted_at;
+  // The operator's flag: off pauses every version, and its value can serve a tighter limit than the brief's.
+  const flag = state?.limits?.flag ?? planned?.flag ?? brief.risk?.flag;
+  const tightened = state?.risk?.planned;
   return (
     <Section title="Controls" sub="What limits the run while it trades, and what needs a person's yes.">
       <div className="card arena-controls">
@@ -197,10 +203,21 @@ function Controls({ record, state, planned }: { record: ArenaRecord; state: Aren
               ? `Counted over the last ${num(limit.over)} settled markets, every version together. At ${dollars(limit.max_loss)} of paper money lost every version stops, so the stop cannot favour one.`
               : 'Set in the brief and counted over the latest settled markets, every version together. At the limit every version stops, so the stop cannot favour one.'}
             {lost !== undefined && lost < 0 && ` Right now those markets are ${dollars(-lost)} ahead.`}
+            {tightened !== undefined && flag && ` Tightened from Flagsmith by the flag ${flag}: the brief allows ${dollars(tightened)}.`}
           </div>
         </div>
         <dl className="arena-control-list">
           <div><dt>A person approves</dt><dd>The start, a restart after the loss limit stopped the arena, and the rollout. Each is typed in that person's own terminal.</dd></div>
+          {flag && (
+            <div>
+              <dt>From Flagsmith</dt>
+              <dd>
+                Turning the flag <span className="mono">{flag}</span> off pauses every version in about half a minute, and its value can tighten the loss limit.
+                It cannot loosen it: that takes a change to the brief and a restart of the runner.
+                {state?.limits?.paused_at && ` Off since ${clock(state.limits.paused_at)}.`}
+              </dd>
+            </div>
+          )}
           <div><dt>Sample and rule</dt><dd>{num(brief.rule.min_per_arm)} markets per version and the rule are fixed before the start. The result is read once.</dd></div>
           <div><dt>Every market</dt><dd>Gets {dollars(brief.venue.stake)} of paper money and no more. It is skipped, before any version is asked, when a side costs more than {brief.venue.max_price.toFixed(2)} a share or the order book is too thin.</dd></div>
           <div><dt>One runner</dt><dd>A lock beside the trade log keeps a second runner from trading the same markets twice.</dd></div>
@@ -583,6 +600,7 @@ export function ArenaPage() {
   const settled = state ? state.order.reduce((n, k) => n + (state.arms[k]?.settled ?? 0), 0) : 0;
   const risk = state?.risk;
   const stopped = !verdict && !!risk?.halted_at;
+  const paused = !verdict && !stopped && !!state?.limits?.paused_at;
   // The runner is only expected to speak while the experiment is running and undecided.
   const beat = seal && !verdict ? heartbeat(heard, state?.updated_at) : null;
   return (
@@ -592,8 +610,8 @@ export function ArenaPage() {
         sub={<>{brief.goal} Two AI agents each wrote a playbook, a coin is the control, and Flagsmith deals every live market to one of the three.</>}
         actions={(
           <>
-            <span className={cx('chip', verdict ? 'v-pass' : stopped ? 'v-block' : 'v-accent')}>
-              <span className="dot" />{verdict ? 'Decided' : stopped ? 'Stopped by the loss limit' : seal ? 'Running' : 'Waiting for a person'}
+            <span className={cx('chip', verdict ? 'v-pass' : stopped ? 'v-block' : paused ? 'v-warn' : 'v-accent')}>
+              <span className="dot" />{verdict ? 'Decided' : stopped ? 'Stopped by the loss limit' : paused ? 'Paused from Flagsmith' : seal ? 'Running' : 'Waiting for a person'}
             </span>
             {seal && !verdict && <Pulse beat={beat} />}
           </>
@@ -627,7 +645,7 @@ export function ArenaPage() {
           sub={`One dot is one settled market. It lands at the front of its lane when the call was right.${verdict ? ' These are the runner\'s own counts; the table above is Flagsmith\'s.' : ''}`}
         >
           <div className="stack">
-            {state?.note && !stopped && <div className="duel-note"><Icon name="hourglass" size={20} /><span>{state.note}</span></div>}
+            {state?.note && !stopped && !paused && <div className="duel-note"><Icon name="hourglass" size={20} /><span>{state.note}</span></div>}
             <div className="card duel-replay arena-lanes">
               <div className="card-pad">
                 {state && settled > 0

@@ -171,8 +171,11 @@ export interface ArenaView {
   state: unknown;
   /** The arena's own reading of its trade log, grouped by five minute window. Null until the result has been read. */
   check: unknown;
-  /** The operator's loss limit from the brief: paper dollars lost over the last `over` settled markets. Null when the brief sets none. */
-  limit: { max_loss: number; over: number } | null;
+  /**
+   * The operator's loss limit from the brief: paper dollars lost over the last `over` settled markets.
+   * `flag` names the Flagsmith flag that can pause the arena and tighten the limit. Null when the brief sets none.
+   */
+  limit: { max_loss: number; over: number; flag?: string } | null;
   /** When the runner last sent its state to this server. Null when it never has since the server started. */
   heard_at: string | null;
 }

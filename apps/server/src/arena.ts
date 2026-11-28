@@ -8,8 +8,9 @@ const read = (path: string): unknown => {
 
 /** The loss limit as the brief beside the record states it. The runner's state carries the one it really trades under. */
 function limitOf(brief: unknown): ArenaView['limit'] {
-  const risk = (brief as { risk?: { max_loss?: unknown; over?: unknown } } | null)?.risk;
-  return risk && typeof risk.max_loss === 'number' && typeof risk.over === 'number' ? { max_loss: risk.max_loss, over: risk.over } : null;
+  const risk = (brief as { risk?: { max_loss?: unknown; over?: unknown; flag?: unknown } } | null)?.risk;
+  if (!risk || typeof risk.max_loss !== 'number' || typeof risk.over !== 'number') return null;
+  return { max_loss: risk.max_loss, over: risk.over, ...(typeof risk.flag === 'string' ? { flag: risk.flag } : {}) };
 }
 
 const PARTS = ['record', 'seal', 'verdict', 'approvals', 'state', 'check'] as const;
