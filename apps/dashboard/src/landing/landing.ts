@@ -8,8 +8,8 @@ import type { AgentKey } from '../../../../packages/arena/src/agents.ts';
 import type { ArenaRecord } from '../../../../packages/arena/src/debate.ts';
 import type { ArenaState } from '../../../../packages/arena/src/ledger.ts';
 import type { Side } from '../../../../packages/arena/src/playbook.ts';
-import type { ArenaView } from '../lib/api.ts';
-import { inWords, named } from '../lib/arena-words.ts';
+import type { ArenaSummary, ArenaView } from '../lib/api.ts';
+import { NAMES, inWords, nameOf, named } from '../lib/arena-words.ts';
 import { mountDuelViz } from '../lib/duel-viz.ts';
 import './landing.css';
 
@@ -49,7 +49,7 @@ const count = (n: number) => n.toLocaleString('en-US');
 const share = (v: number) => `${(v * 100).toFixed(1).replace(/\.0$/, '')}%`;
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
 
-function fill(record: ArenaRecord) {
+function fill(record: ArenaRecord, leader?: string) {
   const { brief, finalists, coin, past, usage } = record;
   const values: Record<string, string> = {
     name: record.name,
@@ -94,20 +94,23 @@ function fill(record: ArenaRecord) {
       li.append(when, call);
       return li;
     };
-    list.replaceChildren(...playbook.rules.map(rule => row(inWords(rule), rule.side)), row('Otherwise', playbook.otherwise, 'else'));
+    list.replaceChildren(...playbook.rules.map(rule => row(inWords(rule, leader), rule.side)), row('Otherwise', playbook.otherwise, 'else'));
   }
 }
 
 function showArena(view: ArenaView | null) {
+  // What the versions are called is the arena's to say: the page ships with the names it had when it was built.
+  const names = { ...NAMES, ...view?.names };
+  for (const el of document.querySelectorAll<HTMLElement>('[data-name]')) el.textContent = nameOf(names, el.dataset.name ?? '');
   const record = (view?.record ?? null) as ArenaRecord | null;
   if (!record) return;
-  fill(record);
+  fill(record, view?.venue?.leader);
   // Until a person has started the experiment, anything else in the directory is a rehearsal.
   const seal = view?.seal as Seal | null;
   if (!seal?.started_at) return;
   const state = (view?.state ?? null) as ArenaState | null;
   const verdict = (view?.verdict ?? null) as Verdict | null;
-  const name = (k: string) => (k === 'control' ? 'Coin' : record.agents[k as AgentKey]?.name ?? k);
+  const name = (k: string) => nameOf(names, k);
   const decided = verdict?.state === 'decided';
   const winner = decided && verdict.winner && verdict.winner !== 'control' ? verdict.winner : null;
   const settled = state ? state.order.reduce((n, k) => n + (state.arms[k]?.settled ?? 0), 0) : 0;
@@ -143,7 +146,7 @@ function showArena(view: ArenaView | null) {
   if (verdict) {
     say('[data-arena-verdict]', result);
     say('[data-arena-verdict-meta]', `Experiment ${seal.experiment} · Read once on ${day(verdict.read_at)}`);
-    say('[data-arena-why]', named(verdict.why));
+    say('[data-arena-why]', named(verdict.why, names));
   } else {
     say('[data-arena-verdict-meta]', `Experiment ${seal.experiment} is running · Read once, when every version has its markets`);
   }
@@ -152,6 +155,27 @@ function showArena(view: ArenaView | null) {
 fetch('/api/arena', { headers: { accept: 'application/json' } })
   .then(response => (response.ok ? response.json() as Promise<ArenaView | null> : null))
   .then(showArena)
+  .catch(() => {});
+
+// The scenarios: each says how far the arena of that name has come, and nothing when there is none.
+function showScenes(arenas: ArenaSummary[]) {
+  for (const el of document.querySelectorAll<HTMLElement>('[data-scene]')) {
+    const arena = arenas.find(a => a.id === el.dataset.scene);
+    const words = !arena ? null : {
+      draft: null,
+      ready: 'Ready to start',
+      running: arena.replay ? 'Replay running' : 'Running now',
+      decided: 'Decided',
+    }[arena.status];
+    el.hidden = !words;
+    if (!words) continue;
+    el.textContent = words;
+    el.classList.toggle('none', arena?.status !== 'running');
+  }
+}
+fetch('/api/arenas', { headers: { accept: 'application/json' } })
+  .then(response => (response.ok ? response.json() as Promise<{ arenas: ArenaSummary[] }> : null))
+  .then(body => { if (body) showScenes(body.arenas); })
   .catch(() => {});
 
 // Fade up as sections enter the viewport, staggered among siblings.

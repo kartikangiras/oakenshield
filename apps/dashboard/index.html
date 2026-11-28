@@ -38,6 +38,7 @@
           <li><a href="#ladder">The ladder</a></li>
           <li><a href="#how">How it works</a></li>
           <li><a href="#arena">The arena</a></li>
+          <li><a href="#scenarios">Scenarios</a></li>
           <li><a href="#guards">Guards</a></li>
           <li><a href="#skill">Skill</a></li>
           <li><a href="#faq">FAQ</a></li>
@@ -55,6 +56,7 @@
           <li><a href="#ladder">The ladder</a></li>
           <li><a href="#how">How it works</a></li>
           <li><a href="#arena">The arena</a></li>
+          <li><a href="#scenarios">Scenarios</a></li>
           <li><a href="#guards">Guards</a></li>
           <li><a href="#skill">Skill</a></li>
           <li><a href="#faq">FAQ</a></li>
@@ -158,9 +160,9 @@
           <div data-arena-viz>
             <ol class="score">
               <li class="score-head" aria-hidden="true"><span>Right calls on past markets</span><span>The <span data-fill="hours.seen">48</span> hours the agents saw</span><span>The <span data-fill="hours.held">24</span> hours held back</span></li>
-              <li><span><b>Agent A</b> <span class="stance">Momentum</span></span><span class="num"><span data-fill="a.seen">54.5%</span><span class="sr-only"> on the hours the agents saw</span></span><span class="num"><span data-fill="a.held">50.8%</span><span class="sr-only"> on the hours held back</span></span></li>
-              <li><span><b>Agent B</b> <span class="stance">Reversal</span></span><span class="num"><span data-fill="b.seen">55.3%</span><span class="sr-only"> on the hours the agents saw</span></span><span class="num"><span data-fill="b.held">50.4%</span><span class="sr-only"> on the hours held back</span></span></li>
-              <li><span><b>Coin</b> <span class="stance">The control</span></span><span class="num"><span data-fill="coin.seen">50.5%</span><span class="sr-only"> on the hours the agents saw</span></span><span class="num"><span data-fill="coin.held">50.8%</span><span class="sr-only"> on the hours held back</span></span></li>
+              <li><span><b data-name="agent_a">Flagbearer</b> <span class="stance">Momentum</span></span><span class="num"><span data-fill="a.seen">54.5%</span><span class="sr-only"> on the hours the agents saw</span></span><span class="num"><span data-fill="a.held">50.8%</span><span class="sr-only"> on the hours held back</span></span></li>
+              <li><span><b data-name="agent_b">Turncoat</b> <span class="stance">Reversal</span></span><span class="num"><span data-fill="b.seen">55.3%</span><span class="sr-only"> on the hours the agents saw</span></span><span class="num"><span data-fill="b.held">50.4%</span><span class="sr-only"> on the hours held back</span></span></li>
+              <li><span><b data-name="control">Coin</b> <span class="stance">The control</span></span><span class="num"><span data-fill="coin.seen">50.5%</span><span class="sr-only"> on the hours the agents saw</span></span><span class="num"><span data-fill="coin.held">50.8%</span><span class="sr-only"> on the hours held back</span></span></li>
             </ol>
             <p class="card-rule">The rule, fixed in advance: <span data-fill="rule.min">240</span> live markets per version, then a playbook needs a <span data-fill="rule.win">95%</span> chance to beat the coin. The hours held back are the honest number.</p>
           </div>
@@ -266,12 +268,12 @@
             <li class="step" data-reveal>
               <span class="step-n">1</span>
               <h3>The agents write playbooks</h3>
-              <p>Two agents get the same fact sheet and opposite convictions: one trades with the recent move, the other against it. Each writes its rules, a hypothesis and a prediction, attacks the other's playbook and may revise its own once.</p>
+              <p>Two agents get the same fact sheet and opposite convictions: <span data-name="agent_a">Flagbearer</span> trades with the recent move, <span data-name="agent_b">Turncoat</span> against it. Each writes its rules, a hypothesis and a prediction, attacks the other's playbook and may revise its own once.</p>
             </li>
             <li class="step" data-reveal>
               <span class="step-n">2</span>
               <h3>Flagsmith deals the markets</h3>
-              <p>Every five minutes each of eight crypto assets gets a new market. One flag with three versions decides who trades it: the coin, Agent A or Agent B. The trade is filled on paper and settled by the market's real resolution.</p>
+              <p>Every five minutes each of eight crypto assets gets a new market. One flag with three versions decides who trades it: the coin, <span data-name="agent_a">Flagbearer</span> or <span data-name="agent_b">Turncoat</span>. The trade is filled on paper and settled by the market's real resolution.</p>
             </li>
             <li class="step" data-reveal>
               <span class="step-n">3</span>
@@ -309,13 +311,13 @@
             <article class="agent" data-reveal aria-labelledby="agent-a-name">
               <div class="agent-body">
                 <div class="agent-head">
-                  <h3 id="agent-a-name">Agent A</h3>
+                  <h3 id="agent-a-name" data-name="agent_a">Flagbearer</h3>
                   <span class="who who-agents">Momentum</span>
                 </div>
                 <dl class="agent-facts">
                   <div><dt>Conviction, given to it</dt><dd>Short moves continue. Large orders are worked over minutes, and other traders chase what just moved, so the next five minutes tend to look like the last five.</dd></div>
                   <div><dt>Right calls on past markets</dt><dd class="predict"><span><b data-fill="a.seen">54.5%</b> on the hours it saw</span><span><b data-fill="a.held">50.8%</b> on the hours held back</span></dd></div>
-                  <div><dt>Its own prediction for the live run</dt><dd class="predict"><span><b data-fill="a.p.control">50%</b> the coin</span><span><b data-fill="a.p.agent_a">52%</b> Agent A</span><span><b data-fill="a.p.agent_b">51%</b> Agent B</span></dd></div>
+                  <div><dt>Its own prediction for the live run</dt><dd class="predict"><span><b data-fill="a.p.control">50%</b> the coin</span><span><b data-fill="a.p.agent_a">52%</b> <span data-name="agent_a">Flagbearer</span></span><span><b data-fill="a.p.agent_b">51%</b> <span data-name="agent_b">Turncoat</span></span></dd></div>
                 </dl>
               </div>
               <figure class="screen">
@@ -333,13 +335,13 @@
             <article class="agent" data-reveal aria-labelledby="agent-b-name">
               <div class="agent-body">
                 <div class="agent-head">
-                  <h3 id="agent-b-name">Agent B</h3>
+                  <h3 id="agent-b-name" data-name="agent_b">Turncoat</h3>
                   <span class="who who-agents">Reversal</span>
                 </div>
                 <dl class="agent-facts">
                   <div><dt>Conviction, given to it</dt><dd>Short moves overshoot. Most of a sharp five minute move is noise and thin liquidity, and it comes back once the pressure is gone.</dd></div>
                   <div><dt>Right calls on past markets</dt><dd class="predict"><span><b data-fill="b.seen">55.3%</b> on the hours it saw</span><span><b data-fill="b.held">50.4%</b> on the hours held back</span></dd></div>
-                  <div><dt>Its own prediction for the live run</dt><dd class="predict"><span><b data-fill="b.p.control">50%</b> the coin</span><span><b data-fill="b.p.agent_a">51.5%</b> Agent A</span><span><b data-fill="b.p.agent_b">52%</b> Agent B</span></dd></div>
+                  <div><dt>Its own prediction for the live run</dt><dd class="predict"><span><b data-fill="b.p.control">50%</b> the coin</span><span><b data-fill="b.p.agent_a">51.5%</b> <span data-name="agent_a">Flagbearer</span></span><span><b data-fill="b.p.agent_b">52%</b> <span data-name="agent_b">Turncoat</span></span></dd></div>
                 </dl>
               </div>
               <figure class="screen">
@@ -361,7 +363,7 @@
             <h3 class="sub-title">The terms, fixed before the start</h3>
             <dl class="facts">
               <div><dt>Flag</dt><dd><code>trader</code>, with the coin as control and one variation per agent</dd></div>
-              <div><dt>Split</dt><dd>The coin 34%, Agent A 33%, Agent B 33%</dd></div>
+              <div><dt>Split</dt><dd>The coin 34%, <span data-name="agent_a">Flagbearer</span> 33%, <span data-name="agent_b">Turncoat</span> 33%</dd></div>
               <div><dt>Unit</dt><dd>One market: one asset in one five minute window. Its name is the identity Flagsmith randomises.</dd></div>
               <div><dt>Goal metric</dt><dd>Trade won, event <code>trade_won</code></dd></div>
               <div><dt>Guardrail</dt><dd>Trade placed, event <code>trade_placed</code></dd></div>
@@ -393,7 +395,93 @@
         </div>
       </section>
 
-      <section class="section" id="guards" aria-labelledby="guards-title">
+      <section class="section" id="scenarios" aria-labelledby="scenarios-title">
+        <div class="wrap">
+          <header class="section-head" data-reveal>
+            <p class="eyebrow">Scenarios</p>
+            <h2 id="scenarios-title">The same experiment on the markets a desk trades</h2>
+            <p class="section-lede">A scenario is a ready made brief: the venue, the assets, what a paper trade costs there and the loss limit it trades under. The experiment around it stays the same: two playbooks and a coin, one flag, a rule fixed before the start, read once. Four ship with the arena.</p>
+          </header>
+          <!-- landing.ts shows a scenario's state when the server lists an arena under the name in data-scene. -->
+          <ul class="cases scenes">
+            <li data-reveal>
+              <div class="scene-name">
+                <h3>Crypto, up or down</h3>
+                <code>crypto-up-or-down</code>
+                <a class="scene-state" href="/app/#/arena/up-or-down" data-scene="up-or-down">Running now</a>
+              </div>
+              <dl>
+                <div><dt>Market</dt><dd>Polymarket's five minute Up or Down markets on eight crypto assets</dd></div>
+                <div><dt>When it trades</dt><dd>Around the clock, as each market opens</dd></div>
+                <div><dt>A paper trade</dt><dd>$10 on one side, filled from the real order book</dd></div>
+                <div><dt>Loss limit</dt><dd>$600 over 100 settled markets</dd></div>
+              </dl>
+            </li>
+            <li data-reveal>
+              <div class="scene-name">
+                <h3>US large caps</h3>
+                <code>us-large-caps</code>
+                <a class="scene-state none" href="/app/#/arena/us-large-caps" data-scene="us-large-caps" hidden></a>
+              </div>
+              <dl>
+                <div><dt>Market</dt><dd>Eight large US stocks, long or short for five minutes. The playbooks also read SPY.</dd></div>
+                <div><dt>When it trades</dt><dd>A replay of recorded sessions, 10:35 to 15:55 New York time</dd></div>
+                <div><dt>A paper trade</dt><dd>A $10,000 position, $2 a round trip</dd></div>
+                <div><dt>Loss limit</dt><dd>$1,800 over 100 settled markets</dd></div>
+              </dl>
+            </li>
+            <li data-reveal>
+              <div class="scene-name">
+                <h3>US sector funds</h3>
+                <code>us-sectors</code>
+                <a class="scene-state none" href="/app/#/arena/us-sectors" data-scene="us-sectors" hidden></a>
+              </div>
+              <dl>
+                <div><dt>Market</dt><dd>Eight sector funds, from technology to utilities, long or short for five minutes. The playbooks also read SPY.</dd></div>
+                <div><dt>When it trades</dt><dd>A replay of recorded sessions, 10:35 to 15:55 New York time</dd></div>
+                <div><dt>A paper trade</dt><dd>A $10,000 position, $2 a round trip</dd></div>
+                <div><dt>Loss limit</dt><dd>$1,100 over 100 settled markets</dd></div>
+              </dl>
+            </li>
+            <li data-reveal>
+              <div class="scene-name">
+                <h3>Crypto spot</h3>
+                <code>crypto-spot</code>
+                <a class="scene-state none" href="/app/#/arena/crypto-spot" data-scene="crypto-spot" hidden></a>
+              </div>
+              <dl>
+                <div><dt>Market</dt><dd>Eight crypto assets, long or short for five minutes, priced from Binance's one minute spot prices. The playbooks also read Bitcoin.</dd></div>
+                <div><dt>When it trades</dt><dd>Around the clock, 96 markets an hour</dd></div>
+                <div><dt>A paper trade</dt><dd>A $1,000 position, 40 cents a round trip</dd></div>
+                <div><dt>Loss limit</dt><dd>$300 over 100 settled markets</dd></div>
+              </dl>
+            </li>
+          </ul>
+          <p class="fine" data-reveal>Stocks and funds trade on paper from a public one minute price feed, and a desk with its own prices adds them as one venue driver. There is no broker and no order is ever placed. The agents study the weeks before the replayed sessions and never see those sessions. With the replay taken out of its brief, a stock arena trades the regular session on a market day.</p>
+
+          <div class="sub" data-reveal>
+            <h3 class="sub-title">Start one for your desk</h3>
+            <p class="sub-lede">Your own tickers, your own costs, your own loss limit, your own two ideas. One command writes the brief from a scenario, and every arena is its own experiment: its own flag in its own Flagsmith environment.</p>
+            <div class="install">
+              <pre><code id="desk-line">npm run arena -- init arenas/my-desk --scenario us-large-caps --assets aapl,msft</code></pre>
+              <button class="copy" type="button" data-copy="desk-line">
+                <svg class="copy-ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg>
+                <svg class="done-ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg>
+                <span class="copy-label" aria-live="polite">Copy</span>
+              </button>
+            </div>
+            <ol class="timeline desk">
+              <li><span class="t-n">1</span><span class="t-name">The brief</span><span class="who who-person">A person</span><span class="t-what">Edits <code>arenas/my-desk/brief.json</code>: the assets, the stake, what a trade costs, the loss limit, and the name, stance and conviction of either agent.</span></li>
+              <li><span class="t-n">2</span><span class="t-name">The debate</span><span class="who who-agents">The agents</span><span class="t-what"><code>npm run arena -- debate arenas/my-desk</code>. Each agent studies the venue's past markets, writes its playbook, attacks its rival's and may revise once. The newest markets are held back from both.</span></li>
+              <li><span class="t-n">3</span><span class="t-name">The start</span><span class="who who-person">A person</span><span class="t-what"><code>npm run arena -- approve arenas/my-desk start</code>, typed on their own terminal. Nothing exists in Flagsmith before that.</span></li>
+              <li><span class="t-n">4</span><span class="t-name">Run or replay</span><span class="who who-runner">The runner</span><span class="t-what"><code>run</code> trades the venue's markets as they open, and <code>replay</code> trades the recorded sessions a brief names. <code>replay --dry</code> rehearses first, without Flagsmith.</span></li>
+            </ol>
+            <p class="fine">An arena with a brief shows up on the Arena page beside the others, with its own names, venue and state.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="guards" aria-labelledby="guards-title">
         <div class="wrap">
           <header class="section-head" data-reveal>
             <p class="eyebrow">Three guards</p>
@@ -460,7 +548,7 @@
         </div>
       </section>
 
-      <section class="section section-alt" id="duel" aria-labelledby="duel-title">
+      <section class="section" id="duel" aria-labelledby="duel-title">
         <div class="wrap">
           <header class="section-head" data-reveal>
             <p class="eyebrow">An earlier experiment</p>
@@ -496,7 +584,7 @@
         </div>
       </section>
 
-      <section class="section" id="skill" aria-labelledby="skill-title">
+      <section class="section section-alt" id="skill" aria-labelledby="skill-title">
         <div class="wrap">
           <header class="section-head" data-reveal>
             <p class="eyebrow">Agent Skill</p>
@@ -539,7 +627,7 @@
         </div>
       </section>
 
-      <section class="section section-alt" id="faq" aria-labelledby="faq-title">
+      <section class="section" id="faq" aria-labelledby="faq-title">
         <div class="wrap narrow">
           <header class="section-head" data-reveal>
             <p class="eyebrow">FAQ</p>
