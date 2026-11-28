@@ -15,7 +15,7 @@
   "scripts": {
     "dev": "node scripts/dev.ts",
     "build": "npm run build -w @oakenshield/dashboard",
-    "start": "node apps/server/src/main.ts",
+    "start": "node scripts/start.ts",
     "demo": "npm run build && node apps/server/src/main.ts",
     "test": "node --test \"packages/guard/test/**/*.test.ts\" \"packages/duel/test/**/*.test.ts\" \"packages/arena/test/**/*.test.ts\" \"apps/server/test/**/*.test.ts\"",
     "typecheck": "npm run typecheck --workspaces --if-present",
