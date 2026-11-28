@@ -10,7 +10,7 @@
     "environment": "Arena",
     "goal": "A playbook written by an AI agent calls the direction of live five minute crypto markets more often than a coin flip.",
     "event": {
-      "key": "trade_won",
+      "key": "tradeWon",
       "name": "Trade won"
     },
     "guardrails": [
