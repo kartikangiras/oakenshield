@@ -8,7 +8,8 @@
  *   plan | audit | verdict [dir]     Flagsmith steps the agent runs on its own
  *   approve [dir] start|finish|stop  a person's decision, typed on their own terminal
  *   start | finish | stop [dir] --approve <code>
- *   run [dir] [--dry] [--windows n]  the runner: trades every market with whatever the flag serves
+ *   run [dir] [--dry] [--windows n] [--serve]
+ *                                    the runner: trades every market with whatever the flag serves
  *   resume [dir] [--dry]             a person restarts the arena after its loss limit stopped it
  *   limits [dir]                     make sure Flagsmith has the operator's flag, and say what it serves
  *   check [dir]                      the arena's own reading of its trade log, once the result was read
@@ -17,9 +18,12 @@
  * (skills/flagsmith-duel), so the engine and an agent using the skill do exactly the same thing.
  * `limits` creates one more flag, the operator's, through the same `flagsmith` CLI. The runner
  * only reads flags and sends events, through Flagsmith's Node SDK.
+ *
+ * The runner's own files (trade log, state, restarts, lock) go to ARENA_DATA_DIR when it is set:
+ * on a host that replaces its disk with every deploy, that is where the volume is mounted.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +35,7 @@ import { coinOf, debate, planOf } from './debate.ts';
 import type { ArenaRecord } from './debate.ts';
 import { flagsmithDesk, localDesk } from './desk.ts';
 import { factSheet, loadPast } from './history.ts';
+import { alone, dataOf, serve } from './host.ts';
 import { Ledger } from './ledger.ts';
 import type { ArenaState } from './ledger.ts';
 import { ASSETS } from './playbook.ts';
@@ -128,19 +133,6 @@ const sample = (name: string, first: 'up' | 'down'): Playbook => ({
   otherwise: first === 'up' ? 'down' : 'up',
 });
 
-/** One runner per ledger: two would trade the same markets twice. */
-async function alone<T>(dir: string, work: () => Promise<T>): Promise<T> {
-  const lock = join(dir, 'runner.lock');
-  const held = existsSync(lock) ? Number(readFileSync(lock, 'utf8')) : 0;
-  if (held && held !== process.pid) {
-    let alive = true;
-    try { process.kill(held, 0); } catch { alive = false; }
-    if (alive) throw new Error(`A runner is already trading this arena (process ${held}). Stop it first.`);
-  }
-  writeFileSync(lock, String(process.pid));
-  try { return await work(); } finally { rmSync(lock, { force: true }); }
-}
-
 /** A person's word that trading may go on after a halt, kept beside the trade log. */
 interface Restart { halted_at: string; at: string; by: string }
 const RESTARTS = 'restarts.json';
@@ -220,7 +212,7 @@ function second(dir: string): void {
   const verdict = readJson<{ table?: Record<string, Record<string, { chance_to_win?: number }>> }>(verdictPath);
   const order = ['control', ...Object.keys(plan.versions)];
   const goal = verdict.table?.[record.brief.event.key] ?? {};
-  const c = check(new Ledger(dir).trades.values(), order, Object.fromEntries(order.map(k => [k, goal[k]?.chance_to_win ?? null])));
+  const c = check(new Ledger(dataOf(dir)).trades.values(), order, Object.fromEntries(order.map(k => [k, goal[k]?.chance_to_win ?? null])));
   writeJson(join(dir, 'check.json'), c);
   const points = (x: number) => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(1)}`;
   out(`check: ${c.markets} settled markets in ${c.windows} five minute window${c.windows === 1 ? '' : 's'}; ${c.draws} draws of whole windows`);
@@ -236,6 +228,11 @@ interface Plan { control: string; versions: Record<string, { value: string }>; s
 interface Seal { environment: { key: string; name: string }; started_at: string | null; experiment: number }
 
 async function runner(dir: string, flags: Set<string>, windows: number | undefined): Promise<void> {
+  const served = flags.has('--serve') ? serve(out) : null;
+  try { await trade(dir, flags, windows, served?.say ?? out); } finally { served?.close(); }
+}
+
+async function trade(dir: string, flags: Set<string>, windows: number | undefined, out: (line?: string) => void): Promise<void> {
   const dry = flags.has('--dry');
   const recordPath = join(dir, 'record.json');
   const planPath = join(dir, 'duel.json');
@@ -253,7 +250,8 @@ async function runner(dir: string, flags: Set<string>, windows: number | undefin
   const order = ['control', ...Object.keys(plan.versions)];
   const used = Object.values(plan.split).reduce((n, x) => n + x, 0);
   const stop = new AbortController();
-  process.once('SIGINT', () => { out('\nStopping after this step. Open trades settle the next time the runner starts.'); stop.abort(); });
+  // A terminal sends SIGINT, a host that replaces the container sends SIGTERM.
+  for (const sig of ['SIGINT', 'SIGTERM'] as const) process.once(sig, () => { out('\nStopping after this step. Open trades settle the next time the runner starts.'); stop.abort(); });
   // A stray rejection (a socket closing late, say) must not end hours of trading.
   process.on('unhandledRejection', e => out(`  ${e instanceof Error ? e.message : String(e)}; carrying on`));
   const common = {
@@ -264,11 +262,12 @@ async function runner(dir: string, flags: Set<string>, windows: number | undefin
   if (risk) out(`Loss limit: every version stops once ${risk.over} settled markets in a row have lost ${risk.max_loss} paper dollars between them. Only a person restarts it.`);
   const limit = risk && { max_loss: risk.max_loss, over: risk.over };
 
+  const data = dataOf(dir);
   if (dry) {
-    const at = join(dir, 'dry');
+    const at = join(data, 'dry');
     mkdirSync(at, { recursive: true });
     out(`Rehearsal without Flagsmith: markets are split by a hash of their name. Trades go to ${at}/trades.jsonl.`);
-    await alone(at, () => run({ ...common, dir: at, dry: true, ...(limit ? { risk: limit, restarted: restartedIn(at) } : {}), desk: localDesk({ control: plan.control, versions: plan.versions, split: { control: 100 - used, ...plan.split } }) }));
+    await alone(at, () => run({ ...common, dir: at, dry: true, ...(limit ? { risk: limit, restarted: restartedIn(at) } : {}), desk: localDesk({ control: plan.control, versions: plan.versions, split: { control: 100 - used, ...plan.split } }) }), { signal: stop.signal, say: out });
     return;
   }
 
@@ -290,10 +289,11 @@ async function runner(dir: string, flags: Set<string>, windows: number | undefin
     await fetch(pushUrl, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(8000) });
   } : undefined;
   if (publish) out(`The state is also sent to ${new URL(pushUrl!).host} after every change.`);
-  await alone(dir, () => run({
-    ...common, dir, ...(publish ? { publish } : {}),
+  if (data !== dir) { mkdirSync(data, { recursive: true }); out(`The trade log and the runner's state are kept in ${data}.`); }
+  await alone(data, () => run({
+    ...common, dir: data, ...(publish ? { publish } : {}),
     target: brief.rule.min_per_arm, decided: () => existsSync(join(dir, 'duel.verdict.json')),
-    ...(limit ? { risk: limit, restarted: restartedIn(dir) } : {}),
+    ...(limit ? { risk: limit, restarted: restartedIn(data) } : {}),
     desk: flagsmithDesk({
       environmentKey: seal.environment.key, flag: brief.flag, warn: line => out(`  ${line}`),
       ...(risk?.flag ? { limits: risk.flag } : {}),
@@ -301,7 +301,7 @@ async function runner(dir: string, flags: Set<string>, windows: number | undefin
       ...(process.env.ARENA_FLAGSMITH_API ? { apiUrl: process.env.ARENA_FLAGSMITH_API } : {}),
       ...(process.env.ARENA_FLAGSMITH_EVENTS ? { eventsUrl: process.env.ARENA_FLAGSMITH_EVENTS } : {}),
     }),
-  }));
+  }), { signal: stop.signal, say: out });
 }
 
 export async function main(argv = process.argv.slice(2)): Promise<void> {
@@ -350,7 +350,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   if (command === 'run') { await runner(dir, flags, windows); return; }
   if (command === 'check') { second(dir); return; }
   if (command === 'limits') { await limits(dir); return; }
-  if (command === 'resume') { await resume(dir, flags.has('--dry') ? join(dir, 'dry') : dir); return; }
+  if (command === 'resume') { await resume(dir, flags.has('--dry') ? join(dataOf(dir), 'dry') : dataOf(dir)); return; }
   if (STEPS.includes(command)) {
     process.exitCode = step(dir, command, [...words.filter(w => ['start', 'finish', 'stop'].includes(w)), ...passed]);
     return;
