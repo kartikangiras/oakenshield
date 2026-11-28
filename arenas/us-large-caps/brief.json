@@ -1,0 +1,68 @@
+{
+  "name": "US large caps: momentum against reversal",
+  "project": 55894,
+  "flag": "trader_large_caps",
+  "environment": "Large caps",
+  "goal": "A playbook written by an AI agent calls the next five minutes of a large US stock more often than a coin flip.",
+  "event": {
+    "key": "trade_won",
+    "name": "Trade won"
+  },
+  "guardrails": [
+    {
+      "key": "trade_placed",
+      "name": "Trade placed"
+    }
+  ],
+  "watch": [
+    {
+      "key": "paper_profit",
+      "name": "Paper profit per market (dollars)",
+      "aggregation": "mean"
+    }
+  ],
+  "placed": "trade_placed",
+  "rule": {
+    "min_per_arm": 240,
+    "win_above": 0.95,
+    "harm_below": 0.05
+  },
+  "split": {
+    "agent_a": 33,
+    "agent_b": 33
+  },
+  "venue": {
+    "kind": "position",
+    "source": "yahoo",
+    "leader": "spy",
+    "assets": [
+      "aapl",
+      "msft",
+      "nvda",
+      "amzn",
+      "googl",
+      "meta",
+      "tsla",
+      "jpm"
+    ],
+    "stake": 10000,
+    "cost_bps": 1,
+    "replay": {
+      "from": "2026-11-22",
+      "to": "2026-11-28"
+    },
+    "about": "Five minute markets on eight large US stocks (aapl, msft, nvda, amzn, googl, meta, tsla, jpm), built from the one minute prices of the regular session in New York. Every five minutes from 10:35 to 15:55 each of them gets a market. It resolves Up when its price at the end of the five minutes is at or above its price at the start (a tie is Up), otherwise Down. The trader opens a position of 10,000 paper dollars as the market opens, long for Up and short for Down, and closes it five minutes later. A side costs one hundredth of a percent of the position, so a round trip costs 2 dollars; half of the five minute moves of these stocks are worth between 4 and 18 dollars on that position. SPY, the fund that follows the S&P 500, is the leader: its moves are the two lead_ signals. It is not traded."
+  },
+  "coin": {
+    "seed": "oakenshield-us-large-caps-2026-11-28"
+  },
+  "past": {
+    "hours": 480,
+    "held_hours": 120,
+    "end": "2026-11-22"
+  },
+  "risk": {
+    "max_loss": 1800,
+    "over": 100
+  }
+}

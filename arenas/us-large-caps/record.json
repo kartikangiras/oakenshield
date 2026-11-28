@@ -1,0 +1,970 @@
+{
+  "version": 1,
+  "name": "US large caps: momentum against reversal",
+  "created_at": "2026-11-28T19:25:20.920Z",
+  "model": "opus",
+  "brief": {
+    "name": "US large caps: momentum against reversal",
+    "project": 55894,
+    "flag": "trader_large_caps",
+    "environment": "Large caps",
+    "goal": "A playbook written by an AI agent calls the next five minutes of a large US stock more often than a coin flip.",
+    "event": {
+      "key": "trade_won",
+      "name": "Trade won"
+    },
+    "guardrails": [
+      {
+        "key": "trade_placed",
+        "name": "Trade placed"
+      }
+    ],
+    "watch": [
+      {
+        "key": "paper_profit",
+        "name": "Paper profit per market (dollars)",
+        "aggregation": "mean"
+      }
+    ],
+    "placed": "trade_placed",
+    "rule": {
+      "min_per_arm": 240,
+      "win_above": 0.95,
+      "harm_below": 0.05
+    },
+    "split": {
+      "agent_a": 33,
+      "agent_b": 33
+    },
+    "venue": {
+      "kind": "position",
+      "source": "yahoo",
+      "leader": "spy",
+      "assets": [
+        "aapl",
+        "msft",
+        "nvda",
+        "amzn",
+        "googl",
+        "meta",
+        "tsla",
+        "jpm"
+      ],
+      "stake": 10000,
+      "cost_bps": 1,
+      "replay": {
+        "from": "2026-11-22",
+        "to": "2026-11-28"
+      },
+      "about": "Five minute markets on eight large US stocks (aapl, msft, nvda, amzn, googl, meta, tsla, jpm), built from the one minute prices of the regular session in New York. Every five minutes from 10:35 to 15:55 each of them gets a market. It resolves Up when its price at the end of the five minutes is at or above its price at the start (a tie is Up), otherwise Down. The trader opens a position of 10,000 paper dollars as the market opens, long for Up and short for Down, and closes it five minutes later. A side costs one hundredth of a percent of the position, so a round trip costs 2 dollars; half of the five minute moves of these stocks are worth between 4 and 18 dollars on that position. SPY, the fund that follows the S&P 500, is the leader: its moves are the two lead_ signals. It is not traded."
+    },
+    "coin": {
+      "seed": "oakenshield-us-large-caps-2026-11-28"
+    },
+    "past": {
+      "hours": 480,
+      "held_hours": 120,
+      "end": "2026-11-22"
+    },
+    "risk": {
+      "max_loss": 1800,
+      "over": 100
+    }
+  },
+  "agents": {
+    "agent_a": {
+      "name": "Flagbearer",
+      "stance": "Momentum",
+      "conviction": "Short moves continue. Large orders are worked over minutes, and other traders chase what just moved, so the next five minutes tend to look like the last five. Trade with the recent move, and trust it more when it is broad, fresh and backed by volume."
+    },
+    "agent_b": {
+      "name": "Turncoat",
+      "stance": "Reversal",
+      "conviction": "Short moves overshoot. Most of a sharp five minute move is noise and thin liquidity, and it comes back once the pressure is gone. Trade against the recent move, hardest when it is stretched, late and unsupported by the wider market."
+    }
+  },
+  "past": {
+    "from": 1793577600,
+    "cut": 1794873600,
+    "to": 1795305600,
+    "seen": 5442,
+    "held": 2080,
+    "up_seen": 0.487,
+    "up_held": 0.448
+  },
+  "facts": "5442 five minute markets on 8 assets, 2026-11-02 00:00 to 2026-11-17 00:00 UTC, rebuilt from one minute prices.\nUp won 48.7% of them (a tie counts as up).\nBy day: 2026-11-02: 42.7% of 520 | 2026-11-03: 50.4% of 520 | 2026-11-04: 47.3% of 520 | 2026-11-05: 45.5% of 242 | 2026-11-06: 47.9% of 520 | 2026-11-09: 51.2% of 520 | 2026-11-10: 51.7% of 520 | 2026-11-11: 50.6% of 520 | 2026-11-12: 50.0% of 520 | 2026-11-13: 51.3% of 520 | 2026-11-16: 45.6% of 520. The overall share drifts from day to day, so leaning on it is not an edge.\nA share measured on 1,000 markets is uncertain by about 3 points either way, on 300 markets by about 6. Most differences below are inside that noise.\n\nHow often up won, split by each signal (share, then number of markets):\nret_1m  below -0.04: 46.5% of 1183 | -0.04 to -0.01: 51.7% of 1017 | -0.01 to 0.01: 47.6% of 853 | 0.01 to 0.05: 48.3% of 1320 | 0.05 or more: 49.7% of 1069\nret_5m  below -0.11: 51.4% of 1122 | -0.11 to -0.03: 48.6% of 1110 | -0.03 to 0.02: 49.7% of 956 | 0.02 to 0.1: 46.1% of 1109 | 0.1 or more: 47.9% of 1145\nret_15m  below -0.2: 50.3% of 1108 | -0.2 to -0.06: 49.1% of 1117 | -0.06 to 0.04: 47.8% of 1040 | 0.04 to 0.17: 48.4% of 1081 | 0.17 or more: 47.9% of 1096\nret_60m  below -0.43: 49.1% of 1083 | -0.43 to -0.16: 47.6% of 1075 | -0.16 to 0.06: 48.6% of 1093 | 0.06 to 0.34: 49.1% of 1107 | 0.34 or more: 49.2% of 1084\nlead_ret_5m  below -0.06: 53.5% of 1047 | -0.06 to -0.02: 47.0% of 984 | -0.02 to 0.01: 45.6% of 1152 | 0.01 to 0.05: 51.2% of 1177 | 0.05 or more: 46.3% of 1082\nlead_ret_15m  below -0.1: 52.1% of 1151 | -0.1 to -0.04: 43.4% of 1016 | -0.04 to 0.02: 50.6% of 1048 | 0.02 to 0.09: 48.1% of 1073 | 0.09 or more: 48.9% of 1154\nstreak  -3 or lower: 52.0% of 719 | -2: 49.4% of 702 | -1: 49.2% of 1399 | 0: 42.1% of 19 | 1: 47.6% of 1379 | 2: 45.2% of 652 | 3 or higher: 49.5% of 572\nrange_15m  below 0.22: 49.2% of 1069 | 0.22 to 0.3: 47.0% of 1176 | 0.3 to 0.39: 49.8% of 973 | 0.39 to 0.58: 47.1% of 1155 | 0.58 or more: 50.8% of 1069\nvolume_ratio  below 0.68: 49.4% of 1084 | 0.68 to 0.83: 48.3% of 1143 | 0.83 to 0.98: 48.0% of 1048 | 0.98 to 1.2: 48.6% of 1064 | 1.2 or more: 49.3% of 1103\nhour_utc  15: 56.1% of 440 | 16: 50.0% of 1055 | 17: 47.3% of 960 | 18: 50.4% of 960 | 19: 46.4% of 971 | 20: 46.1% of 1056\nasset  aapl: 48.1% of 680 | amzn: 47.5% of 680 | googl: 47.4% of 680 | jpm: 50.3% of 682 | meta: 49.9% of 680 | msft: 47.2% of 680 | nvda: 49.6% of 680 | tsla: 49.9% of 680\n\nTwo signals at once:\nret_5m up, ret_60m up  47.0% of 1431 | ret_5m up, ret_60m down  47.8% of 1169 | ret_5m down, ret_60m up  51.8% of 1066 | ret_5m down, ret_60m down  48.8% of 1751\nret_5m at least 0.27: with volume_ratio 1.5 or more  41.7% of 36 | with less  51.2% of 211\nret_5m at most -0.27: with volume_ratio 1.5 or more  41.5% of 53 | with less  53.9% of 228",
+  "proposals": {
+    "agent_a": {
+      "playbook": {
+        "version": 1,
+        "kind": "playbook",
+        "name": "Flagbearer: broad fresh momentum",
+        "rules": [
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": "<=",
+                "value": -0.27
+              },
+              {
+                "signal": "volume_ratio",
+                "op": ">=",
+                "value": 1.5
+              }
+            ],
+            "side": "down",
+            "why": "A sharp drop on a volume burst is a big order being worked, so ride it down. Up won only 41.5% of 53 such markets."
+          },
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": ">=",
+                "value": 0.1
+              },
+              {
+                "signal": "lead_ret_5m",
+                "op": ">=",
+                "value": 0.02
+              },
+              {
+                "signal": "ret_1m",
+                "op": ">",
+                "value": 0
+              }
+            ],
+            "side": "up",
+            "why": "A broad rise, with the stock and SPY both up, that is still fresh in the last minute: trade with it."
+          },
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": "<=",
+                "value": -0.1
+              },
+              {
+                "signal": "lead_ret_5m",
+                "op": "<=",
+                "value": -0.02
+              },
+              {
+                "signal": "ret_1m",
+                "op": "<",
+                "value": 0
+              }
+            ],
+            "side": "down",
+            "why": "A broad fall, with the stock and SPY both down, that is still fresh in the last minute: trade with it."
+          },
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": ">=",
+                "value": 0
+              }
+            ],
+            "side": "up",
+            "why": "No strong setup, so follow the sign of the last five minutes."
+          }
+        ],
+        "otherwise": "down"
+      },
+      "hypothesis": "The next five minutes follow the last five, most clearly when the move is broad across SPY, still fresh in the last minute, or a sharp drop on a volume burst.",
+      "why": "The only real support in the fact sheet is the 41.5% Up after drops of 0.27% or more on volume of 1.5 or more; most other splits are noise, and big up moves on volume (41.7% Up) and big SPY drops (53.5% Up) lean the other way. If Trade won comes out at or below 50% over the 240 markets, continuation is no edge here and the conviction is wrong.",
+      "referee": [],
+      "seen": {
+        "markets": 5442,
+        "right": 2653,
+        "rate": 0.48750459389930173,
+        "up": 0.48217567070929807,
+        "rules": [
+          {
+            "rule": 1,
+            "fired": 53,
+            "right": 31
+          },
+          {
+            "rule": 2,
+            "fired": 589,
+            "right": 276
+          },
+          {
+            "rule": 3,
+            "fired": 564,
+            "right": 281
+          },
+          {
+            "rule": 4,
+            "fired": 2035,
+            "right": 967
+          },
+          {
+            "rule": 0,
+            "fired": 2201,
+            "right": 1098
+          }
+        ]
+      },
+      "ms": 15518,
+      "tokens": {
+        "in": 4870,
+        "out": 1398
+      },
+      "cost": 0.066912
+    },
+    "agent_b": {
+      "playbook": {
+        "version": 1,
+        "kind": "playbook",
+        "name": "Turncoat: fade the stretch, back the dip",
+        "rules": [
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": "<=",
+                "value": -0.27
+              },
+              {
+                "signal": "volume_ratio",
+                "op": "<",
+                "value": 1.5
+              }
+            ],
+            "side": "up",
+            "why": "Sharp 5m drop on thin volume is mostly noise and tends to snap back"
+          },
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": ">=",
+                "value": 0.27
+              },
+              {
+                "signal": "volume_ratio",
+                "op": ">=",
+                "value": 1.5
+              }
+            ],
+            "side": "down",
+            "why": "A stretched burst-volume pop has exhausted its buyers and gives back"
+          },
+          {
+            "when": [
+              {
+                "signal": "lead_ret_5m",
+                "op": "<",
+                "value": -0.06
+              }
+            ],
+            "side": "up",
+            "why": "SPY just sold off over 5m; the broad dip overshoots and rebounds"
+          },
+          {
+            "when": [
+              {
+                "signal": "lead_ret_15m",
+                "op": "<",
+                "value": -0.1
+              }
+            ],
+            "side": "up",
+            "why": "SPY down over 15m; fade the sustained market pressure"
+          },
+          {
+            "when": [
+              {
+                "signal": "streak",
+                "op": "<=",
+                "value": -3
+              }
+            ],
+            "side": "up",
+            "why": "Three or more falls in a row is stretched; bet on the turn"
+          },
+          {
+            "when": [
+              {
+                "signal": "hour_utc",
+                "op": "<=",
+                "value": 15
+              }
+            ],
+            "side": "up",
+            "why": "Early session selling tends to reverse once opening pressure fades"
+          }
+        ],
+        "otherwise": "down"
+      },
+      "hypothesis": "Sharp short moves overshoot: fade stretched drops in the asset or SPY, and fade burst-volume spikes. The default call is down, the slight base lean, when nothing is stretched.",
+      "why": "I lean on the fact sheet's up shares after declines: 53.9% for big thin-volume drops, 53.5% when SPY fell more than 0.06% in 5m, and 52.1% when it fell more than 0.1% in 15m. I also lean on the 41.7% up share after high-volume spikes and on 52% after down streaks. A trade-won rate at or below 50% on the new markets, especially inside the SPY-dip rules, would prove the reversal is noise.",
+      "referee": [],
+      "seen": {
+        "markets": 5442,
+        "right": 2930,
+        "rate": 0.5384049981624403,
+        "up": 0.41289966923925026,
+        "rules": [
+          {
+            "rule": 1,
+            "fired": 228,
+            "right": 123
+          },
+          {
+            "rule": 2,
+            "fired": 36,
+            "right": 21
+          },
+          {
+            "rule": 3,
+            "fired": 890,
+            "right": 477
+          },
+          {
+            "rule": 4,
+            "fired": 574,
+            "right": 285
+          },
+          {
+            "rule": 5,
+            "fired": 309,
+            "right": 151
+          },
+          {
+            "rule": 6,
+            "fired": 246,
+            "right": 157
+          },
+          {
+            "rule": 0,
+            "fired": 3159,
+            "right": 1716
+          }
+        ]
+      },
+      "ms": 14883,
+      "tokens": {
+        "in": 4869,
+        "out": 1301
+      },
+      "cost": 0.064964
+    }
+  },
+  "attacks": {
+    "agent_a": {
+      "attacks": [
+        "Its edge is mostly the default: 'otherwise down' makes 58% of calls at 54.3%, which is just the 51.3% down base rate plus a little. Daily up share swung from 42.7% to 51.7%. On a day like 11-10 (51.7% up) that bucket falls below the coin.",
+        "Rule 6 (hour_utc <= 15 -> up, 63.8% of 246) rests on one window of about 11 opening sessions. Hour 15 overall was only 56.1% of 440, so the 63.8% is a selected subset. With ±6 points of noise and day clustering, expect it to shrink toward 50.",
+        "Rule 3 (lead_ret_5m < -0.06 -> up, 890 fired) counts one SPY dip as 8 markets, so it is really about 110 independent moments, and its 53.6% is inside the noise. Rules 4 and 5 are already below the coin (49.7%, 48.9%), and rule 2 rests on just 36 markets."
+      ],
+      "concedes": "On these two weeks the data leaned toward short-term reversal rather than continuation: my broad-rise rule hit only 46.9%, and fading thin-volume drops (53.9% of 228) held up better than riding them.",
+      "ms": 11721,
+      "tokens": {
+        "in": 5838,
+        "out": 844
+      },
+      "cost": 0.0515484
+    },
+    "agent_b": {
+      "attacks": [
+        "Rule 2 (ret_5m>=0.1, lead_ret_5m>=0.02, ret_1m>0 -> up) was right on only 46.9% of 589 past markets. It loses to the coin where it fires most. A broad, fresh pop is exactly where the overshoot shows up, so the fade wins about 53% there.",
+        "Rule 4 (ret_5m>=0 -> up) carries 2035 markets and was right 47.5%. Up won only 46.1% when ret_5m was 0.02-0.1 and 47.9% at 0.1 or more. Following the sign is a structural loser on the playbook's largest slice and drags the whole book down.",
+        "Overall it was right 48.8% of 5442, below a coin. Rule 3 (49.8% of 564) and otherwise (49.9% of 2201) are pure noise. Its only edge is Rule 1 at 58.5% of 53 markets, which is about ±7 points of noise and too thin to carry 240 unseen trades to 95% confidence."
+      ],
+      "concedes": "Flagbearer is right that a sharp drop on a volume burst (ret_5m<=-0.27 with volume_ratio>=1.5) tends to keep falling, with up winning only 41.5% of 53; my own data shows the same, and real order flow there is not noise.",
+      "ms": 8970,
+      "tokens": {
+        "in": 5827,
+        "out": 614
+      },
+      "cost": 0.0468682
+    }
+  },
+  "revisions": {
+    "agent_a": {
+      "playbook": {
+        "version": 1,
+        "kind": "playbook",
+        "name": "Flagbearer: follow the last five minutes",
+        "rules": [
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": "<=",
+                "value": -0.27
+              },
+              {
+                "signal": "volume_ratio",
+                "op": ">=",
+                "value": 1.5
+              }
+            ],
+            "side": "down",
+            "why": "A sharp drop on a volume burst looks like a big order being worked, so ride it down. Up won 41.5% of 53 past markets, which is thin evidence."
+          },
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": ">=",
+                "value": 0
+              }
+            ],
+            "side": "up",
+            "why": "Follow the sign of the last five minutes: a flat or rising stock is called up."
+          }
+        ],
+        "otherwise": "down"
+      },
+      "hypothesis": "Five minute direction is close to a coin flip; following the last five minutes will land near 49-50%, and neither playbook is likely to clear 95% confidence after 240 markets.",
+      "why": "The only real support in the fact sheet is the 41.5% Up after drops of 0.27% or more on volume of 1.5 or more; most other splits are noise, and big up moves on volume (41.7% Up) and big SPY drops (53.5% Up) lean the other way. If Trade won comes out at or below 50% over the 240 markets, continuation is no edge here and the conviction is wrong.",
+      "changed": "I removed the broad-and-fresh filters because every call already followed the sign of ret_5m, so they changed nothing; I kept the plain momentum bet rather than tune a reversal book to past noise.",
+      "predicts": {
+        "control": 0.5,
+        "agent_a": 0.49,
+        "agent_b": 0.51
+      },
+      "referee": [],
+      "seen": {
+        "markets": 5442,
+        "right": 2653,
+        "rate": 0.48750459389930173,
+        "up": 0.48217567070929807,
+        "rules": [
+          {
+            "rule": 1,
+            "fired": 53,
+            "right": 31
+          },
+          {
+            "rule": 2,
+            "fired": 2624,
+            "right": 1243
+          },
+          {
+            "rule": 0,
+            "fired": 2765,
+            "right": 1379
+          }
+        ]
+      },
+      "ms": 21011,
+      "tokens": {
+        "in": 6305,
+        "out": 1823
+      },
+      "cost": 0.0748644
+    },
+    "agent_b": {
+      "playbook": {
+        "version": 1,
+        "kind": "playbook",
+        "name": "Turncoat: fade the stretch, back the dip",
+        "rules": [
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": "<=",
+                "value": -0.27
+              },
+              {
+                "signal": "volume_ratio",
+                "op": "<",
+                "value": 1.5
+              }
+            ],
+            "side": "up",
+            "why": "Sharp 5m drop on thin volume is mostly noise and tends to snap back"
+          },
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": ">=",
+                "value": 0.27
+              },
+              {
+                "signal": "volume_ratio",
+                "op": ">=",
+                "value": 1.5
+              }
+            ],
+            "side": "down",
+            "why": "A stretched burst-volume pop has exhausted its buyers and gives back"
+          },
+          {
+            "when": [
+              {
+                "signal": "lead_ret_5m",
+                "op": "<",
+                "value": -0.06
+              }
+            ],
+            "side": "up",
+            "why": "SPY just sold off over 5m; the broad dip overshoots and rebounds"
+          },
+          {
+            "when": [
+              {
+                "signal": "hour_utc",
+                "op": "<=",
+                "value": 15
+              }
+            ],
+            "side": "up",
+            "why": "Early session selling tends to reverse once opening pressure fades"
+          },
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": "<",
+                "value": -0.11
+              }
+            ],
+            "side": "up",
+            "why": "The stock fell more than 0.11% in 5m; the short drop overshoots and comes back"
+          },
+          {
+            "when": [
+              {
+                "signal": "ret_15m",
+                "op": "<",
+                "value": -0.2
+              }
+            ],
+            "side": "up",
+            "why": "The stock fell more than 0.2% over 15m; the stretched slide tends to turn"
+          }
+        ],
+        "otherwise": "down"
+      },
+      "hypothesis": "Fading stretched drops and SPY dips while defaulting down after rises edges past the coin by a point or two out of sample, not enough for 95% at 240 markets.",
+      "why": "I lean on the fact sheet's up shares after declines: 53.9% for big thin-volume drops, 53.5% when SPY fell more than 0.06% in 5m, and 52.1% when it fell more than 0.1% in 15m. I also lean on the 41.7% up share after high-volume spikes and on 52% after down streaks. A trade-won rate at or below 50% on the new markets, especially inside the SPY-dip rules, would prove the reversal is noise.",
+      "changed": "I added two rules that fade the stock's own 5m and 15m drops. That lifts the up calls above the referee's 30% floor, and they are the plainest form of the overshoot conviction (51.4% and 50.3% up on past markets).",
+      "predicts": {
+        "control": 0.5,
+        "agent_a": 0.495,
+        "agent_b": 0.51
+      },
+      "referee": [],
+      "repaired": true,
+      "seen": {
+        "markets": 5442,
+        "right": 2913,
+        "rate": 0.5352811466372657,
+        "up": 0.41087835354649027,
+        "rules": [
+          {
+            "rule": 1,
+            "fired": 228,
+            "right": 123
+          },
+          {
+            "rule": 2,
+            "fired": 36,
+            "right": 21
+          },
+          {
+            "rule": 3,
+            "fired": 890,
+            "right": 477
+          },
+          {
+            "rule": 4,
+            "fired": 289,
+            "right": 177
+          },
+          {
+            "rule": 5,
+            "fired": 413,
+            "right": 213
+          },
+          {
+            "rule": 6,
+            "fired": 416,
+            "right": 189
+          },
+          {
+            "rule": 0,
+            "fired": 3170,
+            "right": 1713
+          }
+        ]
+      },
+      "ms": 25854,
+      "tokens": {
+        "in": 13269,
+        "out": 2147
+      },
+      "cost": 0.1250364
+    }
+  },
+  "finalists": {
+    "agent_a": {
+      "by": "Flagbearer",
+      "playbook": {
+        "version": 1,
+        "kind": "playbook",
+        "name": "Flagbearer: follow the last five minutes",
+        "rules": [
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": "<=",
+                "value": -0.27
+              },
+              {
+                "signal": "volume_ratio",
+                "op": ">=",
+                "value": 1.5
+              }
+            ],
+            "side": "down",
+            "why": "A sharp drop on a volume burst looks like a big order being worked, so ride it down. Up won 41.5% of 53 past markets, which is thin evidence."
+          },
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": ">=",
+                "value": 0
+              }
+            ],
+            "side": "up",
+            "why": "Follow the sign of the last five minutes: a flat or rising stock is called up."
+          }
+        ],
+        "otherwise": "down"
+      },
+      "hypothesis": "Five minute direction is close to a coin flip; following the last five minutes will land near 49-50%, and neither playbook is likely to clear 95% confidence after 240 markets.",
+      "from": "revision",
+      "predicts": {
+        "control": 0.5,
+        "agent_a": 0.49,
+        "agent_b": 0.51
+      },
+      "seen": {
+        "markets": 5442,
+        "right": 2653,
+        "rate": 0.48750459389930173,
+        "up": 0.48217567070929807,
+        "rules": [
+          {
+            "rule": 1,
+            "fired": 53,
+            "right": 31
+          },
+          {
+            "rule": 2,
+            "fired": 2624,
+            "right": 1243
+          },
+          {
+            "rule": 0,
+            "fired": 2765,
+            "right": 1379
+          }
+        ]
+      },
+      "held": {
+        "markets": 2080,
+        "right": 999,
+        "rate": 0.48028846153846155,
+        "up": 0.44567307692307695,
+        "rules": [
+          {
+            "rule": 1,
+            "fired": 56,
+            "right": 28
+          },
+          {
+            "rule": 2,
+            "fired": 927,
+            "right": 389
+          },
+          {
+            "rule": 0,
+            "fired": 1097,
+            "right": 582
+          }
+        ]
+      }
+    },
+    "agent_b": {
+      "by": "Turncoat",
+      "playbook": {
+        "version": 1,
+        "kind": "playbook",
+        "name": "Turncoat: fade the stretch, back the dip",
+        "rules": [
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": "<=",
+                "value": -0.27
+              },
+              {
+                "signal": "volume_ratio",
+                "op": "<",
+                "value": 1.5
+              }
+            ],
+            "side": "up",
+            "why": "Sharp 5m drop on thin volume is mostly noise and tends to snap back"
+          },
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": ">=",
+                "value": 0.27
+              },
+              {
+                "signal": "volume_ratio",
+                "op": ">=",
+                "value": 1.5
+              }
+            ],
+            "side": "down",
+            "why": "A stretched burst-volume pop has exhausted its buyers and gives back"
+          },
+          {
+            "when": [
+              {
+                "signal": "lead_ret_5m",
+                "op": "<",
+                "value": -0.06
+              }
+            ],
+            "side": "up",
+            "why": "SPY just sold off over 5m; the broad dip overshoots and rebounds"
+          },
+          {
+            "when": [
+              {
+                "signal": "hour_utc",
+                "op": "<=",
+                "value": 15
+              }
+            ],
+            "side": "up",
+            "why": "Early session selling tends to reverse once opening pressure fades"
+          },
+          {
+            "when": [
+              {
+                "signal": "ret_5m",
+                "op": "<",
+                "value": -0.11
+              }
+            ],
+            "side": "up",
+            "why": "The stock fell more than 0.11% in 5m; the short drop overshoots and comes back"
+          },
+          {
+            "when": [
+              {
+                "signal": "ret_15m",
+                "op": "<",
+                "value": -0.2
+              }
+            ],
+            "side": "up",
+            "why": "The stock fell more than 0.2% over 15m; the stretched slide tends to turn"
+          }
+        ],
+        "otherwise": "down"
+      },
+      "hypothesis": "Fading stretched drops and SPY dips while defaulting down after rises edges past the coin by a point or two out of sample, not enough for 95% at 240 markets.",
+      "from": "revision",
+      "predicts": {
+        "control": 0.5,
+        "agent_a": 0.495,
+        "agent_b": 0.51
+      },
+      "seen": {
+        "markets": 5442,
+        "right": 2913,
+        "rate": 0.5352811466372657,
+        "up": 0.41087835354649027,
+        "rules": [
+          {
+            "rule": 1,
+            "fired": 228,
+            "right": 123
+          },
+          {
+            "rule": 2,
+            "fired": 36,
+            "right": 21
+          },
+          {
+            "rule": 3,
+            "fired": 890,
+            "right": 477
+          },
+          {
+            "rule": 4,
+            "fired": 289,
+            "right": 177
+          },
+          {
+            "rule": 5,
+            "fired": 413,
+            "right": 213
+          },
+          {
+            "rule": 6,
+            "fired": 416,
+            "right": 189
+          },
+          {
+            "rule": 0,
+            "fired": 3170,
+            "right": 1713
+          }
+        ]
+      },
+      "held": {
+        "markets": 2080,
+        "right": 1059,
+        "rate": 0.5091346153846154,
+        "up": 0.54375,
+        "rules": [
+          {
+            "rule": 1,
+            "fired": 188,
+            "right": 82
+          },
+          {
+            "rule": 2,
+            "fired": 24,
+            "right": 15
+          },
+          {
+            "rule": 3,
+            "fired": 598,
+            "right": 281
+          },
+          {
+            "rule": 4,
+            "fired": 28,
+            "right": 15
+          },
+          {
+            "rule": 5,
+            "fired": 116,
+            "right": 54
+          },
+          {
+            "rule": 6,
+            "fired": 201,
+            "right": 89
+          },
+          {
+            "rule": 0,
+            "fired": 925,
+            "right": 523
+          }
+        ]
+      }
+    }
+  },
+  "coin": {
+    "trader": {
+      "version": 1,
+      "kind": "coin",
+      "seed": "oakenshield-us-large-caps-2026-11-28"
+    },
+    "seen": {
+      "markets": 5442,
+      "right": 2684,
+      "rate": 0.4932010290334436,
+      "up": 0.5069827269386256,
+      "rules": [
+        {
+          "rule": 0,
+          "fired": 5442,
+          "right": 2684
+        }
+      ]
+    },
+    "held": {
+      "markets": 2080,
+      "right": 1075,
+      "rate": 0.5168269230769231,
+      "up": 0.5043269230769231,
+      "rules": [
+        {
+          "rule": 0,
+          "fired": 2080,
+          "right": 1075
+        }
+      ]
+    }
+  },
+  "agreement": 0.207,
+  "usage": {
+    "calls": 7,
+    "seconds": 53,
+    "tokens": {
+      "in": 40978,
+      "out": 8127
+    },
+    "cost": 0.43
+  },
+  "steps": [
+    {
+      "at": "2026-11-28T19:26:18.365Z",
+      "step": "plan",
+      "line": {
+        "ok": true,
+        "flag": "trader_large_caps",
+        "environment": "Large caps",
+        "protected": true,
+        "arms": {
+          "control": 34,
+          "agent_a": 33,
+          "agent_b": 33
+        },
+        "goal": "trade_won",
+        "guardrails": [
+          "trade_placed"
+        ],
+        "watch": [
+          "paper_profit (mean, shown and not judged)"
+        ],
+        "rule": "needs 240 visitors per arm; a version wins above a 95.0% chance to beat control on the goal, unless its chance to beat control on a guardrail is below 5.0%",
+        "will": [
+          "create environment Large caps",
+          "create flag trader_large_caps",
+          "add version agent_a",
+          "add version agent_b",
+          "create metric for trade_won",
+          "create metric for trade_placed",
+          "create metric for paper_profit (mean)",
+          "create experiment",
+          "start it"
+        ],
+        "files_using": {
+          "trader_large_caps": 0,
+          "trade_won": 8,
+          "trade_placed": 8,
+          "paper_profit": 7
+        },
+        "warning": "Nothing in this repository mentions trader_large_caps. Without the flag read and the event, no data arrives.",
+        "approve": "9ac250ee65",
+        "next": "Show this line to the person and ask to start. After a yes: start --approve 9ac250ee65"
+      }
+    }
+  ]
+}
