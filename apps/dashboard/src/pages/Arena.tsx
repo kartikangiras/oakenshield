@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import type { AgentKey } from '../../../../packages/arena/src/agents.ts';
 import type { ArenaRecord, Finalist } from '../../../../packages/arena/src/debate.ts';
 import type { ArenaState, FeedRow, Totals } from '../../../../packages/arena/src/ledger.ts';
 import type { Side, Tape } from '../../../../packages/arena/src/playbook.ts';
-import { Legend } from '../components/charts.tsx';
 import { Icon } from '../components/Icons.tsx';
-import { Card, CodeBlock, Empty, ErrorState, PageHead, Section, Skeleton, cx } from '../components/ui.tsx';
+import { Card, CodeBlock, Empty, ErrorState, Legend, PageHead, Section, Skeleton, cx } from '../components/ui.tsx';
 import { ApiError, api } from '../lib/api.ts';
 import type { ArenaCheck, ArenaSummary, ArenaView } from '../lib/api.ts';
 import { breakEven, heartbeat, inWords, nameOf, named } from '../lib/arena-words.ts';
@@ -173,7 +172,7 @@ const replayed = new Set<string>();
 function Recorded({ scene, real }: { scene: Scene; real: boolean }) {
   if (!scene.recorded) return null;
   return (
-    <div className="duel-note arena-recorded">
+    <div className="arena-note arena-recorded">
       <Icon name="clock" size={20} />
       <span><b>Replay of recorded sessions, {scene.recorded}.</b> These markets already happened{real ? '; the experiment and its rule are real.' : '.'}</span>
     </div>
@@ -229,7 +228,7 @@ function ArmTile({ scene, k, t, need }: { scene: Scene; k: string; t: Totals; ne
   const even = position(scene) ? null : breakEven(t);
   return (
     <div className="card arena-arm" style={{ '--c': ARM_COLOR[k] ?? 'var(--text-3)' } as CSSProperties}>
-      <div className="arena-arm-name"><span className="duel-dot" style={{ background: 'var(--c)' }} />{armName(scene, k)}<small>{armNote(scene, k)}</small></div>
+      <div className="arena-arm-name"><span className="arena-dot" style={{ background: 'var(--c)' }} />{armName(scene, k)}<small>{armNote(scene, k)}</small></div>
       <div className="arena-arm-stats">
         <div><span className="small muted">Paper profit</span><b className={cx('tnum', tone(t.profit))}>{money(t.profit)}</b></div>
         <div><span className="small muted">Markets</span><b className="tnum">{num(t.markets)} <small>of {num(need)} needed</small></b></div>
@@ -307,14 +306,6 @@ function Controls({ scene, state, planned }: { scene: Scene; state: ArenaState |
             <div><dt>Every market</dt><dd>Gets {dollars(brief.venue.stake)} of paper money and no more. It is skipped, before any version is asked, when a side costs more than {(brief.venue.max_price ?? 0.65).toFixed(2)} a share or the order book is too thin.</dd></div>
           )}
           <div><dt>One runner</dt><dd>A lock beside the trade log keeps a second runner from trading the same markets twice.</dd></div>
-          <div>
-            <dt>Pull requests</dt>
-            <dd>
-              {scene.id === FIRST
-                ? 'While the experiment runs, Experiment Guard blocks a pull request that renames the flag or an event in the brief, removes the flag read, or changes a playbook file.'
-                : 'Experiment Guard checks pull requests against the first arena today. It covers this one once its flag and environment are added to the guard’s config.'}
-            </dd>
-          </div>
         </dl>
       </div>
     </Section>
@@ -372,7 +363,7 @@ function Feed({ scene, rows }: { scene: Scene; rows: FeedRow[] }) {
   }
   return (
     <div className="arena-scroll">
-      <table className={cx('table plain arena-feed', scene.recorded && 'recorded')}>
+      <table className={cx('table arena-feed', scene.recorded && 'recorded')}>
         <thead>
           {held
             ? <tr><th>Market (UTC)</th><th>Version</th><th>Position</th><th className="num">Opened at</th><th className="num">Closed at</th><th className="num">Paper profit</th></tr>
@@ -382,7 +373,7 @@ function Feed({ scene, rows }: { scene: Scene; rows: FeedRow[] }) {
           {rows.slice(0, FEED_ROWS).map(r => (
             <tr key={r.slug}>
               <td><b className="arena-asset">{r.asset.toUpperCase()}</b> <span className="muted tnum">{scene.recorded && `${dayMonth(r.start * 1000)}, `}{hhmm(r.start)}</span></td>
-              <td><span className="arena-who"><span className="duel-dot" style={{ background: ARM_COLOR[r.arm] ?? 'var(--text-3)' }} />{armName(scene, r.arm)}{r.phase === 'after' && <span className="chip">After the experiment</span>}</span></td>
+              <td><span className="arena-who"><span className="arena-dot" style={{ background: ARM_COLOR[r.arm] ?? 'var(--text-3)' }} />{armName(scene, r.arm)}{r.phase === 'after' && <span className="chip">After the experiment</span>}</span></td>
               {held ? (
                 <>
                   <td>{r.side === 'up' ? 'Long' : 'Short'}</td>
@@ -425,7 +416,7 @@ function Second({ scene, check, rule }: { scene: Scene; check: ArenaCheck; rule:
         </div>
       </div>
       <div className="arena-scroll">
-        <table className="table plain">
+        <table className="table">
           <thead>
             <tr><th>The runner's trade log</th><th className="num">Right calls</th>{even && <th className="num">Break even</th>}<th className="num">Against the coin, in points</th><th className="num">Chance to beat the coin, by window</th><th className="num">Flagsmith's</th></tr>
           </thead>
@@ -436,7 +427,7 @@ function Second({ scene, check, rule }: { scene: Scene; check: ArenaCheck; rule:
               const f = check.flagsmith[k];
               return (
                 <tr key={k}>
-                  <td><span className="arena-who"><span className="duel-dot" style={{ background: ARM_COLOR[k] }} /><b>{armName(scene, k)}</b></span></td>
+                  <td><span className="arena-who"><span className="arena-dot" style={{ background: ARM_COLOR[k] }} /><b>{armName(scene, k)}</b></span></td>
                   <td className="num tnum"><b>{pct(a.rate, 1)}</b> <span className="muted">{num(a.won)} of {num(a.markets)}</span></td>
                   {even && <td className="num tnum">{a.break_even ? pct(a.break_even, 1) : <span className="faint">No data</span>}</td>}
                   <td className="num tnum">{c ? <>{points(c.diff)} <span className="muted">({points(c.low)} to {points(c.high)})</span></> : <span className="faint">Baseline</span>}</td>
@@ -476,10 +467,10 @@ function Result({ scene, seal, verdict, approvals, check }: { scene: Scene; seal
           <div className="card-sub">{head.sub}</div>
         </div>
         <Recorded scene={scene} real />
-        {decided && <p className="duel-quote">{named(verdict.why, scene.names)}</p>}
+        {decided && <p className="arena-quote">{named(verdict.why, scene.names)}</p>}
         {decided && arms.length > 0 && (
           <div className="arena-scroll">
-            <table className="table plain">
+            <table className="table">
               <thead>
                 <tr>
                   <th>Flagsmith's numbers</th><th className="num">Markets</th><th className="num">{brief.event.name}</th><th className="num">Rate</th><th className="num">Chance to beat the coin</th>
@@ -494,7 +485,7 @@ function Result({ scene, seal, verdict, approvals, check }: { scene: Scene; seal
                   const w = watched[k];
                   return (
                     <tr key={k} className={cx(k === verdict.winner && k !== 'control' && 'won')}>
-                      <td><span className="arena-who"><span className="duel-dot" style={{ background: ARM_COLOR[k] }} /><b>{armName(scene, k)}</b><span className="muted">{armNote(scene, k)}</span></span></td>
+                      <td><span className="arena-who"><span className="arena-dot" style={{ background: ARM_COLOR[k] }} /><b>{armName(scene, k)}</b><span className="muted">{armNote(scene, k)}</span></span></td>
                       <td className="num tnum">{num(g.visitors)}</td>
                       <td className="num tnum">{num(g.converted)}</td>
                       <td className="num tnum"><b>{pct(g.rate, 1)}</b></td>
@@ -542,7 +533,7 @@ function Result({ scene, seal, verdict, approvals, check }: { scene: Scene; seal
           </div>
         )}
         {decided && !seal.completed_at && !approvals.finish && (
-          <CodeBlock title="A person approves the rollout, in their own terminal" lang="sh" code={`${cli(scene, 'approve', ' finish')}\n${cli(scene, 'finish', ' --approve <code>')}`} />
+          <CodeBlock title="A person approves the rollout, in their own terminal" code={`${cli(scene, 'approve', ' finish')}\n${cli(scene, 'finish', ' --approve <code>')}`} />
         )}
       </div>
     </div>
@@ -587,7 +578,7 @@ function PlaybookCard({ scene, k, f }: { scene: Scene; k: AgentKey; f: Finalist 
   const { record, names } = scene;
   return (
     <Card
-      title={<><span className="duel-dot" style={{ background: ARM_COLOR[k] }} />{armName(scene, k)}<span className="chip">{record.agents[k].stance}</span></>}
+      title={<><span className="arena-dot" style={{ background: ARM_COLOR[k] }} />{armName(scene, k)}<span className="chip">{record.agents[k].stance}</span></>}
       sub={f.playbook.name}
     >
       <div className="stack">
@@ -618,11 +609,11 @@ function Playbooks({ scene }: { scene: Scene }) {
       sub={`Each agent was given a conviction and a fact sheet on ${num(past.seen)} past markets, then wrote rules, attacked its rival's and revised its own. The newest ${num(past.held)} markets were held back from both.${scene.recorded ? ' The sessions the replay trades are newer than all of them.' : ''}`}
     >
       <div className="stack">
-        <div className="grid cols-2 duel-agents">
+        <div className="grid cols-2 arena-pair">
           {AGENTS.map(k => { const f = record.finalists[k]; return f ? <PlaybookCard key={k} scene={scene} k={k} f={f} /> : null; })}
         </div>
         <Card
-          title={<><span className="duel-dot" style={{ background: ARM_COLOR.control }} />{armName(scene, 'control')}<span className="chip">The control</span></>}
+          title={<><span className="arena-dot" style={{ background: ARM_COLOR.control }} />{armName(scene, 'control')}<span className="chip">The control</span></>}
           sub={<>One flip per market, no opinion at all. Its seed, <span className="mono">{coin.trader.seed}</span>, was published before the start, so every flip can be checked.</>}
         >
           <div className="stack">
@@ -705,48 +696,6 @@ function useArena(id?: string) {
   return arena;
 }
 
-/** The arenas the server lists. Kept between visits, so the switcher does not blink when another arena is picked. */
-let listed: ArenaSummary[] = [];
-function useArenas() {
-  const [arenas, setArenas] = useState(listed);
-  useEffect(() => {
-    let alive = true;
-    // A server from before there were several arenas has no list: the page then shows its one arena and no switcher.
-    api.arenas().then(a => { listed = a; if (alive) setArenas(a); }, () => {});
-    return () => { alive = false; };
-  }, []);
-  return arenas;
-}
-
-/** Where an arena's markets come from, and whether they are happening now. A replay is never called live, and an exchange is only live in its session. */
-const venueLabel = (a: Pick<ArenaSummary, 'kind' | 'source' | 'replay'>) => {
-  if (a.kind !== 'position') return 'Polymarket, live';
-  if (a.replay) return `${a.source === 'yahoo' ? 'US stocks' : 'Crypto spot'}, replay of recorded sessions`;
-  return a.source === 'yahoo' ? 'US stocks, the regular session' : 'Crypto spot, live';
-};
-const STATUS: Record<ArenaSummary['status'], [label: string, chip: string]> = {
-  draft: ['Draft', ''], ready: ['Ready to start', 'v-warn'], running: ['Running', 'v-accent'], decided: ['Decided', 'v-pass'],
-};
-
-/** The arenas this server has, as links. There is nothing to switch between while it has one. */
-function Switcher({ arenas, id }: { arenas: ArenaSummary[]; id: string }) {
-  if (arenas.length < 2) return null;
-  return (
-    <nav className="arena-switch" aria-label="Arenas">
-      {arenas.map(a => {
-        const [label, chip] = STATUS[a.status];
-        return (
-          <a key={a.id} className={cx('arena-switch-item', a.id === id && 'on')} href={`#/arena/${a.id}`} aria-current={a.id === id ? 'page' : undefined} title={a.name}>
-            <span className="arena-switch-name">{a.name.split(':')[0]}</span>
-            <span className="arena-switch-venue">{venueLabel(a)}</span>
-            <span className={cx('chip', chip)}><span className="dot" />{a.status === 'running' && a.replay ? 'Replay running' : label}</span>
-          </a>
-        );
-      })}
-    </nav>
-  );
-}
-
 /** Where the markets come from and what one trade is there. */
 function venueLine(scene: Scene) {
   const { venue } = scene;
@@ -760,31 +709,28 @@ function venueLine(scene: Scene) {
 
 const PITCH = 'Two AI agents each write a trading playbook. A coin is the control. A Flagsmith experiment decides.';
 
-export function ArenaPage({ id }: { id?: string }) {
+/** One arena. `arenas` is the server's list, which names an arena that has no record yet. */
+export function ArenaPage({ id, arenas }: { id?: string; arenas: ArenaSummary[] }) {
   const arena = useArena(id);
-  const arenas = useArenas();
   const view = arena.data;
-  const switcher = <Switcher arenas={arenas} id={view?.id ?? id ?? arenas[0]?.id ?? FIRST} />;
   if (arena.error && !view) {
     if (!(arena.error instanceof ApiError && arena.error.status === 404)) return <ErrorState error={arena.error} onRetry={arena.reload} />;
     return (
       <div className="fade-in">
-        {switcher}
         <PageHead title="Arena" sub={PITCH} />
         <Card>
           <Empty icon="activity" title="No such arena">
-            This server has no arena called <span className="mono">{id}</span>. <a href="#/arena">Back to the arena</a>
+            This server has no arena called <span className="mono">{id}</span>. <a className="link" href="#/arena">Back to the arena</a>
           </Empty>
         </Card>
       </div>
     );
   }
-  if (arena.loading && view === undefined) return <div className="stack">{switcher}<Skeleton h={120} /><Skeleton h={320} /></div>;
+  if (arena.loading && view === undefined) return <div className="stack"><Skeleton h={120} /><Skeleton h={320} /></div>;
   const { seal, verdict, state, approvals, check, heard, planned, scene } = parts(view);
   if (!scene) {
     return (
       <div className="fade-in">
-        {switcher}
         <PageHead title={arenas.find(a => a.id === view?.id)?.name ?? 'Arena'} sub={PITCH} />
         <Card>
           {view ? (
@@ -813,7 +759,6 @@ export function ArenaPage({ id }: { id?: string }) {
   const beat = seal && !verdict && !recorded ? heartbeat(heard, state?.updated_at) : null;
   return (
     <div className="fade-in">
-      {switcher}
       <PageHead
         title={record.name}
         sub={<>{brief.goal} Two AI agents each wrote a playbook, a coin is the control, and Flagsmith deals every {recorded ? 'recorded' : 'live'} market to one of the three.</>}
@@ -839,15 +784,14 @@ export function ArenaPage({ id }: { id?: string }) {
                 <p className="arena-stopped-why tnum">
                   The last {num(risk.over)} settled markets lost <b>{dollars(risk.lost)}</b> of paper money between them, and the limit is <b>{dollars(risk.max_loss)}</b>.
                 </p>
-                <CodeBlock title="A person restarts it, in their own terminal" lang="sh" code={cli(scene, 'resume')} />
+                <CodeBlock title="A person restarts it, in their own terminal" code={cli(scene, 'resume')} />
               </>
             )}
             {seal && <Recorded scene={scene} real />}
-            {!stopped && <div className="duel-note"><Icon name="info" size={20} /><span><b>Paper money.</b> {venueLine(scene)}</span></div>}
+            {!stopped && <div className="arena-note"><Icon name="info" size={20} /><span><b>Paper money.</b> {venueLine(scene)}</span></div>}
             {!seal && (
               <CodeBlock
                 title="A person approves the start, in their own terminal"
-                lang="sh"
                 code={`${cli(scene, 'approve', ' start')}\n${cli(scene, 'start', ' --approve <code>')}\n${cli(scene, recorded ? 'replay' : 'run')}`}
               />
             )}
@@ -862,8 +806,8 @@ export function ArenaPage({ id }: { id?: string }) {
         >
           <div className="stack">
             {/* The runner's note says what it is waiting for. Once the result is read it has nothing to wait for. */}
-            {state?.note && !verdict && !stopped && !paused && <div className="duel-note"><Icon name="hourglass" size={20} /><span>{state.note}</span></div>}
-            <div className="card duel-replay arena-lanes">
+            {state?.note && !verdict && !stopped && !paused && <div className="arena-note"><Icon name="hourglass" size={20} /><span>{state.note}</span></div>}
+            <div className="card arena-lanes">
               <div className="card-pad">
                 {state && settled > 0
                   ? <Lanes scene={scene} state={state} verdict={verdict} />
@@ -925,49 +869,6 @@ export function ArenaPage({ id }: { id?: string }) {
 
       <Playbooks scene={scene} />
       <Terms scene={scene} seal={seal} />
-    </div>
-  );
-}
-
-/** The overview's headline: the lanes and the score when there are any, the two playbooks before that. */
-export function ArenaHeadline() {
-  const arena = useArena();
-  const { seal, verdict, state, scene } = parts(arena.data);
-  if (arena.loading && arena.data === undefined) return <Skeleton h={240} />;
-  if (!scene) return null;
-  const { record } = scene;
-  const head = headline(scene, seal, verdict, state);
-  const way = <a className="btn" href="#/arena">See the arena<Icon name="chevronRight" size={14} /></a>;
-  const settled = state ? state.order.reduce((n, k) => n + (state.arms[k]?.settled ?? 0), 0) : 0;
-  return (
-    <div className="card duel-replay arena-lanes fade-in">
-      <div className="card-head">
-        <div>
-          <div className="card-title">{record.name}</div>
-          <div className="card-sub"><b>{head.title}.</b> {head.sub}</div>
-        </div>
-        {way}
-      </div>
-      <div className="card-pad stack">
-        {state && settled > 0 ? (
-          <>
-            <Recorded scene={scene} real />
-            <Lanes scene={scene} state={state} verdict={verdict} />
-            <div className="small muted tnum">
-              Paper profit, no order is ever placed: {shown(state.order).map(k => `${armName(scene, k)} ${money(state.arms[k]?.profit ?? 0)}`).join(', ')}.
-            </div>
-          </>
-        ) : (
-          <div className="facts arena-before">
-            {AGENTS.map(k => {
-              const f = record.finalists[k];
-              return f ? <div className="fact" key={k}><span>{armName(scene, k)}, {record.agents[k].stance.toLowerCase()}</span><b>{f.playbook.name}</b><span className="tnum">{pct(f.held.rate, 1)} right on the markets held back</span></div> : null;
-            })}
-            <div className="fact"><span>{armName(scene, 'control')}, the control</span><b>One flip per market</b><span className="tnum">{pct(record.coin.held.rate, 1)} right on the markets held back</span></div>
-            <div className="fact"><span>The rule</span><b>{num(record.brief.rule.min_per_arm)} markets per version</b><span>Over {pct(record.brief.rule.win_above)} chance to beat the coin</span></div>
-          </div>
-        )}
-      </div>
     </div>
   );
 }

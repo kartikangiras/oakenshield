@@ -1,90 +1,98 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent, MouseEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { Icon, Logo } from './components/Icons.tsx';
-import type { IconName } from './components/Icons.tsx';
-import { AlertRow } from './components/alerts.tsx';
-import { HeroSlotProvider, Kbd, VerdictChip, cx, useToast } from './components/ui.tsx';
+import { cx } from './components/ui.tsx';
 import { api } from './lib/api.ts';
-import type { CheckSummary, ExperimentView, RuleView, ScenarioView, Verdict } from './lib/api.ts';
-import { parseScreen } from '../../../packages/duel/src/screen.ts';
-import { useExperiment } from './lib/experiments.ts';
-import { navigate, useKey, useLocalStorage, useRoute } from './lib/hooks.ts';
-import { useLive } from './lib/live.tsx';
+import type { ArenaSummary } from './lib/api.ts';
+import { useLocalStorage, useRoute } from './lib/hooks.ts';
 import { ArenaPage } from './pages/Arena.tsx';
-import { CheckDetailPage } from './pages/CheckDetail.tsx';
-import { ChecksPage } from './pages/Checks.tsx';
-import { ExperimentsPage } from './pages/Experiments.tsx';
-import { DuelPage } from './pages/Duel.tsx';
-import { FirstScreen } from './pages/FirstScreen.tsx';
-import { IntegrationsPage } from './pages/Integrations.tsx';
-import { OverviewPage } from './pages/Overview.tsx';
-import { PlaygroundPage } from './pages/Playground.tsx';
-import { RulesPage } from './pages/Rules.tsx';
 
-const NAV: Array<{ path: string; label: string; icon: IconName }> = [
-  { path: '/', label: 'Overview', icon: 'grid' },
-  { path: '/arena', label: 'Arena', icon: 'activity' },
-  { path: '/duel', label: 'Duel', icon: 'swap' },
-  { path: '/experiments', label: 'Experiments', icon: 'flask' },
-  { path: '/checks', label: 'Checks', icon: 'pr' },
-  { path: '/playground', label: 'Playground', icon: 'play' },
-  { path: '/rules', label: 'Rules', icon: 'sliders' },
-  { path: '/integrations', label: 'Set up', icon: 'plug' },
-];
+/*
+ * The shell: a top bar and one page. The arenas the server has are the navigation, so there is
+ * nothing in the bar that is not an arena, the way back to the landing page, or the theme.
+ */
 
-export type Theme = 'dark' | 'light';
+type Theme = 'dark' | 'light';
 
-/** The current top-level page, read at call time (the redirect below must not act on a stale route). */
-const readTop = () => window.location.hash.replace(/^#\/?/, '').split(/[/?]/)[0] ?? '';
+/** How often the list is asked for again, so a start or a verdict reaches the top bar. */
+const LIST_POLL = 30_000;
+
+/**
+ * The arenas the server lists, asked for again while the tab is in view. A server from before there
+ * were several arenas has no list: the top bar then has no navigation and the page shows its one arena.
+ */
+function useArenas() {
+  const [arenas, setArenas] = useState<ArenaSummary[]>([]);
+  useEffect(() => {
+    let alive = true;
+    const load = () => { api.arenas().then(a => { if (alive) setArenas(a); }, () => {}); };
+    const again = () => { if (document.visibilityState === 'visible') load(); };
+    load();
+    const t = setInterval(again, LIST_POLL);
+    document.addEventListener('visibilitychange', again);
+    return () => { alive = false; clearInterval(t); document.removeEventListener('visibilitychange', again); };
+  }, []);
+  return arenas;
+}
+
+const STATUS: Record<ArenaSummary['status'], string> = { draft: 'Draft', ready: 'Ready to start', running: 'Running', decided: 'Decided' };
+/** A replay is never called live, so a running one says what it is. */
+const statusOf = (a: ArenaSummary) => (a.status === 'running' && a.replay ? 'Replay running' : STATUS[a.status]);
+/** Where an arena's markets come from, and whether they are happening now. An exchange is only live in its session. */
+const venueOf = (a: ArenaSummary) => {
+  if (a.kind !== 'position') return 'Polymarket, live';
+  if (a.replay) return `${a.source === 'yahoo' ? 'US stocks' : 'Crypto spot'}, replay of recorded sessions`;
+  return a.source === 'yahoo' ? 'US stocks, the regular session' : 'Crypto spot, live';
+};
+
+/** The arenas as links. There is nothing to switch between while the server has one. */
+function ArenaNav({ arenas, open }: { arenas: ArenaSummary[]; open: string | undefined }) {
+  const nav = useRef<HTMLElement>(null);
+  // More arenas than fit scroll sideways inside the bar, so the open one is brought to the middle of what shows.
+  useEffect(() => {
+    const el = nav.current;
+    const on = el?.querySelector<HTMLElement>('[aria-current]');
+    if (el && on) el.scrollLeft += on.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - on.offsetWidth) / 2;
+  }, [open, arenas.length]);
+  if (arenas.length < 2) return null;
+  return (
+    <nav ref={nav} className="nav" aria-label="Arenas">
+      {arenas.map(a => (
+        <a key={a.id} className={cx('nav-link', a.id === open && 'on')} href={`#/arena/${a.id}`} aria-current={a.id === open ? 'page' : undefined} title={`${a.name}. ${venueOf(a)}.`}>
+          <span className={cx('nav-dot', a.status)} aria-hidden="true" />
+          {a.name.split(':')[0]}
+          <span className="nav-status">{statusOf(a)}</span>
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+function NotFound() {
+  return (
+    <div className="card fade-in">
+      <div className="empty">
+        <div className="icon-wrap"><Icon name="search" size={20} /></div>
+        <h1 className="empty-title">Page not found</h1>
+        <div className="empty-body">There is no page at this address.</div>
+        <a className="btn primary" href="#/">Back to the arena</a>
+      </div>
+    </div>
+  );
+}
 
 export function App() {
   const route = useRoute();
+  const arenas = useArenas();
   const [theme, setTheme] = useLocalStorage<Theme>('oak-theme', (document.documentElement.dataset.theme as Theme) ?? 'light');
-  const [palette, setPalette] = useState(false);
-  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
-
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
-  useKey(e => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPalette(p => !p); }
-    const tag = (e.target as HTMLElement | null)?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === '/') { e.preventDefault(); setPalette(true); }
-  });
 
-  const top = route.parts[0] ?? '';
-  const active = `/${top}`;
-
-  // A/B test (README): what the demo opens on. Control shows the overview; the try_it
-  // arm opens the guided Playground with one broken pull request. Only visitors who arrive on the
-  // home page are entered; a link to any other page is honoured and not part of the test.
-  const [landedHome] = useState(() => top === '');
-  // The duel (README, "The duel"): the first screen is whatever the first_screen flag serves.
-  // While a duel runs, each agent's version is the value of its variation; afterwards the flag
-  // serves the winner to everyone. Its control value is not a screen, and then demo_start decides.
-  const duel = useExperiment('first_screen', { enroll: landedHome });
-  const screen = useMemo(() => parseScreen(duel.value), [duel.value]);
-  const start = useExperiment('demo_start', { enroll: landedHome && duel.ready && !screen });
-  const redirected = useRef(false);
-  useEffect(() => {
-    if (start.variant === 'try_it' && !redirected.current && (readTop() === '')) {
-      redirected.current = true;
-      navigate('/playground?guided=1', { replace: true });
-    }
-  }, [start.variant]);
-
-  let page;
-  switch (top) {
-    // Wait for the assignment (at most a moment) so try_it visitors never see the overview first.
-    case '': page = !duel.ready ? null : screen ? <FirstScreen screen={screen} /> : start.ready ? <OverviewPage /> : null; break;
-    case 'experiments': page = <ExperimentsPage selected={route.parts[1]} />; break;
-    case 'checks': page = route.parts[1] ? <CheckDetailPage id={route.parts[1]} /> : <ChecksPage />; break;
-    case 'playground': page = <PlaygroundPage />; break;
-    case 'arena': page = <ArenaPage key={route.parts[1] ?? ''} id={route.parts[1]} />; break;
-    case 'duel': page = <DuelPage />; break;
-    case 'rules': page = <RulesPage focus={route.query.get('focus') ?? undefined} />; break;
-    case 'integrations': page = <IntegrationsPage />; break;
-    default: page = <div className="card"><div className="empty"><b>Page not found</b><a className="link" href="#/">Back to overview</a></div></div>;
-  }
+  // `#/` and `#/arena` are the server's default arena and `#/arena/<folder>` is that one. Nothing else is a page.
+  const known = route.length === 0 || (route[0] === 'arena' && route.length <= 2);
+  const id = known ? route[1] : undefined;
+  // The server lists its default arena first.
+  const open = known ? id ?? arenas[0]?.id : undefined;
+  const other = theme === 'dark' ? 'light' : 'dark';
 
   const skip = (e: MouseEvent<HTMLAnchorElement>) => { e.preventDefault(); document.getElementById('main')?.focus(); };
 
@@ -93,195 +101,18 @@ export function App() {
       {/* Routes live in the hash, so the skip link moves focus itself. */}
       <a className="skip" href="#main" onClick={skip}>Skip to content</a>
       <header className="topbar">
-        <a className="brand" href="#/" aria-label="Oakenshield, overview">
+        <a className="brand" href="/" aria-label="Oakenshield, the landing page">
           <Logo size={24} />
           <span>Oakenshield</span>
         </a>
-        <NavLinks active={active} />
-        <div className="topbar-right">
-          <Status />
-          <button className="round" title="Search (⌘K)" aria-label="Search" onClick={() => setPalette(true)}><Icon name="search" size={18} /></button>
-          <button className="round" title={`Switch to the ${theme === 'dark' ? 'light' : 'dark'} theme`} aria-label="Switch theme" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
-            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={18} />
-          </button>
-          <Bell />
-        </div>
+        <ArenaNav arenas={arenas} open={open} />
+        <button type="button" className="round" title={`Switch to the ${other} theme`} aria-label={`Switch to the ${other} theme`} onClick={() => setTheme(other)}>
+          <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={20} />
+        </button>
       </header>
-      <div className="page-slot" ref={setSlot} />
-      <HeroSlotProvider value={slot}>
-        <main id="main" tabIndex={-1} className="content" key={top}>{page}</main>
-      </HeroSlotProvider>
-      {palette && <CommandPalette onClose={() => setPalette(false)} toggleTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />}
+      <main id="main" tabIndex={-1} className="content">
+        {known ? <ArenaPage key={id ?? ''} id={id} arenas={arenas} /> : <NotFound />}
+      </main>
     </div>
-  );
-}
-
-function NavLinks({ active }: { active: string }) {
-  return (
-    <nav className="nav" aria-label="Main">
-      {NAV.map(n => (
-        <a key={n.path} href={`#${n.path}`} className={cx('nav-link', active === n.path && 'on')} aria-current={active === n.path ? 'page' : undefined}>
-          {n.label}
-        </a>
-      ))}
-    </nav>
-  );
-}
-
-/** Says nothing while everything works. It appears when the server or Flagsmith cannot be reached. */
-function Status() {
-  const { health, healthError } = useLive();
-  const down = healthError ? 'Offline' : health?.flagsmith.source === 'error' ? 'Flagsmith unreachable' : null;
-  if (!down) return null;
-  return (
-    <span className="status" role="status" title={healthError ?? health?.flagsmith.error ?? undefined}>
-      <span className="pulse off" />
-      <b>{down}</b>
-    </span>
-  );
-}
-
-function Bell() {
-  const { alerts, unread, markRead } = useLive();
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: globalThis.MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener('mousedown', close);
-    return () => document.removeEventListener('mousedown', close);
-  }, [open]);
-  useKey(e => { if (open && e.key === 'Escape') setOpen(false); });
-  const toggle = () => { if (!open) markRead(); setOpen(o => !o); };
-  return (
-    <div ref={ref} style={{ position: 'relative' }}>
-      <button className="round" title={unread ? `${unread} new Flagsmith alert${unread === 1 ? '' : 's'}` : 'Flagsmith alerts'} aria-label="Flagsmith alerts" aria-expanded={open} onClick={toggle}>
-        <Icon name="bell" size={18} />
-        {unread > 0 && <span className="bell-badge">{unread > 9 ? '9+' : unread}</span>}
-      </button>
-      {open && (
-        <div className="popover" role="dialog" aria-label="Flagsmith alerts">
-          <div className="row" style={{ justifyContent: 'space-between', padding: '16px 16px 12px' }}>
-            <div>
-              <div style={{ fontWeight: 600 }}>Flagsmith alerts</div>
-              <div className="small faint">Changes to running experiments, and the pull requests they affect</div>
-            </div>
-          </div>
-          <div style={{ maxHeight: 420, overflow: 'auto', borderTop: '1px solid var(--border)' }}>
-            {alerts.length === 0 ? (
-              <div className="empty small" style={{ padding: 24 }}>
-                No alerts yet. Add the webhook in Flagsmith and changes to running experiments show up here.
-              </div>
-            ) : alerts.slice(0, 20).map(a => <AlertRow key={a.id} a={a} compact onOpen={() => setOpen(false)} />)}
-          </div>
-          <a className="row small" href="#/integrations" onClick={() => setOpen(false)} style={{ padding: '12px 16px', borderTop: '1px solid var(--border)', color: 'var(--brand-2)' }}>
-            <Icon name="plug" size={14} />Set up Flagsmith webhooks
-          </a>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ---------- command palette ---------- */
-
-interface Cmd { id: string; group: string; label: string; icon: IconName; hint?: string; keywords?: string; run: () => void }
-
-function CommandPalette({ onClose, toggleTheme }: { onClose: () => void; toggleTheme: () => void }) {
-  const [q, setQ] = useState('');
-  const [sel, setSel] = useState(0);
-  const [data, setData] = useState<{ exps: ExperimentView[]; rules: RuleView[]; checks: CheckSummary[]; scenarios: ScenarioView[] }>({ exps: [], rules: [], checks: [], scenarios: [] });
-  const listRef = useRef<HTMLDivElement>(null);
-  const toast = useToast();
-  const { refreshHealth } = useLive();
-
-  useEffect(() => {
-    Promise.allSettled([api.experiments(), api.rules(), api.checks({ limit: 12 }), api.scenarios()]).then(([e, r, c, s]) => {
-      setData({
-        exps: e.status === 'fulfilled' ? e.value : [],
-        rules: r.status === 'fulfilled' ? r.value : [],
-        checks: c.status === 'fulfilled' ? c.value.items : [],
-        scenarios: s.status === 'fulfilled' ? s.value : [],
-      });
-    });
-  }, []);
-
-  const go = (path: string) => () => { navigate(path); onClose(); };
-  const all: Cmd[] = useMemo(() => [
-    ...NAV.map(n => ({ id: `nav${n.path}`, group: 'Go to', label: n.label, icon: n.icon, run: go(n.path) })),
-    { id: 'act-run', group: 'Actions', label: 'Run a check in the playground', icon: 'play' as IconName, run: go('/playground') },
-    { id: 'act-theme', group: 'Actions', label: 'Toggle light / dark theme', icon: 'sun' as IconName, run: () => { toggleTheme(); onClose(); } },
-    {
-      id: 'act-refresh', group: 'Actions', label: 'Refresh Flagsmith snapshot', icon: 'refresh' as IconName,
-      run: () => {
-        onClose();
-        api.refreshExperiments().then(
-          f => { refreshHealth(); toast({ kind: 'pass', title: 'Snapshot refreshed', body: `${f.running} running experiments` }); },
-          (e: Error) => toast({ kind: 'block', title: 'Refresh failed', body: e.message }),
-        );
-      },
-    },
-    ...data.exps.map(e => ({ id: `exp${e.id}`, group: 'Experiments', label: e.name, icon: 'flask' as IconName, hint: e.flagKey, keywords: `${e.flagKey} ${e.metricEvents.join(' ')}`, run: go(`/experiments/${e.id}`) })),
-    ...data.checks.map(c => ({ id: `chk${c.id}`, group: 'Recent checks', label: c.pr?.title ?? c.repo, icon: 'pr' as IconName, hint: `${c.repo}${c.pr?.number ? ` #${c.pr.number}` : ''}`, keywords: c.rules.join(' '), run: go(`/checks/${c.id}`) })),
-    ...data.rules.map(r => ({ id: `rule${r.id}`, group: 'Rules', label: `${r.id} · ${r.title}`, icon: 'sliders' as IconName, hint: r.severity, run: go(`/rules?focus=${r.id}`) })),
-    ...data.scenarios.map(s => ({ id: `scn${s.id}`, group: 'Playground scenarios', label: s.title, icon: 'play' as IconName, hint: s.expect.verdict, run: go(`/playground?scenario=${s.id}`) })),
-  ], [data]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const items = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    if (!needle) return all.filter(c => c.group !== 'Playground scenarios' && c.group !== 'Rules').slice(0, 30);
-    const words = needle.split(/\s+/);
-    return all.filter(c => {
-      const hay = `${c.label} ${c.hint ?? ''} ${c.keywords ?? ''} ${c.group}`.toLowerCase();
-      return words.every(w => hay.includes(w));
-    }).slice(0, 40);
-  }, [q, all]);
-
-  useEffect(() => setSel(0), [q]);
-  useEffect(() => {
-    listRef.current?.querySelector('.palette-item.on')?.scrollIntoView({ block: 'nearest' });
-  }, [sel]);
-
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setSel(s => Math.min(items.length - 1, s + 1)); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(s => Math.max(0, s - 1)); }
-    else if (e.key === 'Enter') { e.preventDefault(); items[sel]?.run(); }
-    else if (e.key === 'Escape') { e.preventDefault(); onClose(); }
-  };
-
-  let lastGroup = '';
-  return (
-    <>
-      <div className="overlay" style={{ zIndex: 60 }} onClick={onClose} />
-      <div className="palette" role="dialog" aria-label="Command palette" onKeyDown={onKey}>
-        <div style={{ position: 'relative' }}>
-          <span style={{ position: 'absolute', left: 16, top: 0, bottom: 0, display: 'grid', placeItems: 'center', color: 'var(--text-3)' }}><Icon name="search" size={18} /></span>
-          <input autoFocus className="palette-input" placeholder="Search pages, experiments, rules and checks" aria-label="Search" value={q} onChange={e => setQ(e.target.value)} />
-        </div>
-        <div className="palette-list" ref={listRef}>
-          {items.length === 0 && <div className="empty small">No matches for “{q}”.</div>}
-          {items.map((c, i) => {
-            const header = c.group !== lastGroup ? <div className="palette-group">{c.group}</div> : null;
-            lastGroup = c.group;
-            return (
-              <div key={c.id}>
-                {header}
-                <div className={cx('palette-item', i === sel && 'on')} onMouseMove={() => setSel(i)} onClick={c.run}>
-                  <Icon name={c.icon} size={16} />
-                  <span>{c.label}</span>
-                  {c.group === 'Playground scenarios' && c.hint ? <span className="hint"><VerdictChip verdict={c.hint as Verdict} compact /></span>
-                    : c.hint && <span className="hint mono">{c.hint}</span>}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <div className="row small faint" style={{ padding: '8px 16px', borderTop: '1px solid var(--border)', gap: 16 }}>
-          <span className="row"><Kbd>↑</Kbd><Kbd>↓</Kbd>navigate</span>
-          <span className="row"><Kbd>↵</Kbd>open</span>
-          <span className="row"><Kbd>esc</Kbd>close</span>
-        </div>
-      </div>
-    </>
   );
 }

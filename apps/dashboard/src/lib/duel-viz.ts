@@ -1,18 +1,18 @@
 import './duel-viz.css';
 
 /*
- * The duel, replayed: one lane per version, one dot per visitor. A dot comes in from the left and
- * settles at the front of its lane if that visitor converted, at the far end if not, so a full
- * lane reads as a bar: the solid part is the share that converted.
+ * An experiment, replayed: one lane per version, one dot per visitor. In the arena a visitor is a
+ * market. A dot comes in from the left and settles at the front of its lane if that visitor
+ * converted (the call was right), at the far end if not, so a full lane reads as a bar: the solid
+ * part is the share that converted.
  *
  * Plain DOM and canvas, no framework, because two pages use it: the landing page (landing.ts) and
- * the dashboard (pages/Duel.tsx). Colours come from the page: --dv-1, --dv-2, … for the lanes and
+ * the dashboard (pages/Arena.tsx). Colours come from the page: --dv-1, --dv-2, … for the lanes and
  * --dv-track for what they sit on.
  *
  * The page's words do not change while the dots move. The final numbers are in the text from the
- * start, for a screen reader and for anything that waits for a page to settle (the persona
- * visitors do, scripts/traffic/personas.mjs); the counting is drawn by the stylesheet from
- * attributes.
+ * start, for a screen reader and for anything that waits for a page to settle; the counting is
+ * drawn by the stylesheet from attributes.
  */
 
 export interface VizLane {
@@ -29,16 +29,16 @@ export interface VizOptions {
   lanes: VizLane[];
   /** The lane the others are measured against. It is drawn last, under the contenders. */
   baseline?: string;
-  /** One character per visitor in the order they finished, as scripts/traffic/replay.mjs writes it. */
+  /** One character per visitor in the order they finished: the lane's place in `lanes` times two, plus one if it converted, in base 36. */
   visits?: string;
-  /** What a converted visitor did: "ran a check". */
+  /** What a converted visitor did: "right call". */
   did: string;
   /** What one dot is, in the plural. "visitors" unless the page says otherwise (the arena: "markets"). */
   unit?: string;
   /** The key under the lanes for a dim dot. "Did not" unless the page says otherwise. */
   missed?: string;
   winner?: string | null;
-  /** What `status` says once every visitor is in: "Agent B wins". */
+  /** What `status` says once every visitor is in: "Turncoat wins". */
   result: string;
   /** An element outside the lanes that shows the visitors counted so far, then the result. */
   status?: HTMLElement | null;
