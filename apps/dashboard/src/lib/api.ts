@@ -1,5 +1,5 @@
 import type {
-  ActivityItem, ArenaView, CheckRecord, CheckSummary, ClientConfig, DuelView, ExperimentView, FlagsmithAlert, Health, Overview, RuleId, RuleView,
+  ActivityItem, ArenaSummary, ArenaView, CheckRecord, CheckSummary, ClientConfig, DuelView, ExperimentView, FlagsmithAlert, Health, Overview, RuleId, RuleView,
   ScenarioView, SeveritySetting, Verdict,
 } from '../../../server/src/api-types.ts';
 
@@ -67,7 +67,10 @@ export const api = {
   health: () => request<Health>('GET', '/api/health'),
   clientConfig: () => request<ClientConfig>('GET', '/api/client-config'),
   duel: () => request<DuelView | null>('GET', '/api/duel'),
-  arena: () => request<ArenaView | null>('GET', '/api/arena'),
+  /** Every arena the server knows, the default one first. */
+  arenas: () => request<{ arenas: ArenaSummary[] }>('GET', '/api/arenas').then(r => r.arenas),
+  /** One arena by its directory name, or the default one. Null when the default arena does not exist yet. */
+  arena: (id?: string) => request<ArenaView | null>('GET', id ? `/api/arena?id=${encodeURIComponent(id)}` : '/api/arena'),
   overview: (days: number) => request<Overview>('GET', `/api/overview?days=${days}`),
   experiments: () => request<ExperimentView[]>('GET', '/api/experiments'),
   experiment: (id: string | number) => request<ExperimentDetail>('GET', `/api/experiments/${encodeURIComponent(String(id))}`),

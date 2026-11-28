@@ -79,7 +79,7 @@ export function App() {
     case 'experiments': page = <ExperimentsPage selected={route.parts[1]} />; break;
     case 'checks': page = route.parts[1] ? <CheckDetailPage id={route.parts[1]} /> : <ChecksPage />; break;
     case 'playground': page = <PlaygroundPage />; break;
-    case 'arena': page = <ArenaPage />; break;
+    case 'arena': page = <ArenaPage key={route.parts[1] ?? ''} id={route.parts[1]} />; break;
     case 'duel': page = <DuelPage />; break;
     case 'rules': page = <RulesPage focus={route.query.get('focus') ?? undefined} />; break;
     case 'integrations': page = <IntegrationsPage />; break;

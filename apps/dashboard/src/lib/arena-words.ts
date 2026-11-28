@@ -16,15 +16,22 @@ const SIGNAL: Record<string, [label: string, unit: string]> = {
   volume_ratio: ["volume against the hour's average", '×'],
   hour_utc: ['the hour (UTC)', ''],
 };
+/** The asset the two leader signals follow, as a reader knows it: Bitcoin, SPY. */
+export const leaderName = (leader: string | undefined) => (!leader ? 'the leader' : leader === 'btc' ? 'Bitcoin' : leader.toUpperCase());
+/** A venue whose leader is not bitcoin names its two leader signals lead_. */
+const labelOf = (signal: string, leader?: string): [label: string, unit: string] => {
+  const lead = /^lead_ret_(\d+)m$/.exec(signal);
+  return lead ? [`${leaderName(leader)}'s ${lead[1]} minute change`, '%'] : SIGNAL[signal] ?? [signal, ''];
+};
 const OP: Record<Condition['op'], string> = { '>': 'above', '>=': 'at least', '<': 'under', '<=': 'at most' };
 const amount = (v: number, unit: string) => `${v < 0 ? '−' : ''}${Math.abs(v)}${unit}`;
 
-/** A rule's conditions as a sentence. Two bounds on one signal read as a range. */
-export function inWords(rule: Rule): string {
+/** A rule's conditions as a sentence. Two bounds on one signal read as a range. `leader` is the venue's leading asset. */
+export function inWords(rule: Rule, leader?: string): string {
   const bySignal = new Map<string, Condition[]>();
   for (const c of rule.when) bySignal.set(c.signal, [...(bySignal.get(c.signal) ?? []), c]);
   const said = [...bySignal].map(([signal, cs]) => {
-    const [label, unit] = SIGNAL[signal] ?? [signal, ''];
+    const [label, unit] = labelOf(signal, leader);
     const low = cs.find(c => c.op === '>' || c.op === '>=');
     const high = cs.find(c => c.op === '<' || c.op === '<=');
     if (cs.length === 2 && low && high) return `${label} is from ${amount(low.value, unit)} to ${amount(high.value, unit)}`;
@@ -34,8 +41,18 @@ export function inWords(rule: Rule): string {
   return `${only}${said.join(', and ')}`;
 }
 
-/** The skill writes its reasons with the versions' keys; the page uses their names. */
-export const named = (text: string) => text.replace(/\bagent_a\b/g, 'Agent A').replace(/\bagent_b\b/g, 'Agent B')
+/** What each version is called. The keys are Flagsmith's and never change; the names are for people. */
+export interface Names { control: string; agent_a: string; agent_b: string }
+/** The names as they come, for a page that has not heard from the server. */
+export const NAMES: Names = { control: 'Coin', agent_a: 'Flagbearer', agent_b: 'Turncoat' };
+export const nameOf = (names: Names, k: string) => (names as unknown as Record<string, string | undefined>)[k] ?? k;
+
+/**
+ * The skill writes its reasons with the versions' keys, and a record written before the agents
+ * were named calls them Agent A and Agent B. The page uses the names they have now.
+ */
+export const named = (text: string, names: Names = NAMES) => text
+  .replace(/\bagent_a\b|\bAgent A\b/g, names.agent_a).replace(/\bagent_b\b|\bAgent B\b/g, names.agent_b)
   .replace(/\bControl\b/g, 'The coin').replace(/\b(the )?control( version)?\b/g, 'the coin')
   .replace(/\b100\.0% chance/g, 'above 99.9% chance').replace(/\bchi-square\b/g, 'chi square');
 
