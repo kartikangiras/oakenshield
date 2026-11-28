@@ -431,10 +431,13 @@
             <dl class="facts three">
               <div><dt>Loss limit</dt><dd>Once the last 100 settled markets have lost 600 paper dollars between them, every version stops. All stop together, so the stop cannot favour one.</dd></div>
               <div><dt>Restart by a person</dt><dd>A stop outlasts a restart of the runner. Trading resumes only when a person types the environment's name in their own terminal.</dd></div>
+              <div><dt>A switch in Flagsmith</dt><dd>The flag <code>arena_trading</code> is the operator's. Turn it off and every version pauses in about half a minute. Turn it on and trading resumes.</dd></div>
+              <div><dt>Tighter, never looser</dt><dd>The same flag's value can lower the loss limit while the arena trades. It cannot raise it: that takes a change to the brief and a restart of the runner.</dd></div>
               <div><dt>Heartbeat</dt><dd>The runner reports at least once a minute. After three quiet minutes the dashboard says when it was last heard.</dd></div>
               <div><dt>Fixed sample, read once</dt><dd><span data-fill="rule.min">240</span> markets per version, set before the start. The result is read once, so nobody can stop on a lucky streak.</dd></div>
               <div><dt>Caps on every market</dt><dd><span data-fill="stake">$10</span> of paper money a market. A market is skipped when a side costs more than 0.65 a share or the order book is too thin for the stake.</dd></div>
               <div><dt>Break even beside the win rate</dt><dd>The dashboard shows the share of right calls each version needs to pay for the spread and the fee, next to the share it got.</dd></div>
+              <div><dt>One runner</dt><dd>A lock beside the trade log keeps a second runner from trading the same markets twice.</dd></div>
             </dl>
           </div>
 
@@ -553,7 +556,7 @@
             </details>
             <details>
               <summary>What stops a playbook that goes badly wrong?</summary>
-              <p>A loss limit. Once the last 100 settled markets have lost 600 paper dollars between them, the runner opens nothing for any version, and it stays stopped until a person restarts it from their own terminal. The limit counts every version together, so it cannot tilt the experiment.</p>
+              <p>A loss limit. Once the last 100 settled markets have lost 600 paper dollars between them, the runner opens nothing for any version, and it stays stopped until a person restarts it from their own terminal. The limit counts every version together, so it cannot tilt the experiment. The operator can also pause every version, or lower the limit, from one flag in Flagsmith.</p>
             </details>
             <details>
               <summary>Why is a coin the control?</summary>
