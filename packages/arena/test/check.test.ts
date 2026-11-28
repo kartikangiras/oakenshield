@@ -45,7 +45,7 @@ test('a playbook that is right everywhere beats the coin in every draw, and its 
   const c = check(trades, ORDER, {}, 2000, 'test');
   assert.equal(c.against_control.agent_a!.chance_to_win, 1);
   assert.ok(c.against_control.agent_a!.low > 0);
-  // Agent B is right in exactly the windows the coin is, so every draw is a tie.
+  // The second agent is right in exactly the windows the coin is, so every draw is a tie.
   assert.equal(c.against_control.agent_b!.chance_to_win, 0.5);
   assert.equal(c.against_control.agent_b!.diff, 0);
 });

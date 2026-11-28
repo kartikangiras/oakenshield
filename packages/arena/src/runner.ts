@@ -1,7 +1,8 @@
 /*
  * The runner: every five minutes, for every asset, one live market. It reads the prices, asks the
- * desk which version trades this market, makes that version's call, fills it on paper from the
- * real order book, and five minutes later settles it against Polymarket's own resolution.
+ * desk which version trades this market, makes that version's call, fills it on paper the way
+ * the venue fills (on Polymarket from the real order book), and five minutes later settles it the
+ * way the venue settles (on Polymarket against its own resolution).
  *
  * The order of those steps is the experiment's hygiene. A market is dropped for missing prices
  * or a thin book before any version is asked for it, so a skip cannot favour one. After a version
@@ -11,22 +12,14 @@ import { join } from 'node:path';
 import type { Desk, Limits } from './desk.ts';
 import { Ledger, summarize, writeAtomic } from './ledger.ts';
 import type { ArenaState, Phase, Trade } from './ledger.ts';
-import { asks, findMarket, resolution, slugOf } from './market.ts';
-import type { Market } from './market.ts';
-import { fill, settle } from './paper.ts';
 import { decide, parseTrader } from './playbook.ts';
 import type { Asset } from './playbook.ts';
 import { LOOKBACK_MINUTES, WINDOW, signalsAt } from './signals.ts';
 import type { Candle } from './signals.ts';
-import { candles } from './spot.ts';
+import { driverOf } from './venue.ts';
+import type { Listing, Venue, VenueDriver } from './venue.ts';
 
-export interface Venue {
-  assets: Asset[];
-  /** Paper dollars spent on every market. */
-  stake: number;
-  /** A market is skipped when either side would cost more than this per share: it is no longer an even bet. */
-  max_price: number;
-}
+export type { Venue } from './venue.ts';
 export interface EventNames { placed: string; won: string; profit?: string }
 /** The loss limit: `max_loss` paper dollars over the last `over` settled markets, all versions together. */
 export interface Risk { max_loss: number; over: number }
@@ -35,6 +28,8 @@ export interface RunnerOptions {
   dir: string;
   desk: Desk;
   venue: Venue;
+  /** Where the markets, the fills and the settlements come from. Left out, it is the one the venue names. */
+  driver?: VenueDriver;
   /** The arms the way the plan lists them, control first. */
   order: string[];
   events: EventNames;
@@ -65,17 +60,6 @@ export interface RunnerOptions {
   signal?: AbortSignal;
 }
 
-/**
- * Seconds before a market opens that its trade is decided. The newest minute a playbook reads
- * closes a minute before the open; ten seconds later the order books are still deep and close to
- * even. Nearer to the open they thin out and lean.
- */
-const LEAD = 50;
-/** A quote taken later than this after the open is not an opening trade any more. */
-const LATE = 40;
-/** Polymarket resolves about 20 seconds after the window ends. */
-const RESOLVE_AFTER = 15;
-const GIVE_UP_AFTER = 6 * 3600;
 /** An event Flagsmith has not confirmed after this long is sent again. */
 const RESEND_AFTER = 180;
 /** How often the operator's flag is asked, in seconds, and how long its answer may take before the last one stands. */
@@ -84,6 +68,8 @@ const ASK_WAIT = 4000;
 
 const clock = () => Date.now() / 1000;
 const hhmm = (t: number) => new Date(t * 1000).toISOString().slice(11, 16);
+/** A share of a binary market costs cents; a share of a company or a coin costs whatever it costs. */
+const priced = (x: number) => (x >= 1 ? x.toFixed(2) : String(Number(x.toPrecision(4))));
 const sleep = (ms: number, signal?: AbortSignal) => new Promise<void>(done => {
   if (signal?.aborted) return done();
   const timer = setTimeout(done, ms);
@@ -93,7 +79,9 @@ const sleep = (ms: number, signal?: AbortSignal) => new Promise<void>(done => {
 export async function run(o: RunnerOptions): Promise<void> {
   const say = o.say ?? (() => {});
   const ledger = new Ledger(o.dir);
-  const markets = new Map<string, Market | null>();
+  const venue = o.driver ?? driverOf(o.venue);
+  const price = venue.kind === 'polymarket' ? (x: number) => x.toFixed(2) : priced;
+  const markets = new Map<string, Listing | null>();
   let note = '';
   const stopped = () => o.signal?.aborted === true;
   const ceiling = o.risk;
@@ -170,10 +158,10 @@ export async function run(o: RunnerOptions): Promise<void> {
     return l;
   };
 
-  const market = async (asset: Asset, start: number): Promise<Market | null> => {
-    const slug = slugOf(asset, start);
+  const market = async (asset: Asset, start: number): Promise<Listing | null> => {
+    const slug = venue.slug(asset, start);
     if (!markets.has(slug)) {
-      try { markets.set(slug, await findMarket(asset, start)); } catch { return null; } // not cached: asked again later
+      try { markets.set(slug, await venue.find(asset, start)); } catch { return null; } // not cached: asked again later
     }
     return markets.get(slug) ?? null;
   };
@@ -213,19 +201,19 @@ export async function run(o: RunnerOptions): Promise<void> {
 
   const settleDue = async () => {
     const now = clock();
-    const due = ledger.pending().filter(t => t.end + RESOLVE_AFTER <= now);
+    const due = ledger.pending().filter(t => t.end + venue.settleAfter <= now);
     await Promise.all(due.map(async t => {
-      let winner;
-      try { winner = await resolution(t.condition); } catch { return; }
+      let ended;
+      try { ended = await venue.settle(t); } catch { return; }
       const at = new Date().toISOString();
-      if (!winner) {
-        if (now - t.end > GIVE_UP_AFTER) ledger.add({ t: 'void', at, slug: t.slug, why: 'Polymarket had not resolved the market after six hours' });
+      if (!ended) {
+        if (now - t.end > venue.giveUp) ledger.add({ t: 'void', at, slug: t.slug, why: venue.unsettled });
         return;
       }
+      const { winner, payout, profit, exit } = ended;
       const won = winner === t.side;
-      const { payout, profit } = settle(t, won);
-      ledger.add({ t: 'settle', at, slug: t.slug, winner, won, payout, profit });
-      say(`${hhmm(now)}  ${t.asset.padEnd(4)} ${t.arm.padEnd(8)} said ${t.side.padEnd(4)} at ${t.price.toFixed(2)}, resolved ${winner.padEnd(4)}  ${won ? 'won ' : 'lost'} ${profit >= 0 ? '+' : ''}${profit.toFixed(2)}`);
+      ledger.add({ t: 'settle', at, slug: t.slug, winner, won, payout, profit, ...(exit === undefined ? {} : { exit }) });
+      say(`${hhmm(now)}  ${t.asset.padEnd(4)} ${t.arm.padEnd(8)} said ${t.side.padEnd(4)} at ${price(t.price)}, ${exit === undefined ? 'resolved' : `closed at ${price(exit)}:`} ${winner.padEnd(4)}  ${exit === undefined ? (won ? 'won ' : 'lost') : (won ? 'right' : 'wrong')} ${profit >= 0 ? '+' : ''}${profit.toFixed(2)}`);
     }));
     trip();
     await report();
@@ -234,39 +222,36 @@ export async function run(o: RunnerOptions): Promise<void> {
 
   const openWindow = async (start: number) => {
     const prices = new Map<Asset, Candle[]>();
-    await Promise.all([...new Set<Asset>([...o.venue.assets, 'btc'])].map(async a => {
-      try { prices.set(a, await candles(a, LOOKBACK_MINUTES + 8)); } catch { /* the asset sits this window out */ }
+    await Promise.all([...new Set<Asset>([...o.venue.assets, venue.leader])].map(async a => {
+      try { prices.set(a, await venue.candles(a, LOOKBACK_MINUTES + 8)); } catch { /* the asset sits this window out */ }
     }));
     const at = () => new Date().toISOString();
     let opened = 0, off = false;
     await Promise.all(o.venue.assets.map(async asset => {
-      const slug = slugOf(asset, start);
+      const slug = venue.slug(asset, start);
       if (ledger.trades.has(slug)) return;
       const skip = (why: string) => { ledger.add({ t: 'skip', at: at(), slug, why }); };
       const m = await market(asset, start);
       if (!m) return skip('no market');
-      const own = prices.get(asset), btc = prices.get('btc');
-      const signals = own && btc ? signalsAt(own, btc, start) : null;
+      const own = prices.get(asset), leader = prices.get(venue.leader);
+      const signals = own && leader ? signalsAt(own, leader, start, venue.named) : null;
       if (!signals) return skip('no prices');
-      let book;
-      try { book = await Promise.all([asks(m.tokens.up), asks(m.tokens.down)]); } catch { return skip('no order book'); }
-      const fills = { up: fill(book[0], o.venue.stake, m.fee, m.minShares), down: fill(book[1], o.venue.stake, m.fee, m.minShares) };
-      if (!fills.up || !fills.down) return skip('book too thin for the stake');
-      if (fills.up.price > o.venue.max_price || fills.down.price > o.venue.max_price) return skip(`not an even bet: up ${fills.up.price}, down ${fills.down.price}`);
-      if (clock() > start + LATE) return skip('too late');
+      const fills = await venue.quote(m, own!);
+      if (typeof fills === 'string') return skip(fills);
+      if (clock() > start + venue.late) return skip('too late');
       // From here on the market belongs to a version.
       let seat;
       try { seat = await o.desk.seat(slug); } catch { return skip('Flagsmith did not answer'); }
       if (!seat.enabled) { off = true; return; }
-      const trader = parseTrader(seat.value);
+      const trader = parseTrader(seat.value, venue.language);
       if (!trader) { say(`  ${slug}: ${seat.arm} is not a trader the runner can read, so it placed nothing`); return; }
       const call = decide(trader, signals, asset, slug);
-      const f = fills[call.side]!;
+      const f = fills[call.side];
       const phase: Phase = o.dry ? 'dry' : seat.enrolled ? 'experiment' : 'after';
       ledger.add({ t: 'open', at: at(), slug, asset, start, end: m.end, condition: m.condition, arm: seat.arm, phase, side: call.side, rule: call.rule, signals, price: f.price, top: f.top, shares: f.shares, cost: f.cost, fee: f.fee });
       if (phase === 'experiment') { sent.set(`seat|${slug}`, clock()); send(o.events.placed, slug); }
       opened++;
-      say(`${hhmm(clock())}  ${asset.padEnd(4)} ${seat.arm.padEnd(8)} says ${call.side.padEnd(4)} at ${f.price.toFixed(2)}${call.rule ? `  (rule ${call.rule})` : ''}`);
+      say(`${hhmm(clock())}  ${asset.padEnd(4)} ${seat.arm.padEnd(8)} says ${call.side.padEnd(4)} at ${price(f.price)}${call.rule ? `  (rule ${call.rule})` : ''}`);
     }));
     await o.desk.flush();
     note = off ? `The flag is off, so nothing trades (${hhmm(start)} UTC).` : '';
@@ -358,22 +343,31 @@ export async function run(o: RunnerOptions): Promise<void> {
   trip();
   await report();
   await publish();
+  let shut = false;
   for (let done = 0; !stopped() && (o.windows === undefined || done < o.windows);) {
     await hold();
     await halt();
     await pause();
     if (stopped()) break;
     if (ledger.halted || ledger.paused) continue; // one hold ended as another began
-    const start = Math.ceil((clock() + LEAD) / WINDOW) * WINDOW;
-    // Polymarket lists these markets a day ahead, so the lookups never wait for the last moment.
-    await Promise.all(o.venue.assets.flatMap(a => [market(a, start), market(a, start + WINDOW)]));
-    while (!stopped() && !ledger.halted && !ledger.paused && clock() < start - LEAD) {
-      // Settling waits on Polymarket; it never starts so late that it could hold up the next decision.
-      if (start - LEAD - clock() > 12) { await settleDue().catch(trouble); await beat(); await ask(); }
-      await sleep(Math.min(10_000, Math.max(0, (start - LEAD - clock()) * 1000)), o.signal);
+    const start = Math.ceil((clock() + venue.lead) / WINDOW) * WINDOW;
+    const closed = !venue.trades(start);
+    if (closed !== shut) {
+      shut = closed;
+      note = closed ? `The exchange is closed (${hhmm(clock())} UTC). Trading starts again with its next session.` : '';
+      say(`${hhmm(clock())}  ${closed ? note : 'The session is open. Every version trades from the next market.'}`);
+      await publish();
+    }
+    // Polymarket lists its markets a day ahead, so the lookups never wait for the last moment.
+    if (!closed) await Promise.all(o.venue.assets.flatMap(a => [market(a, start), market(a, start + WINDOW)]));
+    while (!stopped() && !ledger.halted && !ledger.paused && clock() < start - venue.lead) {
+      // Settling waits on the venue; it never starts so late that it could hold up the next decision.
+      if (start - venue.lead - clock() > 12) { await settleDue().catch(trouble); await beat(); await ask(); }
+      await sleep(Math.min(10_000, Math.max(0, (start - venue.lead - clock()) * 1000)), o.signal);
     }
     if (stopped()) break;
     if (ledger.halted || ledger.paused) continue; // stopped while waiting: back to the top, where the runner holds
+    if (closed) continue;
     await openWindow(start).catch(trouble);
     done++;
     for (const k of markets.keys()) if (Number(k.slice(k.lastIndexOf('-') + 1)) < start - WINDOW) markets.delete(k);

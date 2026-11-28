@@ -16,7 +16,7 @@ export interface ArenaCheck {
   /** Five minute windows with a settled market of the experiment. */
   windows: number;
   markets: number;
-  /** `break_even` is the share of calls the arm needed right to lose nothing, at the prices and fees it paid. */
+  /** `break_even` is the share of calls the arm needed right to lose nothing, at the prices and fees it paid. It is 0 where a trade is a position and not a binary share: there the size of the move decides, not only its direction. */
   arms: Record<string, { markets: number; won: number; rate: number; break_even: number; profit: number }>;
   /** Each challenger against the control. `diff`, `low` and `high` are differences in win rate; `low` and `high` hold 95% of the draws. */
   against_control: Record<string, { diff: number; low: number; high: number; chance_to_win: number }>;
@@ -37,8 +37,8 @@ function seeded(seed: string): () => number {
   };
 }
 
-/** `order` lists the arms the way the plan does, control first. */
-export function check(trades: Iterable<Trade>, order: string[], flagsmith: Record<string, number | null> = {}, draws = 10_000, seed = 'oakenshield-arena-check', now = new Date()): ArenaCheck {
+/** `order` lists the arms the way the plan does, control first. `binary` is false on a venue whose trades are positions. */
+export function check(trades: Iterable<Trade>, order: string[], flagsmith: Record<string, number | null> = {}, draws = 10_000, seed = 'oakenshield-arena-check', now = new Date(), binary = true): ArenaCheck {
   const settled = [...trades].filter(t => t.phase === 'experiment' && t.settle && !t.void && order.includes(t.arm));
   const [control = 'control', ...challengers] = order;
   const index = new Map(order.map((k, i) => [k, i]));
@@ -62,7 +62,7 @@ export function check(trades: Iterable<Trade>, order: string[], flagsmith: Recor
   order.forEach((k, i) => {
     const a = arms[k]!;
     a.rate = a.markets ? round(a.won / a.markets) : 0;
-    a.break_even = shares[i]! ? round(paid[i]! / shares[i]!) : 0;
+    a.break_even = binary && shares[i]! ? round(paid[i]! / shares[i]!) : 0;
     a.profit = round(a.profit, 2);
   });
 
