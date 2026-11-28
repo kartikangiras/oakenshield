@@ -201,6 +201,7 @@ Each agent's prediction is scored by its mean absolute error against the observe
 | Multivariate flags | `trader`, and `first_screen` in the duel | Each agent's whole playbook is the JSON value of its variation, and the coin with its seed is the control value. The versions under test are data in Flagsmith, so the experiment needs no code branch per agent and the rollout needs no deploy. |
 | Node SDK: experiment flags and events | `packages/arena/src/desk.ts` | `getExperimentFlag('trader', market)` once per market: Flagsmith picks the version, records the exposure and returns the playbook to trade. `trackExposureEvent` for the coin, because the SDK records an exposure only when the flag carries a variant key. `trackEvent` for `trade_placed`, `trade_won` and `paper_profit`, the last with the profit as its value. `flushEvents` after every window. |
 | The flag's on and off switch | `trader` | The kill switch. While the flag is off the runner places nothing. |
+| A standard flag as the operator's switch and remote config | `arena_trading`, read in `packages/arena/src/desk.ts` with `getEnvironmentFlags` | Off pauses every version of the arena in about half a minute. Its JSON value can lower the loss limit while the arena trades and can never raise it. `npm run arena -- limits` makes the flag with `flagsmith feature create`. A person or an agent changes it with `flagsmith flag disable` and `flagsmith flag update`, or in Flagsmith's dashboard. See "Controls". |
 | JavaScript SDK and experiment events | `apps/dashboard`, `examples/demo-app` | `useExperiment('first_screen')` records the exposure and returns the screen. `trackEvent('check_run')` and `trackEvent('setup_snippet_copied')` feed the metrics. |
 | Experimentation, through the Admin API | `packages/guard/src/flagsmith.ts` | Experiment Guard lists the running experiments with their metrics and each metric's expected direction, the flag's variation keys, and the traits the audience segments match on. Nothing about an experiment is written in this repository's config. |
 | Flagsmith CLI with GitHub OIDC | `action.yml` | The same requests go through `flagsmith api`, so a workflow needs no stored API key. |
@@ -244,6 +245,9 @@ npm run arena -- finish arenas/my-arena --approve <code>
 
 # If the loss limit stops the arena: a person restarts it, on their own terminal
 npm run arena -- resume arenas/my-arena
+
+# The operator's flag: make sure Flagsmith has it, and print what the arena's environment serves
+npm run arena -- limits arenas/my-arena
 
 # After the verdict is read: a second reading of the trade log, by five minute window
 npm run arena -- check arenas/my-arena
@@ -313,6 +317,7 @@ The 205 visitors of that run were scripted at planted rates (`examples/skill-dem
 | Paper trading every market with whatever the flag serves, and auditing the run against the seal as often as wanted | Stopping a run early, or switching the flag off |
 | Counting markets, and reading the result once when the sample is in | The rollout |
 | Stopping every version when the loss limit is reached | Restarting after that stop |
+| Pausing every version, or tightening the loss limit, when the operator's flag in Flagsmith says so | Loosening the loss limit: a change to the brief and a restart of the runner |
 
 Everything in the left column can be thrown away or repeated. Everything in the right column changes what trades or what the result means. Three things enforce the line:
 
@@ -356,6 +361,7 @@ The guards above keep the experiment honest. The controls below keep the run its
 |---|---|
 | **Loss limit** | `risk` in the brief: `max_loss` 600 over the last 100 settled markets. Once those markets, every version together, have lost 600 paper dollars, the runner opens nothing for any version. All three stop, so the stop cannot favour one. |
 | **Restart by a person** | A stop outlasts a restart of the runner. `npm run arena -- resume` only works in a person's own terminal and asks them to type the environment's name. The trade log records who approved it, and losses are counted afresh from there. |
+| **Pause and tighten from Flagsmith** | `risk.flag` in the brief names the operator's flag, here `arena_trading`. Turn it off in Flagsmith and the runner opens nothing for any version in about half a minute, while open trades still settle. Turn it on and trading resumes. Its value, such as `{"max_loss": 450}`, lowers the loss limit while the arena trades. A value above the brief's is ignored and the runner says so. If Flagsmith does not answer, its last answer stands. Every pause and every change of the limit is a line in the trade log. |
 | **Heartbeat** | The runner publishes its state at least once a minute. The Arena page shows that the runner is live, and after three quiet minutes it says when the runner was last heard. |
 | **Fixed sample, read once** | 240 markets per version, set before the start. Outcomes are not fetched before that, and the first verdict is kept. |
 | **Caps on every market** | 10 paper dollars a market and no more. A market is skipped, before any version is asked, when a side costs more than 65 cents a share or the order book is too thin for the stake. |
@@ -363,6 +369,17 @@ The guards above keep the experiment honest. The controls below keep the run its
 | **Pull requests** | While the experiment runs, Experiment Guard blocks a pull request that renames the flag or an event in the brief, removes the flag read, or changes a playbook file. See "What guards the run". |
 
 **How the loss limit was sized.** The limit is there to catch a broken playbook or a broken feed, not ordinary bad luck. On 96 hours of past markets we simulated 4,000 runs of 720 markets with the plan's three traders. The worst stretch of 100 markets in any run lost 554 paper dollars. In one run out of 100 the worst stretch lost 455 or more, and in a typical run it lost 284. A loss of 600 over 100 markets means 21 or fewer right calls out of 100.
+
+**Why the flag can tighten the limit and cannot loosen it.** A flag in Flagsmith can be changed from anywhere in seconds, by a person or by an agent holding a key. That is what a pause or a tighter limit needs when something looks wrong at three in the morning. It is too easy for the opposite move. So the brief's limit is the ceiling, and the runner takes the lower of the two. A pause is not the loss limit's stop: it ends when the flag is on again, while a stop by the loss limit still needs a person at their own terminal. Both are checked before any version is asked for a market, so neither can favour one.
+
+We rehearsed it on 28 November 2026 against a disposable Flagsmith environment, with the runner trading live markets on paper. The flag was turned off at 11:25:27 UTC and the runner paused at 11:25:49. It was turned on at 11:26:07 and the runner was trading again at 11:26:20. The value `{"max_loss":450}` was set at 11:26:28 and in force at 11:26:40. A value of 5000 was set at 11:27:05 and refused at 11:27:20, with the brief's 600 back in force.
+
+```sh
+npm run arena -- limits                                              # what the Arena environment serves now
+flagsmith flag disable arena_trading -e <the Arena environment's key>   # pause every version
+flagsmith flag enable arena_trading -e <the Arena environment's key>    # trade again
+flagsmith flag update arena_trading -e <the Arena environment's key> --value '{"max_loss":450}'
+```
 
 **Break even beside the win rate.** Beating the coin is not making money. A right call pays one dollar a share, so the share of calls a version needs right to lose nothing is what it paid, fees included, divided by the shares it bought: about 53 percent on these markets. The Arena page shows that number beside each version's share of right calls. The rule judges right calls, and paper profit is watched, not judged. A win here earns the next rung of the ladder, not real money.
 
