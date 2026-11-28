@@ -1,4 +1,4 @@
-# Not part of the deployed demo (in addition to .gitignore)
+# Not part of the deployed server (in addition to .gitignore)
 transcript.md
 .env
 .env.*

@@ -2,7 +2,7 @@
   "name": "oakenshield",
   "version": "0.1.0",
   "private": true,
-  "description": "Experiment Guard: stops pull requests from silently corrupting running Flagsmith experiments. CLI, GitHub Action, MCP server, API and dashboard.",
+  "description": "A trading arena for AI written playbooks: two agents each write one, a coin is the control, and one Flagsmith experiment on paper trades decides which one trades. Paper money only.",
   "type": "module",
   "license": "MIT",
   "workspaces": [
@@ -17,15 +17,13 @@
     "build": "npm run build -w @oakenshield/dashboard",
     "start": "node scripts/start.ts",
     "demo": "npm run build && node apps/server/src/main.ts",
-    "test": "node --test \"packages/guard/test/**/*.test.ts\" \"packages/duel/test/**/*.test.ts\" \"packages/arena/test/**/*.test.ts\" \"apps/server/test/**/*.test.ts\"",
+    "test": "node --test \"packages/arena/test/**/*.test.ts\" \"apps/server/test/**/*.test.ts\"",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "guard": "node packages/guard/bin/experiment-guard.js",
-    "duel": "node --env-file-if-exists=.env packages/duel/bin/duel.js",
     "arena": "node --env-file-if-exists=.env packages/arena/bin/arena.js",
-    "check": "npm run typecheck && npm test",
-    "e2e": "node scripts/e2e/run.mjs"
+    "check": "npm run typecheck && npm test"
   },
   "devDependencies": {
+    "@flagsmith/flagsmith": "^12.4.0",
     "@types/node": "^24.10.0",
     "typescript": "^6.0.3"
   }

@@ -2,20 +2,20 @@
 
 ```json
 {
-  "name": "First screen duel",
-  "flag": "first_screen",
-  "environment": "Staging",
-  "hypothesis": "A shorter first screen gets more visitors to run a check.",
-  "control": "control",
+  "name": "Up or down: momentum against reversal",
+  "flag": "trader",
+  "environment": "Arena",
+  "hypothesis": "A playbook written by an agent calls five minute markets better than a coin.",
+  "control": "coin",
   "versions": {
-    "agent_a": { "by": "Agent A", "hypothesis": "…", "value": { "any": "json" }, "predicts": { "control": 0.3, "agent_a": 0.4, "agent_b": 0.35 } },
+    "agent_a": { "by": "Agent A", "hypothesis": "…", "value": { "any": "json" }, "predicts": { "control": 0.5, "agent_a": 0.52, "agent_b": 0.51 } },
     "agent_b": { "by": "Agent B", "hypothesis": "…", "file": "b.json" }
   },
   "split": { "agent_a": 33, "agent_b": 33 },
-  "goal": { "event": "check_run", "name": "Ran a check" },
-  "guardrails": [{ "event": "setup_snippet_copied", "name": "Copied the setup snippet" }],
-  "rule": { "min_per_arm": 150, "win_above": 0.95, "harm_below": 0.05 },
-  "protect": ["Staging"]
+  "goal": { "event": "trade_won", "name": "Trade won" },
+  "guardrails": [{ "event": "trade_placed", "name": "Trade placed" }],
+  "rule": { "min_per_arm": 240, "win_above": 0.95, "harm_below": 0.05 },
+  "protect": ["Arena"]
 }
 ```
 
