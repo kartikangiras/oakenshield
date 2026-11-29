@@ -2,20 +2,21 @@
 
 ```json
 {
-  "name": "Up or down: momentum against reversal",
-  "flag": "trader",
-  "environment": "Arena",
-  "hypothesis": "A playbook written by an agent calls five minute markets better than a coin.",
+  "name": "US large caps: momentum against reversal",
+  "flag": "trader_large_caps",
+  "environment": "Large caps",
+  "hypothesis": "A playbook written by an AI agent calls the next five minutes of a large US stock more often than a coin flip.",
   "control": "coin",
   "versions": {
-    "agent_a": { "by": "Agent A", "hypothesis": "…", "value": { "any": "json" }, "predicts": { "control": 0.5, "agent_a": 0.52, "agent_b": 0.51 } },
-    "agent_b": { "by": "Agent B", "hypothesis": "…", "file": "b.json" }
+    "agent_a": { "by": "Flagbearer (momentum)", "hypothesis": "…", "value": { "any": "json" }, "predicts": { "control": 0.5, "agent_a": 0.49, "agent_b": 0.51 } },
+    "agent_b": { "by": "Turncoat (reversal)", "hypothesis": "…", "file": "b.json" }
   },
   "split": { "agent_a": 33, "agent_b": 33 },
   "goal": { "event": "trade_won", "name": "Trade won" },
   "guardrails": [{ "event": "trade_placed", "name": "Trade placed" }],
+  "watch": [{ "event": "paper_profit", "name": "Paper profit per market (dollars)", "aggregation": "mean" }],
   "rule": { "min_per_arm": 240, "win_above": 0.95, "harm_below": 0.05 },
-  "protect": ["Arena"]
+  "protect": ["Large caps"]
 }
 ```
 
@@ -30,7 +31,7 @@
 | `split` | Percent of visitors per challenger. Control gets the rest. Default: equal shares. |
 | `goal.event` | The event the code sends with `trackEvent`. A metric counting visitors who sent it at least once is created, or reused if the environment has one. |
 | `guardrails` | Events that must not get worse. |
-| `watch` | Optional: events that carry a number, such as `[{ "event": "paper_profit", "name": "Profit per market", "aggregation": "mean" }]`. `aggregation` is `mean`, `sum` or `count` per visitor. A metric is created and attached, `verdict` reports Flagsmith's numbers for it under `watch`, and no rule reads it. |
+| `watch` | Optional: events that carry a number, such as `paper_profit` above. `aggregation` is `mean`, `sum` or `count` per visitor. A metric is created and attached, `verdict` reports Flagsmith's numbers for it under `watch`, and no rule reads it. |
 | `rule` | See `rule.md`. `min_per_arm` is the sample every arm needs before outcomes are read. |
 | `protect` | Extra environment names or keys that need the person's own `approve`. |
 

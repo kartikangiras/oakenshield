@@ -23,10 +23,10 @@ cannot be changed after the numbers are known without breaking the seal.
 6. **Once.** The first `decided` or `void` verdict is kept in `duel.verdict.json`. Asking again
    returns that verdict (`read_once: true`) and does not read Flagsmith's results a second time.
 
-Flagsmith compares each challenger with control, never challengers with each other. When two
-challengers both qualify, `verdict` adds a two-proportion z-test on Flagsmith's own counts
-(`head_to_head` in `duel.verdict.json`) and says so when the two cannot be told apart. That number
-is this script's arithmetic, not Flagsmith's.
+Flagsmith compares each challenger with control, never challengers with each other. With two
+challengers, `verdict` adds a two-proportion z-test on Flagsmith's own counts (`head_to_head` in
+`duel.verdict.json`); when both qualify and the two cannot be told apart, `why` says so. That
+number is this script's arithmetic, not Flagsmith's.
 
 Predictions, when the plan has them, are scored by mean absolute error against the observed rates.
 The score never affects the decision.

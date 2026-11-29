@@ -1,12 +1,12 @@
 ---
 name: flagsmith-duel
-description: Settle a disagreement between competing versions of a screen, message, price or setting with one Flagsmith experiment, from plan to rollout, using the Flagsmith CLI. Use when people or agents disagree about which version is better, when asked to A/B test two or more proposals against what ships today, or to start, check, judge or finish such an experiment. Creates the flag, the versions, the metrics and the experiment, seals the run against edits, applies a decision rule fixed before the start, and rolls out the winner. Stops to ask a person before starting and before rolling out.
+description: Settle a disagreement between competing versions of a screen, message, price, setting or trading playbook with one Flagsmith experiment, from plan to rollout, using the Flagsmith CLI. Use when people or agents disagree about which version is better, when asked to A/B test one or more proposals against what ships today, or to start, check, judge or finish such an experiment. Creates the flag, the versions, the metrics and the experiment, seals the run against edits, applies a decision rule fixed before the start, and rolls out the winner. Stops to ask a person before starting and before rolling out.
 compatibility: Needs the Flagsmith CLI 2.0 or later (logged in, or FLAGSMITH_API_KEY set), Node 20 or later, and git.
 ---
 
 # Flagsmith duel
 
-Two or more versions compete against today's version in one Flagsmith experiment. One script does
+One to four versions compete against today's version in one Flagsmith experiment. One script does
 every Flagsmith read and write through the `flagsmith` CLI:
 
 ```
@@ -29,16 +29,17 @@ The plan file defaults to `duel.json` in the current directory.
 2. `plan` prints that line again after the plan file is edited by hand (its other fields are in
    `references/plan.md`; read it only if one is needed). One of them is `watch`: events that
    carry a number, which `verdict` reports and no rule judges.
-3. `start --approve <code>` creates what is missing (flag, versions, metrics, experiment), starts
-   the experiment, checks what the SDK now serves, and writes the seal. If it fails half way, run
-   it again with the same code: it continues from where it stopped.
+3. `start --approve <code>` creates what is missing (environment, flag, versions, metrics,
+   experiment), starts the experiment, checks what the SDK now serves, and writes the seal. If it
+   fails half way, run it again with the same code: it continues from where it stopped.
 4. `audit` compares Flagsmith with the seal. Run it when asked "is it still clean?" and in CI
    (exit code 2 means something changed). `verdict` and `finish` run it themselves first.
 5. `verdict` reports `collecting` (visitor counts only) until every arm has the planned sample,
    then `decided` or `void` with the reason in `why`. That answer is read once: asking again
    returns the same one. **Show the person that line and ask.**
-6. `finish --approve <code>` completes the experiment so the flag serves the winner to everyone in
-   that environment, then checks it. Add `--remove-losers` only if the person asks.
+6. `finish --approve <code>` completes the experiment so the flag serves the winner (today's
+   version, if none won) to everyone in that environment, then checks it. Add `--remove-losers`
+   only if the person asks.
 
 `stop --approve <code>` ends a run early: no winner, everyone gets today's version.
 
@@ -46,8 +47,9 @@ The plan file defaults to `duel.json` in the current directory.
 
 - An approval code is only valid after the person said yes to the line it came with. Never pass a
   code they have not seen. If the plan or the numbers change, the code changes: ask again.
-- Environments named like production (or listed in the plan's `protect`) also need the person to
-  run `approve` in their own terminal. You cannot do that for them. Pass on the command you are given.
+- Environments named like production or live (or listed in the plan's `protect`) also need the
+  person to run `approve` in their own terminal. You cannot do that for them. Pass on the command
+  you are given.
 - After `start`, do not edit the plan, the flag, the split or a version, and do not look at results
   any other way. `verdict` reads outcomes once the sample is in; looking early is how false
   winners happen.
