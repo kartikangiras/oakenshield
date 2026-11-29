@@ -255,7 +255,8 @@ function ArmTile({ scene, k, t, need }: { scene: Scene; k: string; t: Totals; ne
       <div className="arena-arm-name"><span className="arena-dot" style={{ background: 'var(--c)' }} />{armName(scene, k)}<small>{armNote(scene, k)}</small></div>
       <div className="arena-arm-stats">
         <div><span className="small muted">Paper profit</span><b className={cx('tnum', tone(t.profit))}>{money(t.profit)}</b></div>
-        <div><span className="small muted">Markets</span><b className="tnum">{num(t.markets)} <small>of {num(need)} needed</small></b></div>
+        {/* The rule asks for at least `need` per version. Flagsmith deals at random, so the others pass it before the slowest one reaches it. */}
+        <div><span className="small muted">Markets</span><b className="tnum">{num(t.markets)} <small>{t.markets >= need ? `(minimum ${num(need)})` : `of ${num(need)} needed`}</small></b></div>
       </div>
       <div className="arena-bar" role="progressbar" aria-label={`${armName(scene, k)}: markets so far`} aria-valuemin={0} aria-valuemax={need} aria-valuenow={Math.min(t.markets, need)}>
         <i style={{ width: `${Math.min(1, t.markets / Math.max(1, need)) * 100}%` }} />
