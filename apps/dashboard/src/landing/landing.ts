@@ -108,12 +108,18 @@ function showArena(view: ArenaView | null) {
   // Until a person has started the experiment, anything else in the directory is a rehearsal.
   const seal = view?.seal as Seal | null;
   const status = one('[data-arena-status]');
+  const verdict = (view?.verdict ?? null) as Verdict | null;
+  // The page ships with the verdict it was built with. An arena without one says so.
+  if (!verdict) {
+    say('[data-arena-verdict]', 'Not read yet');
+    say('[data-arena-verdict-meta]', 'Read once, when every version has its markets');
+    say('[data-arena-why]', "Until it is read, the dashboard shows the runner's own counts, one dot per settled market. The numbers that decide are Flagsmith's.");
+  }
   if (!seal?.started_at) {
     if (status) status.textContent = 'Waiting for a person to start it';
     return;
   }
   const state = (view?.state ?? null) as ArenaState | null;
-  const verdict = (view?.verdict ?? null) as Verdict | null;
   const name = (k: string) => nameOf(names, k);
   const decided = verdict?.state === 'decided';
   const winner = decided && verdict.winner && verdict.winner !== 'control' ? verdict.winner : null;
