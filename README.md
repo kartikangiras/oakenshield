@@ -494,7 +494,7 @@ That line works on Claude Code 2.1.275 or later. On older versions: `claude plug
 | `verdict` | `collecting` with visitor counts until the sample is in, then `decided` or `void` with the reason in one sentence. Read once. | No |
 | `finish --approve <code>` | Completes the experiment with the winner and checks what the SDK serves. `--remove-losers` only if the person asks. | Yes |
 | `stop --approve <code>` | Ends a run early: no winner, everyone gets today's version | Yes |
-| `approve start\|finish\|stop` | A person's confirmation on their own terminal, needed for protected environments | No |
+| `approve <plan> start\|finish\|stop` | A person's confirmation on their own terminal, needed for protected environments | No |
 
 **Built to be cheap for the agent.** One script does every Flagsmith call and asks the CLI for only the fields it needs (`flagsmith api … --jq`). Each command prints one line of JSON with a `next` field that says what to do. The agent never reads the script, and reads the two reference files (`references/rule.md`, `references/safety.md`) only when a person asks why.
 
@@ -518,7 +518,7 @@ That line works on Claude Code 2.1.275 or later. On older versions: `claude plug
 | **What the whole job added to the conversation** | **3,981 tokens**: the skill's instructions, four commands, four answers and the agent's replies |
 | Conversation size at the end | 12,368 tokens |
 
-The 205 visitors of that run were scripted at planted rates (`examples/skill-demo/visitors.mjs`), because the run measures the skill and not the screens. Its split came out uneven (50, 80 and 75 visitors; p = 0.026 by the chi square test, above the 0.001 line the rule voids at). The script has changed since the recording in small ways, all found in later rehearsals: `approve` also works when an engine such as the arena starts it, `collecting` says when Flagsmith last counted, the guardrail record names who judged each version, and a stopped run is reported as over.
+The 205 visitors of that run were scripted at planted rates (`examples/skill-demo/visitors.mjs`), because the run measures the skill and not the screens. Its split came out uneven (50, 80 and 75 visitors; p = 0.026 by the chi square test, above the 0.001 line the rule voids at). The script has changed since the recording in small ways, all found in later rehearsals: `approve` also works when an engine such as the arena starts it, `collecting` says when Flagsmith last counted, the guardrail record names who judged each version, and a stopped run is reported as over. `SKILL.md` is 174 characters longer than in the recorded run (3,971 then, 4,145 now): a sentence on `watch` metrics, "trading playbook" in its description, and a few words that match the script more closely.
 
 **The arena's count.** The debate that wrote the two playbooks took 8 model calls, 50,696 tokens (40,576 in and 10,120 out) and 67 seconds, with no tools. Every Flagsmith step after it is one command and one line of JSON, as in the recorded run above.
 
