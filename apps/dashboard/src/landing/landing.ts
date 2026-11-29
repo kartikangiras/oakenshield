@@ -1,6 +1,7 @@
 /*
- * Landing page behaviour: the menu, the arena's scoreboard, the tape of its latest paper trades, the
- * verdict's chance bars, the state of each scenario, scroll reveals, the current section in the nav,
+ * Landing page behaviour: the menu, the switch between the arenas, the arena's scoreboard, the tape
+ * of its latest paper trades, the flag dealing them one at a time, the verdict's chance bars, the
+ * state of each scenario, scroll reveals, the current section in the nav,
  * the tagline that lights up word by word, numbers that count up, and the copy buttons. The page
  * reads this site's own server and nothing else: it sends no events and keeps nothing in the browser.
  */
@@ -10,6 +11,7 @@ import type { ArenaState } from '../../../../packages/arena/src/ledger.ts';
 import type { Side } from '../../../../packages/arena/src/playbook.ts';
 import type { ArenaSummary, ArenaView } from '../lib/api.ts';
 import { NAMES, inWords, nameOf, named } from '../lib/arena-words.ts';
+import { mountDeal } from '../lib/deal-viz.ts';
 import { mountDuelViz } from '../lib/duel-viz.ts';
 import './landing.css';
 
@@ -54,6 +56,8 @@ const share = (v: number) => `${(v * 100).toFixed(1).replace(/\.0$/, '')}%`;
 /** A paper profit with its sign: +$7.99, −$10.04. */
 const money = (v: number) => `${v < 0 ? '−' : '+'}$${Math.abs(v).toFixed(2)}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
+/** A trade whose market has settled. */
+const settledOf = (t: ArenaState['feed'][number]) => t.won !== undefined && t.profit !== undefined;
 
 function fill(record: ArenaRecord, leader?: string) {
   const { brief, finalists, coin, past, usage } = record;
@@ -71,7 +75,7 @@ function fill(record: ArenaRecord, leader?: string) {
     'usage.calls': count(usage.calls),
     'usage.seconds': count(usage.seconds),
     'usage.tokens': count(usage.tokens.in + usage.tokens.out),
-    stake: `$${brief.venue.stake}`,
+    stake: `$${count(brief.venue.stake)}`,
   };
   if (record.agreement !== null) values.agreement = share(record.agreement);
   for (const [short, key] of [['a', 'agent_a'], ['b', 'agent_b']] as [string, AgentKey][]) {
@@ -104,10 +108,10 @@ function fill(record: ArenaRecord, leader?: string) {
   }
 }
 
-/** The tape under the hills: the latest settled paper trades, newest first, in place of the terms. */
-function showTape(feed: ArenaState['feed'], name: (k: string) => string) {
+/** The tape under the hills: the latest settled paper trades, newest first, in place of the terms. A position is long or short. */
+function showTape(feed: ArenaState['feed'], name: (k: string) => string, held: boolean) {
   const tape = one('[data-arena-tape]');
-  const settled = feed.filter(t => t.won !== undefined && t.profit !== undefined).slice(0, 12);
+  const settled = feed.filter(settledOf).slice(0, 12);
   if (!tape || settled.length < 6) return;
   const row = (t: ArenaState['feed'][number]) => {
     const li = document.createElement('li');
@@ -117,7 +121,8 @@ function showTape(feed: ArenaState['feed'], name: (k: string) => string) {
     const profit = document.createElement('span');
     profit.className = (t.profit ?? 0) < 0 ? 'loss' : 'gain';
     profit.textContent = money(t.profit ?? 0);
-    li.append(asset, ` ${name(t.arm)} called ${t.side} and ${t.won ? 'won' : 'lost'} `, profit);
+    const call = held ? `went ${t.side === 'up' ? 'long' : 'short'}` : `called ${t.side}`;
+    li.append(asset, ` ${name(t.arm)} ${call} and ${t.won ? 'won' : 'lost'} `, profit);
     return li;
   };
   const lists = [...tape.querySelectorAll('ul')];
@@ -143,12 +148,38 @@ function showChances(verdict: Verdict | null, goal: string) {
   }
 }
 
-function showArena(view: ArenaView | null) {
+// What the scoreboard and the tape show before an arena has anything to replay. The switch between
+// the arenas puts it back, so an arena that has not started never wears another one's trades.
+const keep = (el: HTMLElement | null) => {
+  const first = el ? [...el.childNodes].map(n => n.cloneNode(true)) : [];
+  return () => el?.replaceChildren(...first.map(n => n.cloneNode(true)));
+};
+const resetStage = keep(one('[data-arena-viz]'));
+const resetTape = keep(one('[data-arena-tape]'));
+const appLinks = [...document.querySelectorAll<HTMLAnchorElement>('a[href="/app/"]')];
+let viz: { destroy(): void } | null = null;
+let deal: { destroy(): void } | null = null;
+
+function showArena(view: ArenaView | null, primary = true) {
+  viz?.destroy();
+  deal?.destroy();
+  viz = deal = null;
+  resetStage();
+  resetTape();
+  const dealt = one('[data-arena-deal]');
+  if (dealt) dealt.hidden = true;
   // What the versions are called is the arena's to say: the page ships with the names it had when it was built.
   const names = { ...NAMES, ...view?.names };
   for (const el of document.querySelectorAll<HTMLElement>('[data-name]')) el.textContent = nameOf(names, el.dataset.name ?? '');
   const record = (view?.record ?? null) as ArenaRecord | null;
-  if (!record) return;
+  if (!record || !view) return;
+  // The words on the page follow the venue: stocks are a replay of recorded sessions, the crypto markets are live.
+  const held = view.venue?.kind === 'position';
+  const replayed = !!view.venue?.replay;
+  document.documentElement.dataset.market = view.venue?.source === 'yahoo' ? 'stocks' : 'crypto';
+  for (const a of appLinks) a.href = primary ? '/app/' : `/app/#/arena/${view.id}`;
+  say('[data-arena-meta]', `${replayed ? 'Replay of recorded sessions' : 'Live five minute markets'} · Paper money`);
+  say('[data-arena-status]', 'Backtest');
   fill(record, view?.venue?.leader);
   // Until a person has started the experiment, anything else in the directory is a rehearsal.
   const seal = view?.seal as Seal | null;
@@ -167,17 +198,28 @@ function showArena(view: ArenaView | null) {
   }
   const state = (view?.state ?? null) as ArenaState | null;
   const name = (k: string) => nameOf(names, k);
-  if (state) showTape(state.feed, name);
+  if (state) showTape(state.feed, name, held);
+  // The flag at work: the same trades, oldest first, one at a time.
+  const rows = state ? state.feed.filter(settledOf).reverse() : [];
+  if (dealt && state && rows.length >= 6) {
+    dealt.hidden = false;
+    deal = mountDeal(dealt, {
+      rows: rows.map(t => ({ asset: t.asset, start: t.start, arm: t.arm, side: t.side, won: !!t.won, profit: t.profit ?? 0 })),
+      arms: state.order.map(k => ({ key: k, label: name(k) })),
+      sides: held ? { up: 'Long', down: 'Short' } : { up: 'Up', down: 'Down' },
+      caption: `The last ${rows.length} settled paper trades${replayed ? ' of the replay' : ''}, in the order they happened.`,
+    });
+  }
   const decided = verdict?.state === 'decided';
   const winner = decided && verdict.winner && verdict.winner !== 'control' ? verdict.winner : null;
   const settled = state ? state.order.reduce((n, k) => n + (state.arms[k]?.settled ?? 0), 0) : 0;
   const result = decided ? (winner ? `${name(winner)} wins` : 'The coin stays') : verdict ? 'Void' : `${count(settled)} markets settled`;
 
-  say('[data-arena-meta]', `Experiment ${seal.experiment} in Flagsmith · Paper money`);
+  say('[data-arena-meta]', `Experiment ${seal.experiment} in Flagsmith · ${replayed ? 'Replay of recorded sessions · ' : ''}Paper money`);
   const stage = one('[data-arena-viz]');
   if (state && settled && stage) {
     stage.replaceChildren();
-    mountDuelViz(stage, {
+    viz = mountDuelViz(stage, {
       lanes: state.order.map(k => ({
         key: k,
         label: name(k),
@@ -193,7 +235,7 @@ function showArena(view: ArenaView | null) {
       winner,
       result,
       status,
-      caption: 'One dot is one market, in the order they settled.',
+      caption: replayed ? 'One dot is one recorded market, in the order they happened.' : 'One dot is one market, in the order they settled.',
       autoplay: true,
       delay: 1200,
     });
@@ -207,11 +249,40 @@ function showArena(view: ArenaView | null) {
     say('[data-arena-verdict-meta]', `Experiment ${seal.experiment} is running · Read once, when every version has its markets`);
   }
 }
-// Without the server the page keeps what it was built with.
-fetch('/api/arena', { headers: { accept: 'application/json' } })
-  .then(response => (response.ok ? response.json() as Promise<ArenaView | null> : null))
-  .then(showArena)
-  .catch(() => {});
+// Without the server the page keeps what it was built with. It opens on the arena the server lists
+// first; the switch above the scoreboard shows another one.
+let asked = 0;
+function openArena(id?: string) {
+  const mine = ++asked;
+  fetch(id ? `/api/arena?id=${encodeURIComponent(id)}` : '/api/arena', { headers: { accept: 'application/json' } })
+    .then(response => (response.ok ? response.json() as Promise<ArenaView | null> : null))
+    .then(view => {
+      // A slow answer never draws over the arena picked after it.
+      if (mine !== asked) return;
+      showArena(view, !id);
+      if (view) markPick(view.id);
+    })
+    .catch(() => {});
+}
+const picks = [...document.querySelectorAll<HTMLButtonElement>('[data-market-pick]')];
+function markPick(id: string) {
+  const at = picks.findIndex(b => b.dataset.marketPick === id);
+  if (at < 0) return;
+  picks.forEach((b, i) => { b.setAttribute('aria-pressed', String(i === at)); });
+  one('[data-market-picks]')?.setAttribute('data-on', String(at));
+}
+/** The switch shows once the server lists both arenas it names. The first one listed is the one the page opened on. */
+function showPicks(arenas: ArenaSummary[]) {
+  const box = one('[data-market-picks]');
+  if (!box || !picks.every(b => arenas.some(a => a.id === b.dataset.marketPick && a.status !== 'draft'))) return;
+  box.hidden = false;
+  const first = arenas[0]?.id;
+  const pick = (id: string | undefined) => openArena(id === first ? undefined : id);
+  for (const b of picks) b.addEventListener('click', () => { if (b.getAttribute('aria-pressed') !== 'true') pick(b.dataset.marketPick); });
+  // The pixel switch between the two names flips to the other one.
+  box.querySelector('.pick-toggle')?.addEventListener('click', () => pick(picks.find(b => b.getAttribute('aria-pressed') !== 'true')?.dataset.marketPick));
+}
+openArena();
 
 // The scenarios: each says how far the arena of that name has come, and nothing when there is none.
 // Without the server the first one keeps its plain link to the arena.
@@ -232,7 +303,7 @@ function showScenes(arenas: ArenaSummary[]) {
 }
 fetch('/api/arenas', { headers: { accept: 'application/json' } })
   .then(response => (response.ok ? response.json() as Promise<{ arenas: ArenaSummary[] }> : null))
-  .then(body => { if (body) showScenes(body.arenas); })
+  .then(body => { if (body) { showScenes(body.arenas); showPicks(body.arenas); } })
   .catch(() => {});
 
 // Fade up as sections enter the viewport, staggered among siblings.

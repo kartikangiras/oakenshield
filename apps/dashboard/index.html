@@ -1,20 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-market="stocks">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
     <title>Oakenshield · Can an AI playbook beat a coin flip?</title>
-    <meta name="description" content="A release process for decision logic written by AI. An agent writes the change, a Flagsmith flag holds it, a randomised experiment judges it on paper and a person approves each step. Proven on live five minute markets, with paper money only." />
+    <meta name="description" content="A release process for decision logic written by AI. An agent writes the change, a Flagsmith flag holds it, a randomised experiment judges it on paper and a person approves each step. Run on five minute markets in eight large US stocks and in crypto, with paper money only." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Oakenshield" />
     <meta property="og:title" content="Can an AI playbook beat a coin flip?" />
-    <meta property="og:description" content="A release process for decision logic written by AI, proven on live markets. Two AI written playbooks and a coin paper trade Polymarket's five minute markets, and one Flagsmith experiment decides by a rule fixed before the start." />
+    <meta property="og:description" content="A release process for decision logic written by AI. Two AI written playbooks and a coin paper trade five minute markets in eight large US stocks and in crypto, and one Flagsmith experiment decides by a rule fixed before the start." />
     <meta property="og:image" content="https://oakenshield.vercel.app/landing/og.jpg" />
     <meta property="og:image:alt" content="Oakenshield: can an AI playbook beat a coin flip? Flagbearer and Turncoat face each other across a valley of pixel hills, with a coin between them." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Can an AI playbook beat a coin flip?" />
-    <meta name="twitter:description" content="A release process for decision logic written by AI, proven on live markets. Two AI written playbooks and a coin paper trade Polymarket's five minute markets, and one Flagsmith experiment decides by a rule fixed before the start." />
+    <meta name="twitter:description" content="A release process for decision logic written by AI. Two AI written playbooks and a coin paper trade five minute markets in eight large US stocks and in crypto, and one Flagsmith experiment decides by a rule fixed before the start." />
     <meta name="twitter:image" content="https://oakenshield.vercel.app/landing/og.jpg" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -78,7 +78,7 @@
             <span class="side side-b"><span data-name="agent_b">Turncoat</span><svg class="px-flag back" viewBox="0 0 9 10" shape-rendering="crispEdges" aria-hidden="true"><path class="pole" d="M1 0h1v10h-1z"/><path class="f1" d="M2 1h5v1h1v2h-1v1h-5z"/><path class="f2" d="M2 1h6v1h-1v2h1v1h-6z"/></svg></span>
           </div>
           <h1 id="hero-title" class="enter">Can an AI playbook beat a coin flip?</h1>
-          <p class="lede enter">Oakenshield is a release process for decision logic written by AI. An agent writes the change, a Flagsmith flag holds it, a randomised experiment judges it on paper and a person approves each step. The proof runs live: two AI written trading playbooks against a coin.</p>
+          <p class="lede enter">Oakenshield is a release process for decision logic written by AI. An agent writes the change, a Flagsmith flag holds it, a randomised experiment judges it on paper and a person approves each step. <span data-for="stocks">The proof is a desk's own question: two AI written trading playbooks against a coin, on eight large US stocks.</span><span data-for="crypto">The proof runs live: two AI written trading playbooks against a coin.</span></p>
           <div class="cta-row enter">
             <a class="btn btn-dark btn-lg" href="/app/">
               Watch the arena
@@ -86,7 +86,7 @@
             </a>
             <a class="btn btn-light btn-lg" href="#how">How it works</a>
           </div>
-          <p class="proof enter">Paper money only · Fills from real Polymarket order books · No order is ever placed</p>
+          <p class="proof enter">Paper money only · <span data-for="stocks">A replay of recorded sessions, dealt by Flagsmith</span><span data-for="crypto">Fills from real Polymarket order books</span> · No order is ever placed</p>
         </div>
 
         <!-- Flagbearer's hills on the left, Turncoat's on the right, the coin in the valley between them. -->
@@ -126,18 +126,24 @@
         <div class="tape" data-arena-tape>
           <div class="tape-track">
             <ul aria-label="The arena's terms">
-              <li><b>8</b> crypto assets</li>
+              <li data-for="stocks"><b>8</b> large US stocks</li>
+              <li data-for="crypto"><b>8</b> crypto assets</li>
+              <li data-for="stocks">A <b>replay</b> of recorded sessions</li>
+              <li data-for="crypto"><b>Live</b> on Polymarket</li>
               <li><b>5 minute</b> markets</li>
-              <li><b data-fill="stake">$10</b> of paper money a market</li>
+              <li><b data-fill="stake">$10,000</b> of paper money a market</li>
               <li><b data-fill="rule.min">240</b> markets per version</li>
               <li><b data-fill="rule.win">95%</b> chance needed to beat the coin</li>
               <li>The result is <b>read once</b></li>
               <li><b>No order</b> is ever placed</li>
             </ul>
             <ul aria-hidden="true">
-              <li><b>8</b> crypto assets</li>
+              <li data-for="stocks"><b>8</b> large US stocks</li>
+              <li data-for="crypto"><b>8</b> crypto assets</li>
+              <li data-for="stocks">A <b>replay</b> of recorded sessions</li>
+              <li data-for="crypto"><b>Live</b> on Polymarket</li>
               <li><b>5 minute</b> markets</li>
-              <li><b data-fill="stake">$10</b> of paper money a market</li>
+              <li><b data-fill="stake">$10,000</b> of paper money a market</li>
               <li><b data-fill="rule.min">240</b> markets per version</li>
               <li><b data-fill="rule.win">95%</b> chance needed to beat the coin</li>
               <li>The result is <b>read once</b></li>
@@ -147,34 +153,42 @@
         </div>
 
         <div class="board">
+        <!-- Which arena the scoreboard shows. landing.ts shows the switch once the server lists both arenas. -->
+        <div class="market-pick" role="group" aria-label="The arena on the scoreboard" data-market-picks data-on="0" hidden>
+          <button type="button" class="pick" data-market-pick="us-large-caps" aria-pressed="true"><span class="pick-name">US stocks</span><span class="pick-note">Replay of recorded sessions</span></button>
+          <span class="pick-toggle" aria-hidden="true"><span class="pick-knob"></span></span>
+          <button type="button" class="pick" data-market-pick="up-or-down" aria-pressed="false"><span class="pick-name">Crypto</span><span class="pick-note">Live on Polymarket</span></button>
+        </div>
         <aside class="check-card" data-reveal aria-label="The arena's score: two playbooks and a coin. Paper money, no order is ever placed.">
           <div class="card-head">
             <div>
-              <div class="card-title" data-fill="name">Up or down: momentum against reversal</div>
-              <div class="card-meta" data-arena-meta>Live five minute markets · Paper money</div>
+              <div class="card-title" data-fill="name">US large caps: momentum against reversal</div>
+              <div class="card-meta" data-arena-meta><span data-for="stocks">Five minute markets, a replay of recorded sessions</span><span data-for="crypto">Live five minute markets</span> · Paper money</div>
             </div>
             <span class="chip" data-arena-status>Backtest</span>
           </div>
           <!-- What shows before any market has settled, and without scripts: the playbooks' backtest and
-               the rule, from arenas/up-or-down/record.json. landing.ts fills it from /api/arena, says how
+               the rule, from arenas/us-large-caps/record.json. landing.ts fills it from /api/arena, says how
                far the run has come and replaces it with the replay (lib/duel-viz.ts) once markets have settled. -->
           <div data-arena-viz>
             <ol class="score">
-              <li class="score-head" aria-hidden="true"><span>Right calls on past markets</span><span>The <span data-fill="hours.seen">48</span> hours the agents saw</span><span>The <span data-fill="hours.held">24</span> hours held back</span></li>
-              <li><span><b data-name="agent_a">Flagbearer</b> <span class="stance">Momentum</span></span><span class="num"><span data-fill="a.seen">54.5%</span><span class="sr-only"> on the hours the agents saw</span></span><span class="num"><span data-fill="a.held">50.8%</span><span class="sr-only"> on the hours held back</span></span></li>
-              <li><span><b data-name="agent_b">Turncoat</b> <span class="stance">Reversal</span></span><span class="num"><span data-fill="b.seen">55.3%</span><span class="sr-only"> on the hours the agents saw</span></span><span class="num"><span data-fill="b.held">50.4%</span><span class="sr-only"> on the hours held back</span></span></li>
-              <li><span><b data-name="control">Coin</b> <span class="stance">The control</span></span><span class="num"><span data-fill="coin.seen">50.5%</span><span class="sr-only"> on the hours the agents saw</span></span><span class="num"><span data-fill="coin.held">50.8%</span><span class="sr-only"> on the hours held back</span></span></li>
+              <li class="score-head" aria-hidden="true"><span>Right calls on past markets</span><span><span data-for="stocks">The sessions the agents saw</span><span data-for="crypto">The <span data-fill="hours.seen">48</span> hours the agents saw</span></span><span><span data-for="stocks">The sessions held back</span><span data-for="crypto">The <span data-fill="hours.held">24</span> hours held back</span></span></li>
+              <li><span><b data-name="agent_a">Flagbearer</b> <span class="stance">Momentum</span></span><span class="num"><span data-fill="a.seen">48.8%</span><span class="sr-only"> on the markets the agents saw</span></span><span class="num"><span data-fill="a.held">48%</span><span class="sr-only"> on the markets held back</span></span></li>
+              <li><span><b data-name="agent_b">Turncoat</b> <span class="stance">Reversal</span></span><span class="num"><span data-fill="b.seen">53.5%</span><span class="sr-only"> on the markets the agents saw</span></span><span class="num"><span data-fill="b.held">50.9%</span><span class="sr-only"> on the markets held back</span></span></li>
+              <li><span><b data-name="control">Coin</b> <span class="stance">The control</span></span><span class="num"><span data-fill="coin.seen">49.3%</span><span class="sr-only"> on the markets the agents saw</span></span><span class="num"><span data-fill="coin.held">51.7%</span><span class="sr-only"> on the markets held back</span></span></li>
             </ol>
-            <p class="card-rule">The rule, fixed in advance: <span data-fill="rule.min">240</span> live markets per version, then a playbook needs a <span data-fill="rule.win">95%</span> chance to beat the coin. The hours held back are the honest number.</p>
+            <p class="card-rule">The rule, fixed in advance: <span data-fill="rule.min">240</span> <span data-for="stocks">recorded</span><span data-for="crypto">live</span> markets per version, then a playbook needs a <span data-fill="rule.win">95%</span> chance to beat the coin. The <span data-for="stocks">sessions</span><span data-for="crypto">hours</span> held back are the honest number.</p>
           </div>
         </aside>
+        <!-- The flag at work, one settled paper trade at a time (lib/deal-viz.ts). Empty until the arena has trades. -->
+        <div class="deal-card" data-arena-deal hidden></div>
         </div>
       </section>
 
       <section class="tagline" aria-label="The idea in three lines">
         <p class="tagline-text" data-words>
           <span class="line">Agents can argue for any trade.</span>
-          <span class="line">Live markets keep the score.</span>
+          <span class="line">Real markets keep the score.</span>
           <span class="line">A person decides what runs.</span>
         </p>
       </section>
@@ -190,13 +204,13 @@
             <li class="rung" data-reveal>
               <span class="step-n">01</span>
               <h3>Backtest</h3>
-              <p>Each playbook is replayed on past markets. The agents saw <span data-fill="hours.seen">48</span> hours of them, and the newest <span data-fill="hours.held">24</span> hours were held back and scored afterwards. A good backtest earns a place in the experiment and nothing more.</p>
+              <p>Each playbook is replayed on past markets. <span data-for="stocks">The agents saw the sessions of 2 to 16 November, and the sessions of 17 to 20 November were held back and scored afterwards.</span><span data-for="crypto">The agents saw <span data-fill="hours.seen">48</span> hours of them, and the newest <span data-fill="hours.held">24</span> hours were held back and scored afterwards.</span> A good backtest earns a place in the experiment and nothing more.</p>
               <span class="rung-state">Built</span>
             </li>
             <li class="rung here" data-reveal>
               <span class="step-n">02</span>
               <h3>Paper experiment</h3>
-              <p>One Flagsmith flag holds the versions. Flagsmith deals every live market to one of them at random, and a rule fixed before the start reads the result once. The fills come from real order books, and no money moves.</p>
+              <p>One Flagsmith flag holds the versions. Flagsmith deals every <span data-for="stocks">recorded</span><span data-for="crypto">live</span> market to one of them at random, and a rule fixed before the start reads the result once. <span data-for="stocks">The prices are the recorded prices of real sessions, and no money moves.</span><span data-for="crypto">The fills come from real order books, and no money moves.</span></p>
               <span class="rung-state">The arena</span>
             </li>
             <li class="rung" data-reveal>
@@ -212,7 +226,7 @@
               <span class="rung-state">Built, on paper</span>
             </li>
           </ol>
-          <p class="fine" data-reveal>Beating the coin is not making money: a playbook also has to pay for the spread and the fee. A win on one rung earns the next rung, not real money.</p>
+          <p class="fine" data-reveal>Beating the coin is not making money: a playbook also has to pay for <span data-for="stocks">what every round trip costs</span><span data-for="crypto">the spread and the fee</span>. A win on one rung earns the next rung, not real money.</p>
 
           <div class="sub" data-reveal>
             <h3 class="sub-title">The same rungs for other decision logic</h3>
@@ -264,7 +278,7 @@
           <header class="section-head" data-reveal>
             <p class="eyebrow">02 <span>/</span> How it works</p>
             <h2 id="how-title">An argument about trading, settled like any other experiment</h2>
-            <p class="section-lede">An agent can write a trading playbook in a minute and argue well for it. A good backtest does not settle whether it works, so the arena hands the question to live markets and to a rule written down before the first one.</p>
+            <p class="section-lede">An agent can write a trading playbook in a minute and argue well for it. A good backtest does not settle whether it works, so the arena hands the question to <span data-for="stocks">markets no agent has seen</span><span data-for="crypto">live markets</span> and to a rule written down before the first one.</p>
           </header>
           <ol class="steps-grid">
             <li class="step" data-reveal>
@@ -275,7 +289,7 @@
             <li class="step" data-reveal>
               <span class="step-n">02</span>
               <h3>Flagsmith deals the markets</h3>
-              <p>Every five minutes each of eight crypto assets gets a new market. One flag with three versions decides who trades it: the coin, <span data-name="agent_a">Flagbearer</span> or <span data-name="agent_b">Turncoat</span>. The trade is filled on paper and settled by the market's real resolution.</p>
+              <p><span data-for="stocks">Every five minutes of a recorded session each of eight large US stocks gets a market.</span><span data-for="crypto">Every five minutes each of eight crypto assets gets a new market.</span> One flag with three versions decides who trades it: the coin, <span data-name="agent_a">Flagbearer</span> or <span data-name="agent_b">Turncoat</span>. <span data-for="stocks">It goes long or short on paper, and the recorded price five minutes later settles the trade.</span><span data-for="crypto">The trade is filled on paper and settled by the market's real resolution.</span></p>
             </li>
             <li class="step" data-reveal>
               <span class="step-n">03</span>
@@ -288,11 +302,11 @@
             <h3 class="sub-title">The eight steps, and who does each</h3>
             <ol class="timeline">
               <li><span class="t-n">01</span><span class="t-name">The brief</span><span class="who who-person">A person</span><span class="t-what">Writes one goal, the event that counts, the venue, the paper stake and the rule.</span></li>
-              <li><span class="t-n">02</span><span class="t-name">Two playbooks</span><span class="who who-agents">The agents</span><span class="t-what">Each gets the same fact sheet on <span data-fill="past.seen">4,608</span> past markets: how often Up won, split by each of ten price signals. Each writes rules over those signals, a hypothesis in one sentence and a prediction.</span></li>
-              <li><span class="t-n">03</span><span class="t-name">Cross examination</span><span class="who who-agents">The agents</span><span class="t-what">Each attacks the other's playbook and may revise its own once. The newest <span data-fill="past.held">2,304</span> markets are held back from both and scored afterwards.</span></li>
+              <li><span class="t-n">02</span><span class="t-name">Two playbooks</span><span class="who who-agents">The agents</span><span class="t-what">Each gets the same fact sheet on <span data-fill="past.seen">5,442</span> past markets: how often Up won, split by each of ten price signals. Each writes rules over those signals, a hypothesis in one sentence and a prediction.</span></li>
+              <li><span class="t-n">03</span><span class="t-name">Cross examination</span><span class="who who-agents">The agents</span><span class="t-what">Each attacks the other's playbook and may revise its own once. The newest <span data-fill="past.held">2,080</span> markets are held back from both and scored afterwards.</span></li>
               <li><span class="t-n">04</span><span class="t-name">Start approved</span><span class="who who-person">A person</span><span class="t-what">Nothing exists in Flagsmith until now. The person types the environment's name on their own terminal and passes an approval code.</span></li>
-              <li><span class="t-n">05</span><span class="t-name">The deal</span><span class="who who-flagsmith">Flagsmith</span><span class="t-what">One flag, three versions. For every live market the runner calls <code>getExperimentFlag</code> with the market as the identity, and Flagsmith answers who trades it.</span></li>
-              <li><span class="t-n">06</span><span class="t-name">Paper trades</span><span class="who who-runner">The runner</span><span class="t-what">Makes that version's call, fills it from the real order book and settles it when Polymarket resolves the market. Each outcome goes to Flagsmith as an event.</span></li>
+              <li><span class="t-n">05</span><span class="t-name">The deal</span><span class="who who-flagsmith">Flagsmith</span><span class="t-what">One flag, three versions. For every <span data-for="stocks">recorded</span><span data-for="crypto">live</span> market the runner calls <code>getExperimentFlag</code> with the market as the identity, and Flagsmith answers who trades it.</span></li>
+              <li><span class="t-n">06</span><span class="t-name">Paper trades</span><span class="who who-runner">The runner</span><span class="t-what">Makes that version's call, <span data-for="stocks">opens a paper position at the recorded price and closes it five minutes later</span><span data-for="crypto">fills it from the real order book and settles it when Polymarket resolves the market</span>. Each outcome goes to Flagsmith as an event.</span></li>
               <li><span class="t-n">07</span><span class="t-name">The verdict</span><span class="who who-referee">The referee</span><span class="t-what">Read once, when every version has its planned sample. "Neither beats the coin" is a valid answer.</span></li>
               <li><span class="t-n">08</span><span class="t-name">Rollout approved</span><span class="who who-person">A person</span><span class="t-what">A second yes. Flagsmith completes the experiment with the winner, and the flag serves it to every market in that environment.</span></li>
             </ol>
@@ -306,7 +320,7 @@
           <header class="section-head" data-reveal>
             <p class="eyebrow">03 <span>/</span> The experiment</p>
             <h2 id="arena-title">Momentum against reversal, with a coin in between</h2>
-            <p class="section-lede">The venue is Polymarket's five minute Up or Down markets on eight crypto assets. A market resolves Up when the price at the end of its five minutes is at or above the price at the start. Counting the spread and the fee, a trader breaks even at about 53 percent right calls.</p>
+            <p class="section-lede"><span data-for="stocks">The venue is eight large US stocks, AAPL, MSFT, NVDA, AMZN, GOOGL, META, TSLA and JPM, in five minute markets of the regular session, replayed from recorded sessions.</span><span data-for="crypto">The venue is Polymarket's five minute Up or Down markets on eight crypto assets.</span> A market resolves Up when the price at the end of its five minutes is at or above the price at the start. <span data-for="stocks">A version goes long for Up or short for Down with $10,000 of paper money, and a round trip costs $2.</span><span data-for="crypto">Counting the spread and the fee, a trader breaks even at about 53 percent right calls.</span></p>
           </header>
 
           <div class="agents">
@@ -318,18 +332,16 @@
                 </div>
                 <dl class="agent-facts">
                   <div><dt>Conviction, given to it</dt><dd>Short moves continue. Large orders are worked over minutes, and other traders chase what just moved, so the next five minutes tend to look like the last five.</dd></div>
-                  <div><dt>Right calls on past markets</dt><dd class="predict"><span><b data-fill="a.seen">54.5%</b> on the hours it saw</span><span><b data-fill="a.held">50.8%</b> on the hours held back</span></dd></div>
-                  <div><dt>Its own prediction for the live run</dt><dd class="predict"><span><b data-fill="a.p.control">50%</b> the coin</span><span><b data-fill="a.p.agent_a">52%</b> <span data-name="agent_a">Flagbearer</span></span><span><b data-fill="a.p.agent_b">51%</b> <span data-name="agent_b">Turncoat</span></span></dd></div>
+                  <div><dt>Right calls on past markets</dt><dd class="predict"><span><b data-fill="a.seen">48.8%</b> on the <span data-for="stocks">sessions</span><span data-for="crypto">hours</span> it saw</span><span><b data-fill="a.held">48%</b> on the <span data-for="stocks">sessions</span><span data-for="crypto">hours</span> held back</span></dd></div>
+                  <div><dt>Its own prediction for the <span data-for="stocks">experiment</span><span data-for="crypto">live run</span></dt><dd class="predict"><span><b data-fill="a.p.control">50%</b> the coin</span><span><b data-fill="a.p.agent_a">49%</b> <span data-name="agent_a">Flagbearer</span></span><span><b data-fill="a.p.agent_b">51%</b> <span data-name="agent_b">Turncoat</span></span></dd></div>
                 </dl>
               </div>
               <figure class="screen">
-                <figcaption>Its playbook, "<span data-fill="a.playbook">Measured momentum, broad tape v3</span>", in plain words. The first rule that fits makes the call.</figcaption>
+                <figcaption>Its playbook, "<span data-fill="a.playbook">Flagbearer: follow the last five minutes</span>", in plain words. The first rule that fits makes the call.</figcaption>
                 <ol class="plays" data-rules="agent_a">
-                  <li><span>When Bitcoin's 15 minute change is at least 0.21%</span><b>Down</b></li>
-                  <li><span>When the 5 minute change is from 0.04% to 0.15%, and Bitcoin's 15 minute change is at least −0.04%</span><b>Up</b></li>
-                  <li><span>When the 15 minute change is from −0.05% to 0.26%, and Bitcoin's 15 minute change is at least −0.04%</span><b>Up</b></li>
-                  <li><span>When the 5 minute change is under −0.13%</span><b>Down</b></li>
-                  <li class="else"><span>Otherwise</span><b>Up</b></li>
+                  <li><span>When the 5 minute change is at most −0.27%, and volume against the hour's average is at least 1.5×</span><b>Down</b></li>
+                  <li><span>When the 5 minute change is at least 0%</span><b>Up</b></li>
+                  <li class="else"><span>Otherwise</span><b>Down</b></li>
                 </ol>
               </figure>
             </article>
@@ -342,29 +354,30 @@
                 </div>
                 <dl class="agent-facts">
                   <div><dt>Conviction, given to it</dt><dd>Short moves overshoot. Most of a sharp five minute move is noise and thin liquidity, and it comes back once the pressure is gone.</dd></div>
-                  <div><dt>Right calls on past markets</dt><dd class="predict"><span><b data-fill="b.seen">55.3%</b> on the hours it saw</span><span><b data-fill="b.held">50.4%</b> on the hours held back</span></dd></div>
-                  <div><dt>Its own prediction for the live run</dt><dd class="predict"><span><b data-fill="b.p.control">50%</b> the coin</span><span><b data-fill="b.p.agent_a">51.5%</b> <span data-name="agent_a">Flagbearer</span></span><span><b data-fill="b.p.agent_b">52%</b> <span data-name="agent_b">Turncoat</span></span></dd></div>
+                  <div><dt>Right calls on past markets</dt><dd class="predict"><span><b data-fill="b.seen">53.5%</b> on the <span data-for="stocks">sessions</span><span data-for="crypto">hours</span> it saw</span><span><b data-fill="b.held">50.9%</b> on the <span data-for="stocks">sessions</span><span data-for="crypto">hours</span> held back</span></dd></div>
+                  <div><dt>Its own prediction for the <span data-for="stocks">experiment</span><span data-for="crypto">live run</span></dt><dd class="predict"><span><b data-fill="b.p.control">50%</b> the coin</span><span><b data-fill="b.p.agent_a">49.5%</b> <span data-name="agent_a">Flagbearer</span></span><span><b data-fill="b.p.agent_b">51%</b> <span data-name="agent_b">Turncoat</span></span></dd></div>
                 </dl>
               </div>
               <figure class="screen">
-                <figcaption>Its playbook, "<span data-fill="b.playbook">Fade the stretch, trimmed</span>", in plain words. The first rule that fits makes the call.</figcaption>
+                <figcaption>Its playbook, "<span data-fill="b.playbook">Turncoat: fade the stretch, back the dip</span>", in plain words. The first rule that fits makes the call.</figcaption>
                 <ol class="plays" data-rules="agent_b">
-                  <li><span>When the 5 minute change is at most −0.37%, and volume against the hour's average is at least 1.5×</span><b>Up</b></li>
-                  <li><span>When Bitcoin's 15 minute change is at least 0.21%</span><b>Down</b></li>
-                  <li><span>When the 1 minute change is under −0.06%</span><b>Up</b></li>
-                  <li><span>When the 15 minute change is from −0.05% to 0.26%</span><b>Up</b></li>
-                  <li><span>When volume against the hour's average is under 0.67×</span><b>Up</b></li>
+                  <li><span>When the 5 minute change is at most −0.27%, and volume against the hour's average is under 1.5×</span><b>Up</b></li>
+                  <li><span>When the 5 minute change is at least 0.27%, and volume against the hour's average is at least 1.5×</span><b>Down</b></li>
+                  <li><span>When SPY's 5 minute change is under −0.06%</span><b>Up</b></li>
+                  <li><span>When the hour (UTC) is at most 15</span><b>Up</b></li>
+                  <li><span>When the 5 minute change is under −0.11%</span><b>Up</b></li>
+                  <li><span>When the 15 minute change is under −0.2%</span><b>Up</b></li>
                   <li class="else"><span>Otherwise</span><b>Down</b></li>
                 </ol>
               </figure>
             </article>
           </div>
-          <p class="fine" data-reveal>The whole debate took <span data-fill="usage.calls">8</span> model calls, <span data-fill="usage.seconds">67</span> seconds and <span data-fill="usage.tokens">50,696</span> tokens. On the hours held back the two playbooks make the same call in <span data-fill="agreement">71.1%</span> of markets, and the coin was right in <span data-fill="coin.held">50.8%</span>.</p>
+          <p class="fine" data-reveal>The whole debate took <span data-fill="usage.calls">7</span> model calls, <span data-fill="usage.seconds">53</span> seconds and <span data-fill="usage.tokens">49,105</span> tokens. On the <span data-for="stocks">sessions</span><span data-for="crypto">hours</span> held back the two playbooks make the same call in <span data-fill="agreement">20.7%</span> of markets, and the coin was right in <span data-fill="coin.held">51.7%</span>.</p>
 
           <div class="sub" data-reveal>
             <h3 class="sub-title">The terms, fixed before the start</h3>
             <dl class="facts">
-              <div><dt>Flag</dt><dd><code>trader</code>, with the coin as control and one variation per agent</dd></div>
+              <div><dt>Flag</dt><dd><code data-for="stocks">trader_large_caps</code><code data-for="crypto">trader</code>, with the coin as control and one variation per agent</dd></div>
               <div><dt>Split</dt><dd>The coin 34%, <span data-name="agent_a">Flagbearer</span> 33%, <span data-name="agent_b">Turncoat</span> 33%</dd></div>
               <div><dt>Unit</dt><dd>One market: one asset in one five minute window. Its name is the identity Flagsmith randomises.</dd></div>
               <div><dt>Goal metric</dt><dd>Trade won, event <code>trade_won</code></dd></div>
@@ -379,24 +392,28 @@
             <div class="result-head">
               <div>
                 <h3>The verdict</h3>
-                <p class="result-meta" data-arena-verdict-meta>Experiment 1687 · Read once on 29 November 2026</p>
+                <p class="result-meta" data-arena-verdict-meta>Read once, when every version has its markets</p>
               </div>
-              <span class="verdict" data-arena-verdict>The coin stays</span>
+              <span class="verdict" data-arena-verdict>Not read yet</span>
             </div>
-            <div class="chances" data-arena-chances>
+            <div class="chances" data-arena-chances hidden>
               <p class="chances-title"><span>Chance to beat the coin, by Flagsmith's reading</span><span>The line: <span data-fill="rule.win">95%</span></span></p>
-              <div class="chance" data-chance="agent_a" style="--p: 4.4"><span class="chance-name" data-name="agent_a">Flagbearer</span><span class="chance-bar"><i></i></span><b>4.4%</b></div>
-              <div class="chance" data-chance="agent_b" style="--p: 37.7"><span class="chance-name" data-name="agent_b">Turncoat</span><span class="chance-bar"><i></i></span><b>37.7%</b></div>
+              <div class="chance" data-chance="agent_a" style="--p: 0"><span class="chance-name" data-name="agent_a">Flagbearer</span><span class="chance-bar"><i></i></span><b></b></div>
+              <div class="chance" data-chance="agent_b" style="--p: 0"><span class="chance-name" data-name="agent_b">Turncoat</span><span class="chance-bar"><i></i></span><b></b></div>
             </div>
-            <p class="result-why" data-arena-why>The coin 53.8%. Flagbearer 46.7% (4.4% chance to beat the coin): did not clear 95.0%. Turncoat 52.4% (37.7% chance to beat the coin): did not clear 95.0%. Neither beats the coin, so it stays. No guardrail fell.</p>
+            <p class="result-why" data-arena-why>Until it is read, the dashboard shows the runner's own counts, one dot per settled market. The numbers that decide are Flagsmith's.</p>
             <a class="text-link" href="/app/">Open the arena
               <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M200,64V168a8,8,0,0,1-16,0V83.31L69.66,197.66a8,8,0,0,1-11.32-11.32L172.69,72H88a8,8,0,0,1,0-16H192A8,8,0,0,1,200,64Z"/></svg>
             </a>
             <dl class="result-notes">
-              <div><dt>Markets move together</dt><dd>The eight assets follow Bitcoin, so the markets of one window are not independent bets, and the sample carries less evidence than its size suggests.</dd></div>
-              <div><dt>Fills are simulated</dt><dd>Each trade is priced from the asks in the real order book, with the market's fee. No order is placed, so nothing here moved a price.</dd></div>
-              <div><dt>The backtest is a stand in</dt><dd>Past outcomes come from exchange prices. Polymarket resolves on a Chainlink price, which can differ in a close market.</dd></div>
-              <div><dt>What the held back hours said</dt><dd>On them neither playbook beat the coin. That made "the coin stays" the result to expect before the first live market.</dd></div>
+              <div data-for="stocks"><dt>Markets move together</dt><dd>The eight stocks follow the wider market, so the markets of one five minute window are not independent bets, and the sample carries less evidence than its size suggests.</dd></div>
+              <div data-for="crypto"><dt>Markets move together</dt><dd>The eight assets follow Bitcoin, so the markets of one window are not independent bets, and the sample carries less evidence than its size suggests.</dd></div>
+              <div data-for="stocks"><dt>Fills are simulated</dt><dd>Each position opens and closes at a recorded price, with one basis point of cost a side. No order is placed, so nothing here moved a price.</dd></div>
+              <div data-for="crypto"><dt>Fills are simulated</dt><dd>Each trade is priced from the asks in the real order book, with the market's fee. No order is placed, so nothing here moved a price.</dd></div>
+              <div data-for="stocks"><dt>A replay is not a live run</dt><dd>The sessions already happened. Flagsmith deals and judges them as it would a live run, but a replay cannot show slippage or an order that does not fill.</dd></div>
+              <div data-for="crypto"><dt>The backtest is a stand in</dt><dd>Past outcomes come from exchange prices. Polymarket resolves on a Chainlink price, which can differ in a close market.</dd></div>
+              <div data-for="stocks"><dt>What the held back sessions said</dt><dd>On them the coin made more right calls than either playbook. That makes "the coin stays" the result to expect.</dd></div>
+              <div data-for="crypto"><dt>What the held back hours said</dt><dd>On them neither playbook beat the coin. That made "the coin stays" the result to expect before the first live market.</dd></div>
             </dl>
           </div>
         </div>
@@ -413,19 +430,6 @@
           <ul class="cases scenes">
             <li data-reveal>
               <div class="scene-name">
-                <h3>Crypto, up or down</h3>
-                <code>crypto-up-or-down</code>
-                <a class="scene-state none" href="/app/#/arena/up-or-down" data-scene="up-or-down">Open the arena</a>
-              </div>
-              <dl>
-                <div><dt>Market</dt><dd>Polymarket's five minute Up or Down markets on eight crypto assets</dd></div>
-                <div><dt>When it trades</dt><dd>Around the clock, as each market opens</dd></div>
-                <div><dt>A paper trade</dt><dd>$10 on one side, filled from the real order book</dd></div>
-                <div><dt>Loss limit</dt><dd>$600 over 100 settled markets</dd></div>
-              </dl>
-            </li>
-            <li data-reveal>
-              <div class="scene-name">
                 <h3>US large caps</h3>
                 <code>us-large-caps</code>
                 <a class="scene-state none" href="/app/#/arena/us-large-caps" data-scene="us-large-caps" hidden></a>
@@ -435,6 +439,19 @@
                 <div><dt>When it trades</dt><dd>A replay of recorded sessions, 10:35 to 15:55 New York time</dd></div>
                 <div><dt>A paper trade</dt><dd>A $10,000 position, $2 a round trip</dd></div>
                 <div><dt>Loss limit</dt><dd>$1,800 over 100 settled markets</dd></div>
+              </dl>
+            </li>
+            <li data-reveal>
+              <div class="scene-name">
+                <h3>Crypto, up or down</h3>
+                <code>crypto-up-or-down</code>
+                <a class="scene-state none" href="/app/#/arena/up-or-down" data-scene="up-or-down">Open the arena</a>
+              </div>
+              <dl>
+                <div><dt>Market</dt><dd>Polymarket's five minute Up or Down markets on eight crypto assets</dd></div>
+                <div><dt>When it trades</dt><dd>Around the clock, as each market opens</dd></div>
+                <div><dt>A paper trade</dt><dd>$10 on one side, filled from the real order book</dd></div>
+                <div><dt>Loss limit</dt><dd>$600 over 100 settled markets</dd></div>
               </dl>
             </li>
             <li data-reveal>
@@ -512,7 +529,7 @@
               <svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg>
               <p class="when">During the run, in the runner</p>
               <h3>No say in who trades what</h3>
-              <p>A market is dropped for missing prices or a thin order book before any version is asked for it, so a skip cannot favour one. Once Flagsmith has named a version, the market counts whatever happens.</p>
+              <p>A market is dropped for <span data-for="stocks">a missing price at its open or its end</span><span data-for="crypto">missing prices or a thin order book</span> before any version is asked for it, so a skip cannot favour one. Once Flagsmith has named a version, the market counts whatever happens.</p>
             </li>
           </ul>
 
@@ -524,14 +541,17 @@
           <div class="sub" data-reveal>
             <h3 class="sub-title">Controls while it trades</h3>
             <dl class="facts three">
-              <div><dt>Loss limit</dt><dd>Once the last 100 settled markets have lost 600 paper dollars between them, every version stops. All stop together, so the stop cannot favour one.</dd></div>
+              <div><dt>Loss limit</dt><dd>Once the last 100 settled markets have lost <span data-for="stocks">1,800</span><span data-for="crypto">600</span> paper dollars between them, every version stops. All stop together, so the stop cannot favour one.</dd></div>
               <div><dt>Restart by a person</dt><dd>A stop outlasts a restart of the runner. Trading resumes only when a person types the environment's name in their own terminal.</dd></div>
-              <div><dt>A switch in Flagsmith</dt><dd>The flag <code>arena_trading</code> is the operator's. Turn it off and every version pauses in about half a minute. Turn it on and trading resumes.</dd></div>
-              <div><dt>Tighter, never looser</dt><dd>The same flag's value can lower the loss limit while the arena trades. It cannot raise it: that takes a change to the brief and a restart of the runner.</dd></div>
-              <div><dt>Heartbeat</dt><dd>The runner reports at least once a minute. After three quiet minutes the dashboard says when it was last heard.</dd></div>
+              <div data-for="stocks"><dt>Sessions no agent saw</dt><dd>The fact sheet ends where the replay begins. A brief whose past markets run later than the first replayed session is refused.</dd></div>
+              <div data-for="crypto"><dt>A switch in Flagsmith</dt><dd>The flag <code>arena_trading</code> is the operator's. Turn it off and every version pauses in about half a minute. Turn it on and trading resumes.</dd></div>
+              <div data-for="stocks"><dt>A rehearsal never trades them</dt><dd>A dry replay trades the held back sessions, which the record already scores, and never the sessions of the experiment. Nobody knows the result before Flagsmith is read once.</dd></div>
+              <div data-for="crypto"><dt>Tighter, never looser</dt><dd>The same flag's value can lower the loss limit while the arena trades. It cannot raise it: that takes a change to the brief and a restart of the runner.</dd></div>
+              <div><dt>Heartbeat</dt><dd><span data-for="stocks">A live runner</span><span data-for="crypto">The runner</span> reports at least once a minute. After three quiet minutes the dashboard says when it was last heard.</dd></div>
               <div><dt>Fixed sample, read once</dt><dd><span data-fill="rule.min">240</span> markets per version, set before the start. The result is read once, so nobody can stop on a lucky streak.</dd></div>
-              <div><dt>Caps on every market</dt><dd><span data-fill="stake">$10</span> of paper money a market. A market is skipped when a side costs more than 0.65 a share or the order book is too thin for the stake.</dd></div>
-              <div><dt>Break even beside the win rate</dt><dd>The dashboard shows the share of right calls each version needs to pay for the spread and the fee, next to the share it got.</dd></div>
+              <div><dt>Caps on every market</dt><dd><span data-fill="stake">$10,000</span> of paper money a market. <span data-for="stocks">A recorded market with no price at its open or its end is skipped.</span><span data-for="crypto">A market is skipped when a side costs more than 0.65 a share or the order book is too thin for the stake.</span></dd></div>
+              <div data-for="stocks"><dt>Costs in every profit</dt><dd>A side costs one basis point of the position, $2 a round trip. The dashboard shows each version's paper profit after that cost, next to its right calls.</dd></div>
+              <div data-for="crypto"><dt>Break even beside the win rate</dt><dd>The dashboard shows the share of right calls each version needs to pay for the spread and the fee, next to the share it got.</dd></div>
               <div><dt>One runner</dt><dd>A lock beside the trade log keeps a second runner from trading the same markets twice.</dd></div>
             </dl>
           </div>
@@ -590,7 +610,7 @@
           <div class="faq" data-reveal>
             <details>
               <summary>Does it trade real money?</summary>
-              <p>No. Every trade is on paper: <span data-fill="stake">$10</span> a market, priced from the asks in Polymarket's real order book with the market's fee, and settled by the market's real resolution. No order is ever placed, and there is no account, wallet or key.</p>
+              <p>No. Every trade is on paper: <span data-fill="stake">$10,000</span> a market, <span data-for="stocks">opened and closed at the recorded prices of real sessions, with one basis point of cost a side</span><span data-for="crypto">priced from the asks in Polymarket's real order book with the market's fee, and settled by the market's real resolution</span>. No order is ever placed, and there is no <span data-for="stocks">broker, account or key</span><span data-for="crypto">account, wallet or key</span>.</p>
             </details>
             <details>
               <summary>Is this only for trading?</summary>
@@ -598,15 +618,19 @@
             </details>
             <details>
               <summary>What stops a playbook that goes badly wrong?</summary>
-              <p>A loss limit. Once the last 100 settled markets have lost 600 paper dollars between them, the runner opens nothing for any version, and it stays stopped until a person restarts it from their own terminal. The limit counts every version together, so it cannot tilt the experiment. The operator can also pause every version, or lower the limit, from one flag in Flagsmith.</p>
+              <p>A loss limit. Once the last 100 settled markets have lost <span data-for="stocks">1,800</span><span data-for="crypto">600</span> paper dollars between them, the runner opens nothing for any version, and it stays stopped until a person restarts it from their own terminal. The limit counts every version together, so it cannot tilt the experiment. <span data-for="stocks">A brief can also name one flag in Flagsmith, from which the operator pauses every version or lowers the limit.</span><span data-for="crypto">The operator can also pause every version, or lower the limit, from one flag in Flagsmith.</span></p>
             </details>
             <details>
               <summary>Why is a coin the control?</summary>
-              <p>Because it is the honest baseline. Both sides of a market cost about 50 cents a share when the trade is made, so a trader with no edge is right about half the time. The coin's call is one bit of a hash of a published seed and the market's name, so anyone can check it.</p>
+              <p>Because it is the honest baseline. <span data-for="stocks">Over five minutes a stock rises about as often as it falls, so a trader with no edge is right about half the time.</span><span data-for="crypto">Both sides of a market cost about 50 cents a share when the trade is made, so a trader with no edge is right about half the time.</span> The coin's call is one bit of a hash of a published seed and the market's name, so anyone can check it.</p>
             </details>
             <details>
               <summary>Where do the prices come from?</summary>
-              <p>Markets, order books and resolutions come from Polymarket's public data. The price signals a playbook reads come from Binance's public market data. All of it is read without an account.</p>
+              <p><span data-for="stocks">The one minute prices of the regular session in New York come from Yahoo's public chart data, a demonstration feed that a desk replaces with its own. Markets, signals and outcomes are built from those prices.</span><span data-for="crypto">Markets, order books and resolutions come from Polymarket's public data. The price signals a playbook reads come from Binance's public market data.</span> All of it is read without an account.</p>
+            </details>
+            <details>
+              <summary>Which run is live and which is a replay?</summary>
+              <p>The crypto arena traded Polymarket's markets live, as they opened. The stock arena is a replay of recorded sessions, those of 23, 24, 25 and 27 November 2026, because an exchange is closed at the weekend. In a replay Flagsmith still deals every market and judges the result exactly as in a live run. Only the prices are from the past, and no agent and no rehearsal saw those sessions.</p>
             </details>
             <details>
               <summary>What is one unit of the experiment?</summary>

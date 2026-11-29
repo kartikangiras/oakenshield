@@ -214,8 +214,43 @@ p, dd, li, summary { text-wrap: pretty; }
 .tape .loss { color: var(--loss); }
 @keyframes tape { to { transform: translateX(-50%); } }
 
-/* The arena's scoreboard */
-.board { width: 100%; display: flex; justify-content: center; padding: 64px 24px 96px; }
+/* A sentence that is only true for one venue is written twice; the arena on the scoreboard says which shows. */
+html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data-for='stocks'] { display: none; }
+
+/* The arena's scoreboard, under the switch between the arenas and over the flag at work. */
+.board { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 64px 24px 96px; }
+.market-pick { display: inline-flex; align-items: center; gap: 24px; }
+.market-pick[hidden] { display: none; }
+.pick {
+  display: grid; gap: 4px; padding: 8px 12px; font: inherit; color: var(--muted); background: none; border: 1px solid transparent; border-radius: 6px;
+  cursor: pointer; transition: color 500ms var(--ease), border-color 500ms var(--ease), background-color 500ms var(--ease), transform 500ms var(--ease);
+}
+.pick:first-of-type { text-align: right; }
+.pick:last-of-type { text-align: left; }
+.pick:hover { color: var(--text); background: var(--raised); }
+.pick:active { transform: scale(0.98); }
+.pick:focus-visible, .pick-toggle:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+.pick-name { font-family: var(--display); font-size: 20px; line-height: 28px; font-weight: 700; }
+.pick-note { font-family: var(--mono); font-size: 12px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; }
+.pick[aria-pressed='true'] { color: var(--text); }
+.pick[aria-pressed='true'] .pick-note { color: var(--indigo); }
+.pick:last-of-type[aria-pressed='true'] .pick-note { color: var(--amber); }
+.pick-toggle {
+  flex: none; display: block; width: 72px; height: 32px; padding: 4px; background: var(--indigo); cursor: pointer; transition: background-color 500ms var(--ease);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px), 0 8px, 4px 8px, 4px 4px, 8px 4px);
+}
+.pick-knob {
+  display: block; width: 24px; height: 24px; background: var(--text); transition: transform 600ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px);
+}
+.market-pick[data-on='1'] .pick-toggle { background: var(--amber); }
+.market-pick[data-on='1'] .pick-knob { transform: translateX(40px); }
+.deal-card {
+  --deal-1: var(--coin); --deal-2: var(--indigo); --deal-3: var(--amber); --deal-text: var(--text); --deal-muted: var(--muted); --deal-line: var(--line-2);
+  --deal-track: rgba(255, 255, 255, 0.04); --deal-gain: var(--gain); --deal-loss: var(--loss); --deal-mono: var(--mono);
+  width: min(880px, 100%); padding: 24px; background: var(--card); border: 1px solid var(--line-2);
+}
+.deal-card[hidden] { display: none; }
 .check-card { position: relative; width: min(880px, 100%); padding: 24px; color: var(--text); background: var(--card); border: 1px solid var(--line-2); }
 /* A framed cell wears a small square on two corners, one in each playbook's colour. */
 .check-card::before, .check-card::after, .result::before, .result::after {
@@ -506,6 +541,11 @@ p, dd, li, summary { text-wrap: pretty; }
   .lede { font-size: 18px; line-height: 28px; }
   .land { margin-top: 40px; }
   .board { padding: 48px 16px 64px; }
+  .market-pick { gap: 12px; }
+  .pick { padding: 8px; }
+  .pick-name { font-size: 16px; line-height: 24px; }
+  .pick-note { letter-spacing: 0.04em; }
+  .deal-card { padding: 16px; }
   .check-card { padding: 16px; }
   .score li { grid-template-columns: 1fr 80px 80px; gap: 12px; font-size: 14px; line-height: 20px; }
   .score .stance { display: block; margin-left: 0; font-size: 12px; line-height: 16px; }
