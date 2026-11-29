@@ -2,7 +2,7 @@
 
 # Oakenshield
 
-**Oakenshield is a release process for decision logic written by AI, proven on real markets.** An agent writes the change, a Flagsmith flag holds it, a randomised experiment judges it on paper, guards protect the experiment, and a person approves each step.
+**AI agents propose. Flagsmith decides.** Oakenshield is a release process for decision logic written by AI, proven on real markets. An agent writes the change, a Flagsmith flag holds it, a randomised experiment judges it on paper, guards protect the experiment, and a person approves each step.
 
 The proof is a trading arena. Two AI agents each write a trading playbook. A coin is the control. Flagsmith deals every market to one of the three, a rule fixed in advance decides, and a person approves the start and the rollout.
 

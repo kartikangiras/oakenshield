@@ -4,17 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
-    <title>Oakenshield · Can an AI playbook beat a coin flip?</title>
-    <meta name="description" content="A release process for decision logic written by AI. An agent writes the change, a Flagsmith flag holds it, a randomised experiment judges it on paper and a person approves each step. Run on five minute markets in eight large US stocks and in crypto, with paper money only." />
+    <title>Oakenshield · AI agents propose, Flagsmith decides</title>
+    <meta name="description" content="Two AI agents each write a trading playbook. One Flagsmith flag holds both, with a coin flip as the control, and a Flagsmith experiment on paper trades decides which one ships. A person approves the start and the rollout." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Oakenshield" />
-    <meta property="og:title" content="Can an AI playbook beat a coin flip?" />
-    <meta property="og:description" content="A release process for decision logic written by AI. Two AI written playbooks and a coin paper trade five minute markets in eight large US stocks and in crypto, and one Flagsmith experiment decides by a rule fixed before the start." />
+    <meta property="og:title" content="AI agents propose. Flagsmith decides." />
+    <meta property="og:description" content="Two AI agents each write a trading playbook. One Flagsmith flag holds both, with a coin flip as the control, and a Flagsmith experiment on paper trades decides which one ships. A person approves the start and the rollout." />
     <meta property="og:image" content="https://oakenshield.vercel.app/landing/og.jpg" />
-    <meta property="og:image:alt" content="Oakenshield: can an AI playbook beat a coin flip? A pixel night over a lone mountain: Flagbearer's beacons burn blue on one ridge, Turncoat's burn orange on the other, and the moon is a coin." />
+    <meta property="og:image:alt" content="Oakenshield: AI agents propose, Flagsmith decides. A pixel night over a lone mountain: Flagbearer's beacons burn blue on one ridge, Turncoat's burn orange on the other, and the moon is a coin." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Can an AI playbook beat a coin flip?" />
-    <meta name="twitter:description" content="A release process for decision logic written by AI. Two AI written playbooks and a coin paper trade five minute markets in eight large US stocks and in crypto, and one Flagsmith experiment decides by a rule fixed before the start." />
+    <meta name="twitter:title" content="AI agents propose. Flagsmith decides." />
+    <meta name="twitter:description" content="Two AI agents each write a trading playbook. One Flagsmith flag holds both, with a coin flip as the control, and a Flagsmith experiment on paper trades decides which one ships. A person approves the start and the rollout." />
     <meta name="twitter:image" content="https://oakenshield.vercel.app/landing/og.jpg" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -66,15 +66,15 @@
         <div class="stars" aria-hidden="true"><i style="left:1.3%;top:70.5%;animation-delay:-4.5s"></i><i style="left:77.8%;top:30.0%;animation-delay:-1.5s"></i><i class="big" style="left:97.3%;top:64.5%;animation-delay:-1.5s"></i><i style="left:83.9%;top:25.2%;animation-delay:-3.6s"></i><i class="big" style="left:22.9%;top:77.0%;animation-delay:-4.6s"></i><i style="left:29.9%;top:45.7%;animation-delay:-3.9s"></i><i style="left:48.4%;top:72.5%;animation-delay:-1.0s"></i><i style="left:79.1%;top:70.9%;animation-delay:-5.0s"></i><i class="big" style="left:75.8%;top:5.7%;animation-delay:-4.4s"></i><i class="big" style="left:26.1%;top:5.0%;animation-delay:-2.0s"></i><i style="left:75.5%;top:43.9%;animation-delay:-5.5s"></i><i style="left:11.2%;top:48.4%;animation-delay:-3.0s"></i><i style="left:6.2%;top:17.6%;animation-delay:-5.6s"></i><i style="left:12.5%;top:59.9%;animation-delay:-5.4s"></i><i class="big" style="left:75.5%;top:27.0%;animation-delay:-1.0s"></i><i class="big" style="left:15.0%;top:10.1%;animation-delay:-1.3s"></i><i class="big" style="left:46.5%;top:26.4%;animation-delay:-0.4s"></i><i style="left:87.8%;top:32.3%;animation-delay:-0.3s"></i><i style="left:43.7%;top:47.6%;animation-delay:-3.1s"></i><i style="left:43.3%;top:38.4%;animation-delay:-2.0s"></i><i class="big" style="left:52.8%;top:38.3%;animation-delay:-2.5s"></i><i style="left:73.3%;top:3.1%;animation-delay:-4.6s"></i><i style="left:8.5%;top:1.7%;animation-delay:-4.6s"></i><i style="left:16.3%;top:69.6%;animation-delay:-1.0s"></i><i style="left:18.0%;top:49.0%;animation-delay:-4.6s"></i><i style="left:43.2%;top:29.4%;animation-delay:-5.0s"></i><i style="left:32.6%;top:29.8%;animation-delay:-4.6s"></i><i style="left:61.7%;top:73.0%;animation-delay:-2.2s"></i><i style="left:58.3%;top:52.6%;animation-delay:-3.1s"></i><i style="left:52.8%;top:71.1%;animation-delay:-0.2s"></i><i style="left:50.1%;top:18.0%;animation-delay:-5.5s"></i><i style="left:34.0%;top:36.3%;animation-delay:-4.4s"></i><i style="left:17.1%;top:53.8%;animation-delay:-0.1s"></i><i class="big" style="left:61.5%;top:33.6%;animation-delay:-0.6s"></i></div>
 
         <div class="hero-copy">
-          <p class="eyebrow enter">Two agents <span>/</span> One flag <span>/</span> One experiment</p>
+          <p class="eyebrow enter">Two AI agents <span>/</span> One Flagsmith flag <span>/</span> One experiment</p>
           <!-- The two playbooks and the switch between them. Drawn for this page, like the scene below. -->
           <div class="duel-strip enter" aria-hidden="true">
             <span class="side side-a"><svg class="px-flag" viewBox="0 0 9 10" shape-rendering="crispEdges" aria-hidden="true"><path class="pole" d="M1 0h1v10h-1z"/><path class="f1" d="M2 1h5v1h1v2h-1v1h-5z"/><path class="f2" d="M2 1h6v1h-1v2h1v1h-6z"/></svg><span data-name="agent_a">Flagbearer</span></span>
             <span class="px-toggle"><span class="px-track"><span class="px-knob"></span></span></span>
             <span class="side side-b"><span data-name="agent_b">Turncoat</span><svg class="px-flag back" viewBox="0 0 9 10" shape-rendering="crispEdges" aria-hidden="true"><path class="pole" d="M1 0h1v10h-1z"/><path class="f1" d="M2 1h5v1h1v2h-1v1h-5z"/><path class="f2" d="M2 1h6v1h-1v2h1v1h-6z"/></svg></span>
           </div>
-          <h1 id="hero-title" class="enter">Can an AI playbook beat a coin flip?</h1>
-          <p class="lede enter">Oakenshield is a release process for decision logic written by AI. An agent writes the change, a Flagsmith flag holds it, a randomised experiment judges it on paper and a person approves each step. <span data-for="stocks">The proof is a desk's own question: two AI written trading playbooks against a coin, on eight large US stocks.</span><span data-for="crypto">The proof runs live: two AI written trading playbooks against a coin.</span></p>
+          <h1 id="hero-title" class="enter">AI agents propose.<br /> Flagsmith decides.</h1>
+          <p class="lede enter">Two AI agents each write a trading playbook. One Flagsmith flag holds both, with a coin flip as the control. A Flagsmith experiment deals every market to one of the three on paper, a rule fixed in advance reads the result, and a person approves the start and the rollout. Run twice, on US stocks and on crypto: both times the coin stayed.</p>
           <div class="cta-row enter">
             <a class="btn btn-dark btn-lg" href="/app/">
               Watch the arena
@@ -211,8 +211,8 @@
       <section class="tagline" aria-label="The idea in three lines">
         <p class="tagline-text" data-words>
           <span class="line">Agents can argue for any trade.</span>
-          <span class="line">Real markets keep the score.</span>
-          <span class="line">A person decides what runs.</span>
+          <span class="line">A Flagsmith experiment keeps the score.</span>
+          <span class="line">A person decides what ships.</span>
         </p>
       </section>
 
