@@ -1,8 +1,8 @@
 /*
- * Landing page behaviour: the island menu, the arena in the hero, the state of each scenario, scroll
- * reveals, the current section in the nav, the tagline that lights up word by word, and the copy
- * buttons. The page reads this site's own server and nothing else: it sends no events and keeps
- * nothing in the browser.
+ * Landing page behaviour: the menu, the arena's scoreboard, the tape of its latest paper trades, the
+ * verdict's chance bars, the state of each scenario, scroll reveals, the current section in the nav,
+ * the tagline that lights up word by word, numbers that count up, and the copy buttons. The page
+ * reads this site's own server and nothing else: it sends no events and keeps nothing in the browser.
  */
 import type { AgentKey } from '../../../../packages/arena/src/agents.ts';
 import type { ArenaRecord } from '../../../../packages/arena/src/debate.ts';
@@ -16,7 +16,7 @@ import './landing.css';
 document.documentElement.classList.add('js');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Island menu (small screens).
+// The full screen menu (small screens).
 const navWrap = document.querySelector<HTMLElement>('.nav-wrap');
 const burger = document.querySelector<HTMLButtonElement>('.burger');
 const menu = document.getElementById('menu');
@@ -37,16 +37,22 @@ if (navWrap && burger && menu) {
 
 // The arena, from the files the dashboard reads (GET /api/arena). The page ships with
 // the debate's numbers written in; they are filled again from the record, so the two cannot drift.
-// Once a person has started the experiment and markets have settled, the hero card replays them:
+// Once a person has started the experiment and markets have settled, the scoreboard replays them:
 // one dot per market, in the order they settled. Before that it shows the backtest and the rule.
 interface Seal { experiment: number; started_at: string | null }
-interface Verdict { state: 'decided' | 'void'; winner: string | null; why: string; read_at: string }
+interface Verdict {
+  state: 'decided' | 'void'; winner: string | null; why: string; read_at: string;
+  rule?: { win_above: number };
+  table?: Record<string, Record<string, { chance_to_win?: number }>>;
+}
 
 const one = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector);
 const say = (selector: string, text: string) => { const el = one(selector); if (el) el.textContent = text; };
 const count = (n: number) => n.toLocaleString('en-US');
 /** A share with one decimal, and none when it is a whole number: 54.5%, 52%. */
 const share = (v: number) => `${(v * 100).toFixed(1).replace(/\.0$/, '')}%`;
+/** A paper profit with its sign: +$7.99, −$10.04. */
+const money = (v: number) => `${v < 0 ? '−' : '+'}$${Math.abs(v).toFixed(2)}`;
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
 
 function fill(record: ArenaRecord, leader?: string) {
@@ -98,6 +104,45 @@ function fill(record: ArenaRecord, leader?: string) {
   }
 }
 
+/** The tape under the hills: the latest settled paper trades, newest first, in place of the terms. */
+function showTape(feed: ArenaState['feed'], name: (k: string) => string) {
+  const tape = one('[data-arena-tape]');
+  const settled = feed.filter(t => t.won !== undefined && t.profit !== undefined).slice(0, 12);
+  if (!tape || settled.length < 6) return;
+  const row = (t: ArenaState['feed'][number]) => {
+    const li = document.createElement('li');
+    li.dataset.arm = t.arm;
+    const asset = document.createElement('b');
+    asset.textContent = t.asset.toUpperCase();
+    const profit = document.createElement('span');
+    profit.className = (t.profit ?? 0) < 0 ? 'loss' : 'gain';
+    profit.textContent = money(t.profit ?? 0);
+    li.append(asset, ` ${name(t.arm)} called ${t.side} and ${t.won ? 'won' : 'lost'} `, profit);
+    return li;
+  };
+  const lists = [...tape.querySelectorAll('ul')];
+  for (const list of lists) list.replaceChildren(...settled.map(row));
+  lists[0]?.setAttribute('aria-label', 'The latest paper trades');
+}
+
+/** The verdict's bars: each playbook's chance to beat the coin by Flagsmith's reading, against the line the rule drew. */
+function showChances(verdict: Verdict | null, goal: string) {
+  const block = one('[data-arena-chances]');
+  if (!block) return;
+  const table = verdict?.table?.[goal] ?? Object.values(verdict?.table ?? {})[0];
+  block.hidden = !table;
+  if (!table) return;
+  if (verdict?.rule) block.style.setProperty('--need', String(verdict.rule.win_above * 100));
+  for (const el of block.querySelectorAll<HTMLElement>('[data-chance]')) {
+    const chance = table[el.dataset.chance ?? '']?.chance_to_win;
+    el.hidden = chance === undefined;
+    if (chance === undefined) continue;
+    el.style.setProperty('--p', (chance * 100).toFixed(1));
+    const label = el.querySelector('b');
+    if (label) label.textContent = share(chance);
+  }
+}
+
 function showArena(view: ArenaView | null) {
   // What the versions are called is the arena's to say: the page ships with the names it had when it was built.
   const names = { ...NAMES, ...view?.names };
@@ -115,12 +160,14 @@ function showArena(view: ArenaView | null) {
     say('[data-arena-verdict-meta]', 'Read once, when every version has its markets');
     say('[data-arena-why]', "Until it is read, the dashboard shows the runner's own counts, one dot per settled market. The numbers that decide are Flagsmith's.");
   }
+  showChances(verdict, record.brief.event.key);
   if (!seal?.started_at) {
     if (status) status.textContent = 'Waiting for a person to start it';
     return;
   }
   const state = (view?.state ?? null) as ArenaState | null;
   const name = (k: string) => nameOf(names, k);
+  if (state) showTape(state.feed, name);
   const decided = verdict?.state === 'decided';
   const winner = decided && verdict.winner && verdict.winner !== 'control' ? verdict.winner : null;
   const settled = state ? state.order.reduce((n, k) => n + (state.arms[k]?.settled ?? 0), 0) : 0;
@@ -249,6 +296,26 @@ if (tagline) {
     }, { threshold: 0.4 });
     seen.observe(tagline);
   }
+}
+
+// Numbers marked data-count run up to their value once, when they come into view.
+if (!reduceMotion) {
+  const counted = new IntersectionObserver(entries => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      counted.unobserve(e.target);
+      const el = e.target as HTMLElement;
+      const to = Number((el.textContent ?? '').replace(/\D/g, ''));
+      const started = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - started) / 1600);
+        el.textContent = count(Math.round(to * (1 - (1 - t) ** 4)));
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }, { threshold: 0.6 });
+  for (const el of document.querySelectorAll<HTMLElement>('[data-count]')) counted.observe(el);
 }
 
 // Copy buttons: data-copy names the element whose text goes to the clipboard.
