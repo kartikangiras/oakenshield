@@ -10,7 +10,9 @@ An agent can write a trading strategy in a minute and argue well for it. Arguing
 
 ![The dashboard: both playbooks in plain words, with their right calls on the hours the agents saw and on the hours held back](docs/images/arena.png)
 
-<!-- TODO(result): after the verdict is read, add a picture of the decided arena on the dashboard here. -->
+**The result, read once on 29 November 2026: the coin stays.** On 748 live markets the coin made the right call 53.8% of the time, Turncoat 52.4% and Flagbearer 46.7%. Flagsmith gave Turncoat a 37.7% chance to beat the coin and Flagbearer 4.4%, and the rule fixed before the start asked for more than 95%. None of the three made paper money. Two changes that an AI wrote and argued well for were stopped on paper, before either decided anything. That is what the process is for. The numbers are under [Result](#result).
+
+![The decided arena on the dashboard: the verdict, Flagsmith's numbers for the three versions, the second reading by five minute window, each agent's prediction and who approved what](docs/images/arena-result.png)
 
 | Part | Path | What it is |
 |---|---|---|
@@ -159,28 +161,33 @@ Each agent's prediction is scored by its mean absolute error against the observe
 - **The flag is the kill switch.** Switch `trader` off in Flagsmith and the runner places nothing.
 - **The log is the evidence.** `trades.jsonl` is appended and never rewritten: every skip with its reason, and every trade with the signals it was decided on, the rule that fired, the fill and the outcome. The page is computed from those lines, and so is anyone's check of the result.
 
-<!-- TODO(rehearsal): the arena's whole path was rehearsed against Flagsmith on a disposable environment (experiment 1561, environment "Duel rehearsal", flag trader_rehearsal, 50 per version). Say here how its markets were made before quoting any of its numbers. -->
-
 ### Result
 
-**TODO(result): not run yet.** This section is written once, after the verdict is read. Until then there is no result, and every number above is from before the start.
+**The coin stays.** Neither playbook beat the coin. Experiment 1687 in the environment `Arena` was read once, on 29 November 2026 at 08:57 UTC, after every version had its 240 markets. Every number in this table is Flagsmith's.
 
 | | Coin (control) | Flagbearer (`agent_a`) | Turncoat (`agent_b`) |
 |---|---|---|---|
-| Markets (Flagsmith's exposures) | TODO(result) | TODO(result) | TODO(result) |
-| Trade won | TODO(result) | TODO(result) | TODO(result) |
-| Chance to beat the coin (Flagsmith) | | TODO(result) | TODO(result) |
-| Trade placed (guardrail) | TODO(result) | TODO(result) | TODO(result) |
-| Paper profit per market, mean (watched) | TODO(result) | TODO(result) | TODO(result) |
+| Markets (Flagsmith's exposures) | 262 | 240 | 246 |
+| Trade won | 53.8% (141) | 46.7% (112) | 52.4% (129) |
+| Chance to beat the coin (Flagsmith) | | 4.4% | 37.7% |
+| Trade placed (guardrail) | 100.0% (262) | 100.0% (240) | 100.0% (246) |
+| Paper profit per market, mean (watched) | −$0.13 (−$33.61 in all) | −$1.52 (−$364.88 in all) | −$0.18 (−$44.47 in all) |
 | Predicted by Flagbearer before the start | 50% | 52% | 51% |
 | Predicted by Turncoat before the start | 50% | 51.5% | 52% |
 
-- The experiment's number, its start and its end: TODO(result)
-- The verdict in one sentence (`why` in `duel.verdict.json`): TODO(result)
-- The split check, and who computed it: TODO(result)
-- Each agent's prediction error: TODO(result)
-- Who approved the start and the rollout, and when (`duel.approvals.json`): TODO(result)
-- Markets skipped before the deal, by reason: TODO(result)
+- **The verdict**, as `arenas/up-or-down/duel.verdict.json` holds it: "Control 53.8%. agent_a 46.7% (4.4% chance to beat control): did not clear 95.0%. agent_b 52.4% (37.7% chance to beat control): did not clear 95.0%. Neither beats the control version, so it stays. No guardrail fell."
+- **The experiment.** Number 1687 on the flag `trader`. A person approved the start on 28 November 2026 at 13:40 UTC and Flagsmith started it at 13:41 UTC. The runner dealt its first market at 15:24 UTC. The last market of the sample opened at 08:40 UTC on 29 November, its outcome reached Flagsmith at 08:47 UTC, and the verdict was read ten minutes later.
+- **Flagsmith and the trade log agree.** Flagsmith counted 262, 240 and 246 markets and 141, 112 and 129 won trades. The runner's own log holds the same six numbers.
+- **The split check.** p = 0.81, by this project's chi-square test on Flagsmith's visitor counts against the planned 34/33/33. The rule voids a run below 0.001. Flagsmith excluded no visitor.
+- **Agent against agent.** Turncoat's rate is 5.8 points above Flagbearer's, with p = 0.20 by this project's two proportion test on Flagsmith's counts. Flagsmith compares each version with the control only. The run does not tell the two playbooks apart either.
+- **Nobody made paper money.** At the prices paid, a trader needed about 54% right calls to break even: 54.2% for the coin and 53.8% for each playbook. The coin lost $33.61 on $2,620 staked, Turncoat $44.47 on $2,460 and Flagbearer $364.88 on $2,400. The coin's 53.8% is a coin's luck over 262 flips, not an edge.
+- **The predictions.** Both agents predicted 50% for the coin and put themselves about two points above it. Flagbearer's mean absolute error was 3.5 points and Turncoat's 3.0. Neither predicted that the coin would have the highest rate.
+- **A second reading, by window** (`check.json`, from `npm run arena -- check`). 748 settled markets in 104 five minute windows, and 10,000 draws of whole windows. Flagbearer is 7.1 points behind the coin (95% of the draws lie between −18.5 and +4.4) and ahead of it in 10.4% of the draws, where Flagsmith says 4.4%. Turncoat is 1.4 points behind (−11.9 to +8.7) and ahead in 39.4%, where Flagsmith says 37.7%. The window reading is less sure than Flagsmith's, as expected, and both fall on the same side of the 95% line.
+- **Approvals** (`duel.approvals.json`). The start: `kartik`, 28 November 2026 at 13:40 UTC, code `81bc221176`. The rollout: not approved as this is written. The verdict asks a person to roll out the control, and until that person says yes the experiment stays open in Flagsmith.
+- **Skipped before the deal: 236 markets.** 117 had no one minute prices at the decision time, 90 were no longer an even bet (one side cost more than 65 cents; 54 of these were hype and 23 zec), 12 had no order book, 12 had a book too thin for the stake and 5 had no market on Polymarket. Each was dropped before any version was asked for it. No trade was voided.
+- **The loss limit never held the run.** The limit was a paper loss of $600 over the last 100 settled markets. The log has no halt. When the verdict was read the loss over the last 100 stood at $176.33.
+- **The run took 17 hours, not eight.** The runner was on a laptop, and from 22:35 UTC to 07:20 UTC the laptop slept in bursts. Of the 208 five minute windows between the first market and the last, the runner traded in 104, skipped every market in 19 (15 of them the first window after a wake, when the one minute prices were not in yet) and never saw 85. A window the runner never saw was dealt to nobody, so it favoured no version. It made the run longer and spread the sample over more hours of the day. A host that stays up is the answer to it: see [On a host instead of a laptop](#on-a-host-instead-of-a-laptop).
+- **The files are the run as it stood at the read.** `arenas/up-or-down/trades.jsonl` is the log up to the moment the verdict was read, 2,237 lines, and `state.json` is computed from those lines. After the read the runner trades on, because the experiment is open until a person approves the rollout. Those later markets are not part of this result, and the verdict is not read a second time.
 
 ### What this does and does not show
 
