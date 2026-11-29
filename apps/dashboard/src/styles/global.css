@@ -1,65 +1,67 @@
 /*
- * Oakenshield dashboard. The same language as the landing page: a dark sheet, thin lines and square
- * cells, indigo for Flagbearer and for what you can act on, amber for Turncoat, grey for the coin.
- * Backgrounds are flat. Headings are Space Grotesk, text is Geist, labels are Geist Mono. Font sizes
+ * Oakenshield dashboard. The same language as the landing page: a dark olive sheet, thin lines and
+ * square cells, mithril blue for Flagbearer and for what you can act on, ember for Turncoat, parchment
+ * stone for the coin. Backgrounds are flat. Headings and text are Geist, labels are Geist Mono. Font sizes
  * sit on the 12/14/16/18/20/24/30 steps and spacing on 2/4/8/12/16/24/32/40/48/64.
  * Dark first; light is a choice in the top bar.
  */
 :root {
   color-scheme: dark;
-  --page: #08090d;
-  --surface: #0c0e13;
-  --surface-2: #12141b;
-  --surface-3: #1a1d26;
-  --border: rgba(255, 255, 255, 0.1);
-  --border-2: rgba(255, 255, 255, 0.15);
-  --text: #fafafa;
-  --text-2: #c9c9d1;
-  --text-3: #9f9fa9;
-  --ink: #8983ff;
-  --ink-hover: #a39eff;
-  --on-ink: #08090d;
-  --brand-1: #8983ff;
-  --brand-2: #a39eff;
-  --brand-soft: rgba(137, 131, 255, 0.14);
-  --accent: #ffb900;
-  --accent-soft: rgba(255, 185, 0, 0.14);
-  --pass: #4cc38a;
-  --warn: #ff9248;
-  --block: #ff6568;
-  --pass-soft: rgba(76, 195, 138, 0.13);
-  --warn-soft: rgba(255, 146, 72, 0.13);
-  --block-soft: rgba(255, 101, 104, 0.13);
-  --display: 'Space Grotesk', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --page: #131209;
+  --surface: #1a1910;
+  --surface-2: #222116;
+  --surface-3: #2b291d;
+  --border: rgba(244, 238, 220, 0.1);
+  --border-2: rgba(244, 238, 220, 0.16);
+  --text: #f4eedc;
+  --text-2: #d3cbb3;
+  --text-3: #a39b84;
+  --ink: #7cc0f0;
+  --ink-hover: #9dd0f5;
+  --on-ink: #131209;
+  --brand-1: #7cc0f0;
+  --brand-2: #9dd0f5;
+  --brand-soft: rgba(124, 192, 240, 0.14);
+  --accent: #f0834a;
+  --accent-soft: rgba(240, 131, 74, 0.14);
+  --coin: #bdb398;
+  --pass: #7fcf8c;
+  --warn: #e0915a;
+  --block: #f0606f;
+  --pass-soft: rgba(127, 207, 140, 0.13);
+  --warn-soft: rgba(224, 145, 90, 0.13);
+  --block-soft: rgba(240, 96, 111, 0.13);
+  --display: 'Geist', ui-sans-serif, system-ui, sans-serif;
   --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --page: #f6f6fa;
-  --surface: #ffffff;
-  --surface-2: #efeff5;
-  --surface-3: #e2e2ec;
-  --border: rgba(8, 9, 13, 0.1);
-  --border-2: rgba(8, 9, 13, 0.2);
-  --text: #08090d;
-  --text-2: #3d3f4b;
-  --text-3: #686a78;
-  --ink: #5a52e0;
-  --ink-hover: #4a42cf;
+  --page: #f5f1e6;
+  --surface: #fffdf7;
+  --surface-2: #ede7d6;
+  --surface-3: #e0d8c3;
+  --border: rgba(19, 18, 9, 0.1);
+  --border-2: rgba(19, 18, 9, 0.2);
+  --text: #131209;
+  --text-2: #3f3a2a;
+  --text-3: #6b6450;
+  --ink: #1f6fa8;
+  --ink-hover: #195d8d;
   --on-ink: #ffffff;
-  --brand-1: #5a52e0;
-  --brand-2: #4a42cf;
-  --brand-soft: rgba(90, 82, 224, 0.1);
-  --accent: #b45309;
-  --accent-soft: rgba(180, 83, 9, 0.1);
-  --pass: #1f7a4d;
-  --warn: #c2410c;
-  --block: #c0262d;
-  --pass-soft: rgba(31, 122, 77, 0.1);
-  --warn-soft: rgba(194, 65, 12, 0.1);
-  --block-soft: rgba(192, 38, 45, 0.08);
+  --brand-1: #1f6fa8;
+  --brand-2: #195d8d;
+  --brand-soft: rgba(31, 111, 168, 0.1);
+  --accent: #b8501d;
+  --accent-soft: rgba(184, 80, 29, 0.1);
+  --coin: #7d735a;
+  --pass: #2f7d43;
+  --warn: #a8571f;
+  --block: #b8333f;
+  --pass-soft: rgba(47, 125, 67, 0.1);
+  --warn-soft: rgba(168, 87, 31, 0.1);
+  --block-soft: rgba(184, 51, 63, 0.08);
 }
 
 *, *::before, *::after { box-sizing: border-box; }

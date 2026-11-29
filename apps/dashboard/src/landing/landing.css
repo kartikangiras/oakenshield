@@ -1,25 +1,27 @@
-/* Oakenshield landing page. A dark sheet framed by thin lines: indigo is Flagbearer and what you can
-   act on, amber is Turncoat, grey is the coin. The pixel art is drawn for this page. Headings are
-   Space Grotesk, text is Geist, labels are Geist Mono. Sizes follow the Tailwind type scale, spacing
-   the 2/4/8/12/16/24/32/40/48/64/80/96 steps. Backgrounds are flat. */
+/* Oakenshield landing page. A dark olive sheet framed by thin lines: mithril blue is Flagbearer and
+   what you can act on, ember is Turncoat, parchment stone is the coin. The pixel art is drawn for this
+   page. Headings and text are Geist, labels are Geist Mono. Sizes follow the Tailwind type scale,
+   spacing the 2/4/8/12/16/24/32/40/48/64/80/96 steps. Backgrounds are flat. */
 :root {
-  --bg: #08090d;
-  --card: #0c0e13;
-  --raised: #12141b;
-  --text: #fafafa;
-  --text-2: #c9c9d1;
-  --muted: #9f9fa9;
-  --line: rgba(255, 255, 255, 0.1);
-  --line-2: rgba(255, 255, 255, 0.15);
-  --indigo: #8983ff;
-  --indigo-soft: rgba(137, 131, 255, 0.14);
-  --indigo-deep: #17182b;
-  --amber: #ffb900;
-  --amber-soft: rgba(255, 185, 0, 0.14);
-  --coin: #a1a1aa;
-  --gain: #4cc38a;
-  --loss: #ff6568;
-  --display: 'Space Grotesk', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --bg: #131209;
+  --card: #1a1910;
+  --raised: #222116;
+  --text: #f4eedc;
+  --text-2: #d3cbb3;
+  --muted: #a39b84;
+  --line: rgba(244, 238, 220, 0.1);
+  --line-2: rgba(244, 238, 220, 0.16);
+  --mithril: #7cc0f0;
+  --mithril-hover: #9dd0f5;
+  --mithril-soft: rgba(124, 192, 240, 0.14);
+  --mithril-deep: #12202b;
+  --ember: #f0834a;
+  --ember-soft: rgba(240, 131, 74, 0.14);
+  --ember-line: rgba(240, 131, 74, 0.3);
+  --coin: #bdb398;
+  --gain: #7fcf8c;
+  --loss: #f0606f;
+  --display: 'Geist', ui-sans-serif, system-ui, sans-serif;
   --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
   color-scheme: dark;
@@ -48,8 +50,8 @@ a { color: inherit; }
 code { font-family: var(--mono); font-size: 0.875em; }
 h1, h2, h3 { text-wrap: balance; }
 p, dd, li, summary { text-wrap: pretty; }
-::selection { background: var(--indigo-soft); }
-:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; border-radius: 4px; }
+::selection { background: var(--mithril-soft); }
+:focus-visible { outline: 2px solid var(--mithril); outline-offset: 2px; border-radius: 4px; }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -74,22 +76,22 @@ p, dd, li, summary { text-wrap: pretty; }
 .btn:active { transform: scale(0.98); }
 .btn-lg { padding: 12px 24px; font-size: 16px; line-height: 24px; }
 .btn-sm { padding: 8px 16px; font-size: 14px; line-height: 20px; }
-.btn-dark { background: var(--indigo); color: var(--bg); }
-.btn-dark:hover { background: #a39eff; transform: translateY(-1px); }
+.btn-dark { background: var(--mithril); color: var(--bg); }
+.btn-dark:hover { background: var(--mithril-hover); transform: translateY(-1px); }
 .btn-light { background: transparent; color: var(--text); border-color: var(--line-2); }
-.btn-light:hover { background: var(--raised); border-color: rgba(255, 255, 255, 0.3); transform: translateY(-1px); }
+.btn-light:hover { background: var(--raised); border-color: rgba(244, 238, 220, 0.3); transform: translateY(-1px); }
 
 /* Nav: a bar across the top. The blur sits on the bar, so the menu under it can still fill the screen. */
 .nav-wrap { position: fixed; inset: 0 0 auto; z-index: 40; }
 .island {
   display: flex; align-items: center; justify-content: space-between; gap: 24px;
   padding: 12px max(24px, calc((100% - 1120px) / 2 + 24px));
-  background: rgba(8, 9, 13, 0.8);
+  background: rgba(19, 18, 9, 0.8);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
 }
 .brand { display: inline-flex; align-items: center; gap: 12px; font-family: var(--display); font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: -0.03em; text-decoration: none; }
-.brand-mark { width: 32px; height: 32px; border-radius: 6px; background: var(--indigo); display: grid; place-items: center; }
+.brand-mark { width: 32px; height: 32px; border-radius: 6px; background: var(--mithril); display: grid; place-items: center; }
 .brand-mark::before {
   content: ''; width: 24px; height: 24px; background: var(--bg);
   -webkit-mask: url('/landing/mark.svg') center / contain no-repeat; mask: url('/landing/mark.svg') center / contain no-repeat;
@@ -99,7 +101,7 @@ p, dd, li, summary { text-wrap: pretty; }
 .nav-links a:hover, .nav-links a[aria-current] { color: var(--text); }
 .nav-links a::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
-  background: var(--indigo); transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--ease);
+  background: var(--mithril); transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--ease);
 }
 .nav-links a[aria-current]::after { transform: scaleX(1); }
 
@@ -113,7 +115,7 @@ p, dd, li, summary { text-wrap: pretty; }
 .menu {
   position: fixed; inset: 0; z-index: -1;
   display: flex; align-items: center; padding: 96px 32px;
-  background: rgba(8, 9, 13, 0.8);
+  background: rgba(19, 18, 9, 0.8);
   backdrop-filter: blur(64px); -webkit-backdrop-filter: blur(64px);
   opacity: 0; visibility: hidden;
   transition: opacity 700ms var(--ease), visibility 0s linear 700ms;
@@ -129,25 +131,27 @@ p, dd, li, summary { text-wrap: pretty; }
 .menu li:nth-child(5) a { transition-delay: 300ms; }
 .menu li:nth-child(6) a { transition-delay: 350ms; }
 .menu li:nth-child(7) a { transition-delay: 400ms; }
-.menu li:last-child a { color: var(--indigo); }
+.menu li:nth-child(8) a { transition-delay: 450ms; }
+.menu li:nth-child(9) a { transition-delay: 500ms; }
+.menu li:last-child a { color: var(--mithril); }
 
-/* Hero: the question, the two sides and their switch, then the hills they meet on. */
+/* Hero: the question, the two sides and their switch, then the mountain their beacons race towards. */
 .hero { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-top: 64px; }
 .stars { position: absolute; inset: 64px 0 auto; height: 640px; z-index: -1; pointer-events: none; }
 .stars i { position: absolute; width: 2px; height: 2px; background: var(--text); opacity: 0.5; animation: twinkle 6s steps(1, end) infinite; }
-.stars i.big { width: 4px; height: 4px; background: var(--indigo); }
-.stars i.big:nth-child(even) { background: var(--amber); }
+.stars i.big { width: 4px; height: 4px; background: var(--mithril); }
+.stars i.big:nth-child(even) { background: var(--coin); }
 @keyframes twinkle { 0% { opacity: 0.5; } 40% { opacity: 0.1; } 55% { opacity: 0.9; } 70% { opacity: 0.3; } }
 
 .hero-copy { margin-top: 64px; padding: 0 16px; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.eyebrow { margin-bottom: 16px; color: var(--indigo); }
+.eyebrow { margin-bottom: 16px; color: var(--mithril); }
 .eyebrow span { color: var(--muted); }
 
 /* The two versions with the switch between them. The knob goes over in four steps and the side it lands on lights up. */
 .duel-strip { display: inline-flex; align-items: center; gap: 24px; margin: 8px 0 32px; }
 .side { display: inline-flex; align-items: center; gap: 8px; }
-.side-a { color: var(--indigo); animation: side-a 6s linear infinite; }
-.side-b { color: var(--amber); animation: side-b 6s linear infinite; }
+.side-a { color: var(--mithril); animation: side-a 6s linear infinite; }
+.side-b { color: var(--ember); animation: side-b 6s linear infinite; }
 .px-flag { width: 18px; height: 20px; flex: none; fill: currentColor; }
 .px-flag.back { transform: scaleX(-1); }
 .px-flag .pole { fill: var(--muted); }
@@ -157,7 +161,7 @@ p, dd, li, summary { text-wrap: pretty; }
 @keyframes wave { 0%, 49.99% { opacity: 1; } 50%, 100% { opacity: 0; } }
 .px-toggle { position: relative; display: inline-block; }
 .px-track {
-  display: block; width: 72px; height: 32px; padding: 4px; background: var(--indigo);
+  display: block; width: 72px; height: 32px; padding: 4px; background: var(--mithril);
   clip-path: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px), 0 8px, 4px 8px, 4px 4px, 8px 4px);
   animation: track 6s linear infinite;
 }
@@ -174,7 +178,7 @@ p, dd, li, summary { text-wrap: pretty; }
 .px-toggle::before { top: -12px; right: -12px; }
 .px-toggle::after { bottom: -12px; left: -12px; animation-delay: -1200ms; }
 @keyframes flip { 0%, 42% { transform: translateX(0); } 50%, 92% { transform: translateX(40px); } 100% { transform: translateX(0); } }
-@keyframes track { 0%, 46% { background: var(--indigo); } 46.01%, 96% { background: var(--amber); } 96.01%, 100% { background: var(--indigo); } }
+@keyframes track { 0%, 46% { background: var(--mithril); } 46.01%, 96% { background: var(--ember); } 96.01%, 100% { background: var(--mithril); } }
 @keyframes side-a { 0%, 46% { opacity: 1; } 46.01%, 96% { opacity: 0.4; } 96.01%, 100% { opacity: 1; } }
 @keyframes side-b { 0%, 46% { opacity: 0.4; } 46.01%, 96% { opacity: 1; } 96.01%, 100% { opacity: 0.4; } }
 
@@ -189,25 +193,39 @@ p, dd, li, summary { text-wrap: pretty; }
 .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 40px; }
 .proof { max-width: 680px; text-wrap: balance; margin-top: 24px; font-size: 14px; line-height: 20px; color: var(--muted); }
 
-/* The hills: indigo for one playbook, amber for the other, the coin in the valley between them. */
-.land { width: 100%; height: clamp(120px, 22vw, 340px); margin-top: 16px; }
+/* The scene: a lone mountain at night. Flagbearer's beacons burn mithril blue on the left ridge, Turncoat's burn ember on the
+   right, and each chain lights one fire after another towards the mountain. The moon is the coin, and now and then it turns over. */
+.land { width: 100%; height: clamp(160px, 26.67vw, 560px); margin-top: 16px; }
 .land svg { width: 100%; height: 100%; }
-.land .coin { transform-box: fill-box; transform-origin: center; animation: coin 1600ms steps(1, end) infinite; }
-.land .spark { transform-box: fill-box; transform-origin: center; animation: spark 2400ms steps(1, end) infinite; }
-.land .win { animation: blink 7s steps(1, end) infinite; }
-@keyframes blink { 0% { opacity: 1; } 88% { opacity: 0.2; } 94% { opacity: 1; } }
-@keyframes coin { 0% { transform: scaleX(1); } 25% { transform: scaleX(0.5); } 50% { transform: scaleX(0.25); } 75% { transform: scaleX(0.5); } }
-@keyframes spark { 0% { transform: scale(1); opacity: 1; } 30% { transform: scale(0.6); opacity: 0.7; } 60% { transform: scale(0.2); opacity: 0; } 80% { transform: scale(0.6); opacity: 0.7; } }
+/* Each fire waits its turn, burns, goes out and lights again: --i is its place in the chain, counted from the outside. */
+.land .fire { animation: beacon 9s steps(1, end) calc(var(--i) * 700ms) infinite backwards; }
+.land .fl2, .land .coin-t, .land .coin-m, .land .coin-e { opacity: 0; }
+.land .fl1 { animation: wave 700ms linear infinite; }
+.land .fl2 { animation: wave 700ms linear -350ms infinite; }
+.land .glow { animation: hearth 5s steps(1, end) infinite; }
+.land .shine { animation: twinkle 3s steps(1, end) infinite; }
+.land .shine-2 { animation-delay: -1.5s; }
+.land .coin-h { animation: coin-h 8s linear infinite; }
+.land .coin-t { animation: coin-t 8s linear infinite; }
+.land .coin-m { animation: coin-m 8s linear infinite; }
+.land .coin-e { animation: coin-e 8s linear infinite; }
+@keyframes beacon { 0%, 3% { opacity: 0; } 3.01%, 80% { opacity: 1; } 80.01%, 100% { opacity: 0; } }
+@keyframes hearth { 0% { opacity: 1; } 40% { opacity: 0.8; } 55% { opacity: 1; } 80% { opacity: 0.7; } }
+/* The coin shows heads, turns edge on, shows tails for a while, and turns back. */
+@keyframes coin-h { 0%, 62% { opacity: 1; } 62.01%, 94.5% { opacity: 0; } 94.51%, 100% { opacity: 1; } }
+@keyframes coin-t { 0%, 66.5% { opacity: 0; } 66.51%, 90% { opacity: 1; } 90.01%, 100% { opacity: 0; } }
+@keyframes coin-m { 0%, 62% { opacity: 0; } 62.01%, 63.5% { opacity: 1; } 63.51%, 65% { opacity: 0; } 65.01%, 66.5% { opacity: 1; } 66.51%, 90% { opacity: 0; } 90.01%, 91.5% { opacity: 1; } 91.51%, 93% { opacity: 0; } 93.01%, 94.5% { opacity: 1; } 94.51%, 100% { opacity: 0; } }
+@keyframes coin-e { 0%, 63.5% { opacity: 0; } 63.51%, 65% { opacity: 1; } 65.01%, 91.5% { opacity: 0; } 91.51%, 93% { opacity: 1; } 93.01%, 100% { opacity: 0; } }
 
-/* The tape under the hills: the terms as built, the latest paper trades once the server answers. */
+/* The tape under the scene: the terms as built, the latest paper trades once the server answers. */
 .tape { width: 100%; overflow: hidden; border-block: 1px solid var(--line); background: var(--card); }
 .tape-track { display: flex; width: max-content; animation: tape 48s linear infinite; }
 .tape:hover .tape-track, .tape:focus-within .tape-track { animation-play-state: paused; }
 .tape ul { flex: none; display: flex; justify-content: space-around; min-width: 100vw; }
 .tape li { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; color: var(--muted); white-space: nowrap; }
-.tape li::before { content: ''; width: 4px; height: 4px; flex: none; background: var(--indigo); }
-.tape li:nth-child(even)::before, .tape li[data-arm='agent_b']::before { background: var(--amber); }
-.tape li[data-arm='agent_a']::before { background: var(--indigo); }
+.tape li::before { content: ''; width: 4px; height: 4px; flex: none; background: var(--mithril); }
+.tape li:nth-child(even)::before, .tape li[data-arm='agent_b']::before { background: var(--ember); }
+.tape li[data-arm='agent_a']::before { background: var(--mithril); }
 .tape li[data-arm='control']::before { background: var(--coin); }
 .tape b { font-weight: 500; color: var(--text); }
 .tape .gain { color: var(--gain); }
@@ -229,52 +247,52 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
 .pick:last-of-type { text-align: left; }
 .pick:hover { color: var(--text); background: var(--raised); }
 .pick:active { transform: scale(0.98); }
-.pick:focus-visible, .pick-toggle:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+.pick:focus-visible, .pick-toggle:focus-visible { outline: 2px solid var(--mithril); outline-offset: 2px; }
 .pick-name { font-family: var(--display); font-size: 20px; line-height: 28px; font-weight: 700; }
 .pick-note { font-family: var(--mono); font-size: 12px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; }
 .pick[aria-pressed='true'] { color: var(--text); }
-.pick[aria-pressed='true'] .pick-note { color: var(--indigo); }
-.pick:last-of-type[aria-pressed='true'] .pick-note { color: var(--amber); }
+.pick[aria-pressed='true'] .pick-note { color: var(--mithril); }
+.pick:last-of-type[aria-pressed='true'] .pick-note { color: var(--ember); }
 .pick-toggle {
-  flex: none; display: block; width: 72px; height: 32px; padding: 4px; background: var(--indigo); cursor: pointer; transition: background-color 500ms var(--ease);
+  flex: none; display: block; width: 72px; height: 32px; padding: 4px; background: var(--mithril); cursor: pointer; transition: background-color 500ms var(--ease);
   clip-path: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px), 0 8px, 4px 8px, 4px 4px, 8px 4px);
 }
 .pick-knob {
   display: block; width: 24px; height: 24px; background: var(--text); transition: transform 600ms cubic-bezier(0.34, 1.4, 0.64, 1);
   clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px);
 }
-.market-pick[data-on='1'] .pick-toggle { background: var(--amber); }
+.market-pick[data-on='1'] .pick-toggle { background: var(--ember); }
 .market-pick[data-on='1'] .pick-knob { transform: translateX(40px); }
 .deal-card {
-  --deal-1: var(--coin); --deal-2: var(--indigo); --deal-3: var(--amber); --deal-text: var(--text); --deal-muted: var(--muted); --deal-line: var(--line-2);
-  --deal-track: rgba(255, 255, 255, 0.04); --deal-gain: var(--gain); --deal-loss: var(--loss); --deal-mono: var(--mono);
+  --deal-1: var(--coin); --deal-2: var(--mithril); --deal-3: var(--ember); --deal-text: var(--text); --deal-muted: var(--muted); --deal-line: var(--line-2);
+  --deal-track: rgba(244, 238, 220, 0.04); --deal-gain: var(--gain); --deal-loss: var(--loss); --deal-mono: var(--mono);
   width: min(880px, 100%); padding: 24px; background: var(--card); border: 1px solid var(--line-2);
 }
 .deal-card[hidden] { display: none; }
 .check-card { position: relative; width: min(880px, 100%); padding: 24px; color: var(--text); background: var(--card); border: 1px solid var(--line-2); }
 /* A framed cell wears a small square on two corners, one in each playbook's colour. */
 .check-card::before, .check-card::after, .result::before, .result::after {
-  content: ''; position: absolute; width: 8px; height: 8px; background: var(--bg); border: 1px solid var(--indigo);
+  content: ''; position: absolute; width: 8px; height: 8px; background: var(--bg); border: 1px solid var(--mithril);
 }
 .check-card::before, .result::before { top: -5px; left: -5px; }
-.check-card::after, .result::after { bottom: -5px; right: -5px; border-color: var(--amber); }
+.check-card::after, .result::after { bottom: -5px; right: -5px; border-color: var(--ember); }
 .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 .card-title { font-size: 18px; line-height: 28px; font-weight: 600; }
 .card-meta { margin-top: 4px; color: var(--muted); }
-.chip { flex: none; padding: 4px 8px; border-radius: 4px; background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(255, 185, 0, 0.3); }
+.chip { flex: none; padding: 4px 8px; border-radius: 4px; background: var(--ember-soft); color: var(--ember); border: 1px solid var(--ember-line); }
 .score { display: grid; gap: 4px; padding-top: 12px; }
 .score li { display: grid; grid-template-columns: 1fr 176px 176px; align-items: center; gap: 16px; padding: 4px 0; font-size: 16px; line-height: 24px; }
 .score li > :nth-child(n + 2) { text-align: right; }
 .score b { font-weight: 600; }
-.score b[data-name='agent_a'] { color: var(--indigo); }
-.score b[data-name='agent_b'] { color: var(--amber); }
+.score b[data-name='agent_a'] { color: var(--mithril); }
+.score b[data-name='agent_b'] { color: var(--ember); }
 .score .stance { margin-left: 8px; font-size: 14px; line-height: 20px; color: var(--muted); }
 .score .score-head { align-items: end; color: var(--muted); }
 .score .num { font-family: var(--mono); font-size: 16px; line-height: 24px; }
 .card-rule { margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; line-height: 20px; color: var(--muted); }
 
 /* The replay that takes the list's place once markets have settled (lib/duel-viz.ts): the coin, then the two playbooks. */
-.check-card .dv { --dv-1: var(--coin); --dv-2: var(--indigo); --dv-3: var(--amber); --dv-track: rgba(255, 255, 255, 0.04); --dv-text: var(--text); --dv-muted: var(--muted); --dv-mono: var(--mono); padding-top: 16px; }
+.check-card .dv { --dv-1: var(--coin); --dv-2: var(--mithril); --dv-3: var(--ember); --dv-track: rgba(244, 238, 220, 0.04); --dv-text: var(--text); --dv-muted: var(--muted); --dv-mono: var(--mono); padding-top: 16px; }
 
 /* Load choreography */
 .enter { animation: enter 1100ms var(--ease) both; }
@@ -296,7 +314,7 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
 .tagline { padding: 96px 24px; display: flex; justify-content: center; border-top: 1px solid var(--line); }
 .tagline-text { max-width: 880px; font-family: var(--display); font-size: 48px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; color: var(--text); text-align: center; }
 .tagline-text .line { display: block; text-wrap: balance; }
-.js .tagline-text .w { color: rgba(250, 250, 250, 0.3); transition: color 700ms var(--ease); }
+.js .tagline-text .w { color: rgba(244, 238, 220, 0.3); transition: color 700ms var(--ease); }
 .js .tagline-text.lit .w { color: var(--text); }
 
 /* Sections */
@@ -307,7 +325,7 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
 .section-head { max-width: 680px; margin-bottom: 48px; }
 .section h2, .final h2 { font-family: var(--display); font-size: 48px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
 .section-lede { margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--muted); }
-.text-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; font-weight: 600; color: var(--indigo); text-decoration: none; }
+.text-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; font-weight: 600; color: var(--mithril); text-decoration: none; }
 .text-link svg { width: 16px; height: 16px; fill: currentColor; transition: transform 700ms var(--ease); }
 .text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .text-link:hover svg { transform: translate(2px, -2px); }
@@ -316,14 +334,14 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
 .sub-lede { max-width: 680px; margin: -8px 0 32px; font-size: 18px; line-height: 28px; color: var(--muted); }
 .fine { max-width: 680px; margin-top: 24px; font-size: 14px; line-height: 20px; color: var(--muted); }
 .fine code, .section-lede code, .t-what code, .facts code { color: var(--text-2); }
-.ico { width: 32px; height: 32px; fill: var(--indigo); }
+.ico { width: 32px; height: 32px; fill: var(--mithril); }
 
 /* Who does a step: a person, the agents, the referee, Flagsmith, the runner */
 .who { justify-self: start; padding: 4px 8px; border-radius: 4px; white-space: nowrap; border: 1px solid transparent; }
 .who-person { background: var(--text); color: var(--bg); }
-.who-agents { background: var(--indigo-soft); color: var(--indigo); }
-.who-referee { background: var(--amber-soft); color: var(--amber); }
-.who-flagsmith { border-color: var(--indigo); color: var(--indigo); }
+.who-agents { background: var(--mithril-soft); color: var(--mithril); }
+.who-referee { background: var(--ember-soft); color: var(--ember); }
+.who-flagsmith { border-color: var(--mithril); color: var(--mithril); }
 .who-runner { border-color: var(--line-2); color: var(--text-2); }
 
 /* Cells: rows and grids of framed boxes that share their lines. Each keeps its own border and overlaps its neighbour by it. */
@@ -331,19 +349,19 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
   position: relative; margin: 0 -1px -1px 0; background: var(--card); border: 1px solid var(--line);
   transition: border-color 700ms var(--ease), background-color 700ms var(--ease);
 }
-.step:hover, .card:hover, .cases li:hover, .cmds li:hover, .timeline li:hover { z-index: 1; border-color: var(--indigo); }
+.step:hover, .card:hover, .cases li:hover, .cmds li:hover, .timeline li:hover { z-index: 1; border-color: var(--mithril); }
 
 /* The promotion ladder: four rungs, the arena's own marked, and the same rungs for other decisions */
 .ladder { display: grid; }
 .rung { display: grid; grid-template-columns: 32px 208px 1fr 144px; align-items: start; gap: 24px; padding: 24px 32px; }
 .rung h3 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
 .rung p { color: var(--muted); }
-.rung-state { justify-self: end; margin-top: 4px; padding: 4px 8px; border-radius: 4px; white-space: nowrap; border: 1px solid transparent; background: var(--indigo-soft); color: var(--indigo); }
+.rung-state { justify-self: end; margin-top: 4px; padding: 4px 8px; border-radius: 4px; white-space: nowrap; border: 1px solid transparent; background: var(--mithril-soft); color: var(--mithril); }
 .rung-state.none { background: none; border-color: var(--line-2); color: var(--muted); }
-.rung.here { z-index: 1; background: var(--indigo-deep); border-color: var(--indigo); }
+.rung.here { z-index: 1; background: var(--mithril-deep); border-color: var(--mithril); }
 .rung.here p { color: var(--text-2); }
-.rung.here .step-n { background: var(--indigo); border-color: var(--indigo); color: var(--bg); }
-.rung.here .rung-state { background: var(--amber-soft); color: var(--amber); border-color: rgba(255, 185, 0, 0.3); }
+.rung.here .step-n { background: var(--mithril); border-color: var(--mithril); color: var(--bg); }
+.rung.here .rung-state { background: var(--ember-soft); color: var(--ember); border-color: var(--ember-line); }
 
 .cases { display: grid; }
 .cases li { display: grid; grid-template-columns: 232px 1fr; align-items: start; gap: 24px; padding: 16px 24px; }
@@ -356,7 +374,7 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
 .scene-name { display: grid; justify-items: start; gap: 4px; }
 .scenes h3 { font-size: 16px; line-height: 24px; font-weight: 600; }
 .scene-name code { color: var(--muted); }
-.scene-state { margin-top: 8px; padding: 4px 8px; border-radius: 4px; white-space: nowrap; text-decoration: none; border: 1px solid transparent; background: var(--amber-soft); color: var(--amber); transition: opacity 700ms var(--ease); }
+.scene-state { margin-top: 8px; padding: 4px 8px; border-radius: 4px; white-space: nowrap; text-decoration: none; border: 1px solid transparent; background: var(--ember-soft); color: var(--ember); transition: opacity 700ms var(--ease); }
 .scene-state.none { background: none; border-color: var(--line-2); color: var(--text-2); }
 .scene-state:hover { opacity: 0.72; }
 .install + .timeline { margin-top: 24px; }
@@ -364,20 +382,20 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
 /* How it works */
 .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); }
 .step { padding: 32px; }
-.step-n { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line-2); color: var(--indigo); font-family: var(--mono); font-size: 14px; line-height: 20px; }
+.step-n { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line-2); color: var(--mithril); font-family: var(--mono); font-size: 14px; line-height: 20px; }
 .step h3 { margin-top: 24px; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
 .step p { margin-top: 12px; color: var(--muted); }
 
 .timeline { display: grid; }
 .timeline li { display: grid; grid-template-columns: 24px 176px 112px 1fr; align-items: center; gap: 16px; padding: 12px 16px; }
-.t-n { font-family: var(--mono); font-size: 14px; line-height: 20px; color: var(--indigo); }
+.t-n { font-family: var(--mono); font-size: 14px; line-height: 20px; color: var(--mithril); }
 .t-name { font-weight: 600; }
 .t-what { color: var(--muted); }
 
 /* The guards */
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); }
 .card { padding: 32px; }
-.when { margin-top: 24px; color: var(--amber); }
+.when { margin-top: 24px; color: var(--ember); }
 .card h3 { margin-top: 8px; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
 .card h3 + p { margin-top: 12px; color: var(--muted); }
 .note { margin-top: 24px; padding: 32px; background: var(--raised); border: 1px solid var(--line); }
@@ -386,14 +404,14 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
 
 /* The experiment: the two agents and their playbooks, each in its own colour */
 .agents { display: grid; grid-template-columns: 1fr 1fr; }
-.agent { --c: var(--indigo); --c-soft: var(--indigo-soft); display: flex; flex-direction: column; padding: 8px; }
-.agent + .agent { --c: var(--amber); --c-soft: var(--amber-soft); }
+.agent { --c: var(--mithril); --c-soft: var(--mithril-soft); display: flex; flex-direction: column; padding: 8px; }
+.agent + .agent { --c: var(--ember); --c-soft: var(--ember-soft); }
 .agent-body { flex: 1; padding: 24px; }
 .agent-head { display: flex; align-items: center; gap: 12px; color: var(--c); }
 .agent-head h3 { font-family: var(--display); font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -0.03em; }
 .agent-head .who { margin-left: auto; background: var(--c-soft); color: var(--c); }
 .agent-facts { display: grid; gap: 16px; margin-top: 24px; }
-.agent-facts dt, .facts dt { color: var(--indigo); }
+.agent-facts dt, .facts dt { color: var(--mithril); }
 .agent-facts dt { color: var(--muted); }
 .agent-facts dd { margin-top: 4px; color: var(--text-2); }
 .predict { display: flex; flex-wrap: wrap; gap: 4px 24px; }
@@ -420,11 +438,11 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
 .result-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .result h3 { font-family: var(--display); font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -0.03em; }
 .result-meta { margin-top: 4px; color: var(--muted); }
-.verdict { padding: 4px 12px; border-radius: 4px; background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(255, 185, 0, 0.3); }
+.verdict { padding: 4px 12px; border-radius: 4px; background: var(--ember-soft); color: var(--ember); border: 1px solid var(--ember-line); }
 .chances { display: grid; gap: 12px; margin-top: 32px; padding: 24px; background: var(--bg); border: 1px solid var(--line); }
 .chances-title { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); }
-.chance { --c: var(--indigo); display: grid; grid-template-columns: 112px 1fr 64px; align-items: center; gap: 16px; font-size: 14px; line-height: 20px; }
-.chance + .chance { --c: var(--amber); }
+.chance { --c: var(--mithril); display: grid; grid-template-columns: 112px 1fr 64px; align-items: center; gap: 16px; font-size: 14px; line-height: 20px; }
+.chance + .chance { --c: var(--ember); }
 .chance-name { font-weight: 600; color: var(--c); }
 .chance-bar { position: relative; height: 16px; background: var(--raised); }
 .chance-bar i { display: block; width: calc(var(--p, 0) * 1%); height: 100%; background: var(--c); transform-origin: left; transition: transform 1600ms var(--ease) 500ms; }
@@ -433,7 +451,7 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
 .chance b { text-align: right; font-family: var(--mono); font-size: 16px; line-height: 24px; font-weight: 500; }
 .result-why { max-width: 680px; margin-top: 24px; font-size: 18px; line-height: 28px; color: var(--text-2); }
 .result-notes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--line); }
-.result-notes dt { color: var(--amber); }
+.result-notes dt { color: var(--ember); }
 .result-notes dd { margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--muted); }
 
 /* The Agent Skill */
@@ -441,7 +459,7 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
 .install { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; padding: 8px 8px 8px 24px; background: var(--card); border: 1px solid var(--line-2); color: var(--text); }
 .install-block .fine { margin-top: 16px; }
 .install pre { flex: 1; min-width: 0; padding: 8px 16px 8px 0; overflow-x: auto; }
-.install pre::before { content: '> '; font-family: var(--mono); font-size: 14px; line-height: 20px; color: var(--indigo); }
+.install pre::before { content: '> '; font-family: var(--mono); font-size: 14px; line-height: 20px; color: var(--mithril); }
 .install code { font-size: 14px; line-height: 20px; white-space: pre; }
 .copy {
   flex: none; display: none; align-items: center; gap: 8px; padding: 8px 12px;
@@ -450,7 +468,7 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
   transition: background-color 700ms var(--ease), border-color 700ms var(--ease), transform 700ms var(--ease);
 }
 .js .copy { display: inline-flex; }
-.copy:hover { border-color: var(--indigo); }
+.copy:hover { border-color: var(--mithril); }
 .copy:active { transform: scale(0.98); }
 .copy svg { width: 16px; height: 16px; fill: currentColor; }
 .copy .done-ico, .copy.copied .copy-ico { display: none; }
@@ -460,11 +478,11 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
 .two-col > * { min-width: 0; }
 .cmds { display: grid; }
 .cmds li { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 16px; padding: 12px 16px; }
-.cmds code { font-size: 14px; line-height: 20px; color: var(--indigo); }
+.cmds code { font-size: 14px; line-height: 20px; color: var(--mithril); }
 .cmds li > span:nth-child(2) { color: var(--text-2); }
 /* Whether a command only reads Flagsmith or changes it */
 .does { padding: 2px 8px; border-radius: 4px; border: 1px solid transparent; }
-.does-write { background: var(--amber-soft); color: var(--amber); }
+.does-write { background: var(--ember-soft); color: var(--ember); }
 .does-read { border-color: var(--line-2); color: var(--muted); }
 .stats { display: grid; gap: 16px; }
 .stats div { display: grid; grid-template-columns: 112px 1fr; align-items: baseline; gap: 16px; }
@@ -479,12 +497,12 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
   font-size: 18px; line-height: 28px; font-weight: 600;
   transition: color 700ms var(--ease);
 }
-.faq summary:hover { color: var(--indigo); }
+.faq summary:hover { color: var(--mithril); }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: ''; flex: none; width: 12px; height: 12px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-4px) rotate(45deg); transition: transform 700ms var(--ease); }
 .faq details[open] summary::after { transform: translateY(2px) rotate(225deg); }
 .faq details p { padding-bottom: 24px; color: var(--text-2); max-width: 680px; }
-.faq details a { color: var(--indigo); font-weight: 600; text-underline-offset: 4px; }
+.faq details a { color: var(--mithril); font-weight: 600; text-underline-offset: 4px; }
 
 .final { padding: 96px 0; border-top: 1px solid var(--line); }
 .final .section-lede { max-width: 560px; text-wrap: balance; margin-bottom: 32px; }
@@ -509,6 +527,10 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
 .lost p { max-width: 480px; font-size: 18px; line-height: 28px; color: var(--muted); }
 .lost .cta-row { margin-top: 8px; }
 
+/* The header keeps its last link, the trading desk, and lets two in page links go where it runs short. */
+@media (max-width: 1180px) {
+  .nav-links li:nth-child(5), .nav-links li:nth-child(6) { display: none; }
+}
 @media (max-width: 1100px) {
   .facts, .facts.three, .result-notes { grid-template-columns: repeat(2, 1fr); }
   .rung { grid-template-columns: 32px 1fr auto; gap: 8px 16px; }
