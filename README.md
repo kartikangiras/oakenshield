@@ -387,7 +387,7 @@ Without a folder the commands use `arenas/up-or-down`. The brief names the Flags
 
 `run` waits for the start and then has to stay up for the whole sample. With a third of the markets going to each playbook, 240 markets per version means about 730 markets, which is at least seven and a half hours at eight markets every five minutes. The runner can be stopped and started again: open trades settle the next time it starts. Once every version has its markets it opens nothing more until the verdict is read. `run --dry` writes to the folder's `dry/` directory and never touches Flagsmith.
 
-To see the dashboard, run `npm run demo` and open `http://127.0.0.1:8787/app/`. It shows every arena in the `arenas` folder (`OAKENSHIELD_ARENA_DIR` names the default one). When the dashboard is hosted elsewhere, set `ARENA_PUSH_URL` to its `/api/arena/state` address and `OAKENSHIELD_TOKEN` to its token, and the runner sends the state and the arena's files there after every change.
+To see the dashboard, run `npm run demo` and open `http://127.0.0.1:8787/app/`. It shows every arena in the `arenas` folder. `OAKENSHIELD_PRIMARY_ARENA` names the one the pages open on, and `OAKENSHIELD_ARENA_DIR` the one a runner reports to when it names none. When the dashboard is hosted elsewhere, set `ARENA_PUSH_URL` to its `/api/arena/state` address and `OAKENSHIELD_TOKEN` to its token, and the runner sends the state and the arena's files there after every change.
 
 ### On a host instead of a laptop
 
@@ -547,12 +547,13 @@ flagsmith flag update arena_trading -e <the Arena environment's key> --value '{"
 
 ## Dashboard and API
 
-The server shows what the runners report and serves the two built pages: the landing page at `/` and the dashboard at `/app/`. It holds no Flagsmith key, reads nothing from Flagsmith and decides nothing. The dashboard has one page per arena (`/app/#/arena/<folder>`), and each page is that arena's files, rendered.
+The server shows what the runners report and serves the two built pages: the landing page at `/` and the dashboard at `/app/`. It holds no Flagsmith key, reads nothing from Flagsmith and decides nothing. The dashboard has one page per arena (`/app/#/arena/<folder>`), and each page is that arena's files, rendered. Both pages open on the US stock arena. The bar at the top of the dashboard and the switch above the landing page's scoreboard lead to the crypto arena. On both pages "The flag deals" replays the arena's latest settled paper trades one at a time: the market comes in, the switch moves to the version Flagsmith served, that version makes its call and the market settles.
 
 | Env | Default | |
 |---|---|---|
 | `PORT`, `HOST` | `8787`, `127.0.0.1` | |
-| `OAKENSHIELD_ARENA_DIR` | `arenas/up-or-down` | The default arena's folder. The folders beside it are the other arenas |
+| `OAKENSHIELD_ARENA_DIR` | `arenas/up-or-down` | The default arena's folder: a runner that names no arena reports to it. The folders beside it are the other arenas |
+| `OAKENSHIELD_PRIMARY_ARENA` | `us-large-caps` | The arena the pages open on and the first in the list. Without a brief or a record in that folder, the default arena |
 | `OAKENSHIELD_TOKEN` | | The bearer token a runner sends with its reports. Without it nobody can write |
 | `OAKENSHIELD_DASHBOARD_DIR` | `apps/dashboard/dist` | The built pages |
 
@@ -560,8 +561,8 @@ The server shows what the runners report and serves the two built pages: the lan
 |---|---|
 | `GET /api/health` | The version, the start time and how many arenas the server can show |
 | `GET /api/arenas` | Every arena: its name, venue, status and experiment number |
-| `GET /api/arena?id=<folder>` | One arena: the record, seal, verdict, approvals, state and second reading, with its names, venue and loss limit. Without `id`, the default arena |
-| `POST /api/arena/state?id=<folder>` | A runner's report of its state and files. The server keeps it in memory and shows it in place of the files deployed with it |
+| `GET /api/arena?id=<folder>` | One arena: the record, seal, verdict, approvals, state and second reading, with its names, venue and loss limit. Without `id`, the arena the pages open on |
+| `POST /api/arena/state?id=<folder>` | A runner's report of its state and files. The server keeps it in memory and shows it in place of the files deployed with it. Without `id`, the default arena |
 
 ## Development
 
