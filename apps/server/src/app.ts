@@ -19,6 +19,8 @@ export interface AppOptions {
   startedAt?: string;
   /** Where the default trading arena's files live (arenas/up-or-down). The directories beside it are the other arenas. */
   arenaDir?: string;
+  /** The folder name of the arena the pages open on. Without it, or until it exists, that is the default arena. */
+  primaryArena?: string;
 }
 
 class HttpError extends Error {
@@ -59,7 +61,7 @@ async function readJson(req: IncomingMessage, limit = 2 * 1024 * 1024): Promise<
 
 export function createApp(opts: AppOptions): { server: Server } {
   const startedAt = opts.startedAt ?? new Date().toISOString();
-  const arenas = new Arenas(opts.arenaDir);
+  const arenas = new Arenas(opts.arenaDir, opts.primaryArena);
 
   const health = (): Health => ({ ok: true, version: VERSION, startedAt, arenas: arenas.list().length, ingestProtected: !!opts.ingestToken });
 
@@ -67,7 +69,7 @@ export function createApp(opts: AppOptions): { server: Server } {
   const routes = new Map<string, Handler>();
   const route = (method: string, path: string, handler: Handler) => routes.set(`${method} ${path}`, handler);
 
-  /** The arena a request names with ?id=, or the default one. */
+  /** The arena a request names with ?id=, or the one the pages open on. */
   const arenaId = (url: URL) => {
     const id = arenas.resolve(url.searchParams.get('id'));
     if (id === undefined) throw new HttpError(404, 'No such arena');
@@ -80,7 +82,8 @@ export function createApp(opts: AppOptions): { server: Server } {
   // A runner's own report of its paper trades. Without a token configured nobody can write it.
   route('POST', '/api/arena/state', async (req, res, url) => {
     if (!opts.ingestToken || req.headers.authorization !== `Bearer ${opts.ingestToken}`) throw new HttpError(401, 'Bad or missing token');
-    const id = arenaId(url);
+    // A runner that names no arena is the default arena's, whichever arena the pages open on.
+    const id = url.searchParams.has('id') ? arenaId(url) : arenas.own;
     arenas.push(id, await readJson(req));
     send(res, 200, { ok: true });
   });

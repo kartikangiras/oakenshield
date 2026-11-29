@@ -121,4 +121,35 @@ describe('Arenas', () => {
     assert.deepEqual(body.limit, { max_loss: 300, over: 50 });
     assert.equal((await get('/api/arenas')).body.arenas[0].status, 'decided');
   });
+
+  it('opens on the arena named for it, while a runner that names none still reports to the default one', async () => {
+    const { server } = createApp({ ingestToken: 'secret', arenaDir: join(root, 'up-or-down'), primaryArena: 'us-large-caps' });
+    await new Promise<void>(r => server.listen(0, '127.0.0.1', r));
+    const was = base;
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    try {
+      assert.equal((await get('/api/arena')).body.id, 'us-large-caps');
+      assert.deepEqual((await get('/api/arenas')).body.arenas.map((a: Json) => a.id), ['us-large-caps', 'crypto-spot', 'up-or-down']);
+      assert.equal((await push('/api/arena/state', { state: { open: 7 } })).status, 200);
+      assert.equal((await get('/api/arena?id=up-or-down')).body.state.open, 7);
+      assert.equal((await get('/api/arena')).body.state, null);
+    } finally {
+      base = was;
+      server.close();
+    }
+  });
+
+  it('opens on the default arena when the one named for it does not exist', async () => {
+    const { server } = createApp({ arenaDir: join(root, 'up-or-down'), primaryArena: 'us-sectors' });
+    await new Promise<void>(r => server.listen(0, '127.0.0.1', r));
+    const was = base;
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    try {
+      assert.equal((await get('/api/arena')).body.id, 'up-or-down');
+      assert.equal((await get('/api/arenas')).body.arenas[0].id, 'up-or-down');
+    } finally {
+      base = was;
+      server.close();
+    }
+  });
 });

@@ -54,7 +54,7 @@ const ID = /^[a-z0-9][a-z0-9-]*$/;
  * record, check), the flagsmith-duel skill's (seal, verdict, approvals) and the runner's (state). A
  * runner trades on another machine than this server, so it also pushes what it has; a pushed part is
  * newer than the copy deployed with the code. The directory the server is pointed at is the default
- * arena, and its neighbours are the others.
+ * arena, and its neighbours are the others. One of them can be named as the arena the pages open on.
  */
 export class Arenas {
   private root: string | undefined;
@@ -62,10 +62,21 @@ export class Arenas {
   private pushed = new Map<string, Partial<Record<Part, unknown>>>();
   /** When each arena's runner was last heard from. */
   private heard = new Map<string, string>();
+  private primary: string | undefined;
 
-  constructor(dir: string | undefined) {
+  constructor(dir: string | undefined, primary?: string) {
     this.root = dir ? dirname(dir) : undefined;
     this.first = dir ? basename(dir) : 'up-or-down';
+    this.primary = primary;
+  }
+
+  /** The arena a runner that names none reports to. */
+  get own(): string { return this.first; }
+
+  /** The arena the pages open on: the one named for it once it has a brief or a record, the default one until then. */
+  private front(): string {
+    const id = this.primary;
+    return id && this.has(id) && (this.part(id, 'record') || this.part(id, 'brief')) ? id : this.first;
   }
 
   private part(id: string, part: Part): unknown {
@@ -79,9 +90,9 @@ export class Arenas {
     return existsSync(join(this.root, id, FILES.brief)) || existsSync(join(this.root, id, FILES.record));
   }
 
-  /** The id a request names, or the default arena. Undefined when there is no such arena. */
+  /** The id a request names, or the arena the pages open on. Undefined when there is no such arena. */
   resolve(id: string | null): string | undefined {
-    return id === null ? this.first : this.has(id) ? id : undefined;
+    return id === null ? this.front() : this.has(id) ? id : undefined;
   }
 
   /** Takes what a runner sent. Unknown keys are dropped, so a push can never add to the view. */
@@ -123,7 +134,7 @@ export class Arenas {
     };
   }
 
-  /** Every arena, the default one first and the rest by name. */
+  /** Every arena, the one the pages open on first and the rest by name. */
   list(): ArenaSummary[] {
     const ids = new Set([this.first]);
     if (this.root) {
@@ -147,7 +158,8 @@ export class Arenas {
         experiment: started ? amount(seal?.experiment) : null,
       });
     }
-    const rank = (a: ArenaSummary) => (a.id === this.first ? 0 : 1);
+    const front = this.front();
+    const rank = (a: ArenaSummary) => (a.id === front ? 0 : 1);
     return rows.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   }
 }

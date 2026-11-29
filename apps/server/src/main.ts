@@ -14,6 +14,7 @@ const { server } = createApp({
   // The same token the runner holds as OAKENSHIELD_TOKEN. Without it the server only shows the files deployed with it.
   ingestToken: env.OAKENSHIELD_TOKEN,
   arenaDir: env.OAKENSHIELD_ARENA_DIR ?? here('../../../arenas/up-or-down'),
+  primaryArena: env.OAKENSHIELD_PRIMARY_ARENA ?? 'us-large-caps',
 });
 
 server.listen(port, host, () => {
