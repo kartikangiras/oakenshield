@@ -22,7 +22,7 @@ In both arenas, playbooks that an AI wrote and argued well for were stopped on p
 
 **Try the agents yourself at the trading desk.** Pick demo replay or real markets, US stocks or crypto, and a ticker. Switch Flagbearer, Turncoat and the coin on or off, size the position, and place your own call beside theirs. Every five minutes they call the next market with the playbooks their arena sealed, their orders fill, the market settles and the paper profit lands, on a chart with one lane of calls per agent. The desk is operated from Flagsmith: a kill switch, a switch per agent, and a dealer that can deal each market to one agent, as the arenas' flags do. Nothing is ordered, and nothing a visitor does reaches Flagsmith. See [The trading desk](#the-trading-desk).
 
-![The trading desk: a replay of NVDA's latest session with each agent's calls, their banked paper profit, the order ticket, the market in focus and the blotter](docs/images/desk.png)
+![The trading desk with the flag dealing: Flagsmith's five switches for the desk, a replay of NVDA's latest session where each market went to the agent Flagsmith dealt it to, their banked paper profit, the order ticket and the blotter](docs/images/desk.png)
 
 | Part | Path | What it is |
 |---|---|---|
