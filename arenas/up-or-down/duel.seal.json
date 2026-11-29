@@ -1,0 +1,34 @@
+{
+  "code": "81bc221176",
+  "experiment": 1687,
+  "feature": 308165,
+  "flag": "trader",
+  "environment": {
+    "id": 121849,
+    "key": "HVc8mWuBAK4eEmQnYzDpbo",
+    "name": "Arena"
+  },
+  "control": "{\"version\":1,\"kind\":\"coin\",\"seed\":\"oakenshield-arena-2026-11-28\"}",
+  "split": {
+    "control": 34,
+    "agent_a": 33,
+    "agent_b": 33
+  },
+  "versions": {
+    "agent_b": {
+      "id": 38631,
+      "sha": "fd3e631c16024d13f6bb6be9b99bc83d2842e0ea6863bc3f20a2b5c4f9b955f1"
+    },
+    "agent_a": {
+      "id": 38630,
+      "sha": "cb8b142ab00ce198abbad26cab435fb5650e3a92f4f795040967e493e2e99f71"
+    }
+  },
+  "metrics": {
+    "trade_won": 1738,
+    "trade_placed": 1739,
+    "paper_profit": 1740
+  },
+  "started_at": "2026-11-28T13:41:29.070096Z",
+  "updated_at": "2026-11-28T13:41:29.073839Z"
+}

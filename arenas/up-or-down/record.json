@@ -1128,6 +1128,61 @@
         "approve": "81bc221176",
         "next": "Show this line to the person and ask to start. After a yes: start --approve 81bc221176"
       }
+    },
+    {
+      "at": "2026-11-28T13:40:21.167Z",
+      "step": "approve",
+      "line": {
+        "ok": false,
+        "approved": false,
+        "next": "The person refused. Do not continue."
+      }
+    },
+    {
+      "at": "2026-11-28T13:40:44.641Z",
+      "step": "approve",
+      "line": {
+        "ok": true,
+        "approved": "start",
+        "code": "81bc221176",
+        "next": "start --approve 81bc221176"
+      }
+    },
+    {
+      "at": "2026-11-28T13:41:31.086Z",
+      "step": "start",
+      "line": {
+        "ok": true,
+        "experiment": 1687,
+        "status": "running",
+        "environment": "Arena",
+        "served": {
+          "control": 12,
+          "agent_a": 12,
+          "agent_b": 6
+        },
+        "seal": "arenas/up-or-down/duel.seal.json",
+        "next": "Send visitors. Check with: audit. When each arm has 240: verdict"
+      }
+    },
+    {
+      "at": "2026-11-29T08:57:40.583Z",
+      "step": "verdict",
+      "line": {
+        "ok": true,
+        "state": "decided",
+        "winner": "control",
+        "why": "Control 53.8%. agent_a 46.7% (4.4% chance to beat control): did not clear 95.0%. agent_b 52.4% (37.7% chance to beat control): did not clear 95.0%. Neither beats the control version, so it stays. No guardrail fell.",
+        "read_at": "2026-11-29T08:57:40.571Z",
+        "arms": {
+          "control": "141/262",
+          "agent_a": "112/240",
+          "agent_b": "129/246"
+        },
+        "details": "arenas/up-or-down/duel.verdict.json",
+        "approve": "6d14043f10",
+        "next": "Show this line to the person and ask to roll out control. After a yes: finish --approve 6d14043f10"
+      }
     }
   ]
 }

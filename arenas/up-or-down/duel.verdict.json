@@ -1,0 +1,129 @@
+{
+  "state": "decided",
+  "winner": "control",
+  "why": "Control 53.8%. agent_a 46.7% (4.4% chance to beat control): did not clear 95.0%. agent_b 52.4% (37.7% chance to beat control): did not clear 95.0%. Neither beats the control version, so it stays. No guardrail fell.",
+  "approve": "6d14043f10",
+  "experiment": 1687,
+  "environment": "Arena",
+  "flag": "trader",
+  "read_at": "2026-11-29T08:57:40.571Z",
+  "results_as_of": "2026-11-29T08:57:30.776014Z",
+  "sample_ratio_p": 0.8088358064859782,
+  "sample_ratio_by": "our chi-square test on Flagsmith's visitor counts",
+  "excluded_visitors": 0,
+  "rule": {
+    "min_per_arm": 240,
+    "win_above": 0.95,
+    "harm_below": 0.05
+  },
+  "table": {
+    "trade_won": {
+      "control": {
+        "visitors": 262,
+        "converted": 141,
+        "rate": 0.5381679389312977
+      },
+      "agent_a": {
+        "visitors": 240,
+        "converted": 112,
+        "rate": 0.4666666666666667,
+        "lift": -0.13286052009456256,
+        "ci": [
+          -0.28553553946784715,
+          0.019814499278722003
+        ],
+        "chance_to_win": 0.04404170380684547
+      },
+      "agent_b": {
+        "visitors": 246,
+        "converted": 129,
+        "rate": 0.524390243902439,
+        "lift": -0.02560110707490041,
+        "ci": [
+          -0.18527001504266713,
+          0.13406780089286632
+        ],
+        "chance_to_win": 0.3766625088931422
+      }
+    },
+    "trade_placed": {
+      "control": {
+        "visitors": 262,
+        "converted": 262,
+        "rate": 1
+      },
+      "agent_a": {
+        "visitors": 240,
+        "converted": 240,
+        "rate": 1,
+        "lift": 0,
+        "ci": [
+          0,
+          0
+        ],
+        "chance_to_win": 0.5
+      },
+      "agent_b": {
+        "visitors": 246,
+        "converted": 246,
+        "rate": 1,
+        "lift": 0,
+        "ci": [
+          0,
+          0
+        ],
+        "chance_to_win": 0.5
+      }
+    }
+  },
+  "head_to_head": {
+    "between": [
+      "agent_a",
+      "agent_b"
+    ],
+    "p_value": 0.20320066398226544,
+    "note": "Our own two-proportion z-test on Flagsmith's counts; Flagsmith compares each version with control only."
+  },
+  "predictions": {
+    "agent_a": {
+      "by": "Agent A (momentum)",
+      "predicted": {
+        "control": 0.5,
+        "agent_a": 0.52,
+        "agent_b": 0.51
+      },
+      "mean_abs_error": 0.03529717205569002
+    },
+    "agent_b": {
+      "by": "Agent B (reversal)",
+      "predicted": {
+        "control": 0.5,
+        "agent_a": 0.515,
+        "agent_b": 0.52
+      },
+      "mean_abs_error": 0.03029717205569001
+    }
+  },
+  "guardrails_by": {
+    "trade_placed": "Flagsmith"
+  },
+  "watch": {
+    "paper_profit": {
+      "control": {
+        "visitors": 262,
+        "sum": -33.61399999999996,
+        "mean": -0.128297709923664
+      },
+      "agent_a": {
+        "visitors": 240,
+        "sum": -364.8767000000002,
+        "mean": -1.520319583333334
+      },
+      "agent_b": {
+        "visitors": 246,
+        "sum": -44.4707,
+        "mean": -0.18077520325203253
+      }
+    }
+  }
+}
