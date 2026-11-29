@@ -2,6 +2,7 @@
  * What the server sends the pages. The dashboard and the landing page import these types, so the
  * two sides cannot drift apart.
  */
+import type { Side, Signals, Trader } from '../../../packages/arena/src/playbook.ts';
 
 /**
  * A trading arena. The server passes its parts on unread: the record belongs to the arena package,
@@ -70,4 +71,49 @@ export interface Health {
   arenas: number;
   /** False when no token is configured, so no runner can report its state. */
   ingestProtected: boolean;
+}
+
+/** The desk's two markets. */
+export type DeskMarket = 'stocks' | 'crypto';
+/** A version's key in the arenas, which is a seat at the desk. */
+export type Seat = 'agent_a' | 'agent_b' | 'control';
+
+/** One five minute market at the desk: the price it opened at, each trader's call, and its exit once it has closed. */
+export interface DeskWindow {
+  start: number;
+  end: number;
+  open: number;
+  /** Null while the five minutes run. */
+  close: number | null;
+  /** What the traders read, one minute before the market opened. */
+  signals: Signals;
+  calls: Partial<Record<Seat, { side: Side; rule: number }>>;
+}
+
+/**
+ * A market a visitor picked at the trading desk, called by the traders an arena sealed. Paper only:
+ * nothing is ordered and nothing reaches Flagsmith. A position is `stake` paper dollars, long for up
+ * and short for down, and a round trip costs `fee`.
+ */
+export interface DeskView {
+  market: DeskMarket;
+  asset: string;
+  /** The asset the two leader signals follow. */
+  leader: string;
+  /** The arena whose sealed traders sit at the desk. */
+  arena: string;
+  /** Where the prices come from. */
+  feed: string;
+  /** True while the market trades now; false when the desk shows the latest session that has ended. */
+  live: boolean;
+  /** For stocks, the New York date of the session shown. */
+  session: string | null;
+  stake: number;
+  fee: number;
+  names: Record<Seat, string>;
+  traders: Partial<Record<Seat, Trader>>;
+  /** One minute candles, oldest first: half an hour before the first market to the latest closed minute. */
+  candles: { t: number; o: number; h: number; l: number; c: number; v: number }[];
+  windows: DeskWindow[];
+  at: string;
 }

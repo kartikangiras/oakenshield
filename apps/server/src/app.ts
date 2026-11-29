@@ -8,6 +8,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { extname, join, normalize, resolve } from 'node:path';
 import type { Health } from './api-types.ts';
 import { Arenas } from './arena.ts';
+import { Desk, tradersOf } from './desk.ts';
 
 export const VERSION: string = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
@@ -79,6 +80,19 @@ export function createApp(opts: AppOptions): { server: Server } {
   route('GET', '/api/health', (_q, res) => send(res, 200, health()));
   route('GET', '/api/arenas', (_q, res) => send(res, 200, { arenas: arenas.list() }));
   route('GET', '/api/arena', (_q, res, url) => send(res, 200, arenas.view(arenaId(url))));
+  // The trading desk: the sealed traders of an arena on a market a visitor picks, from public prices. Reads only.
+  const desk = new Desk(id => {
+    const view = arenas.has(id) ? arenas.view(id) : null;
+    const traders = view && tradersOf(view.record);
+    return traders ? { traders, names: view.names } : null;
+  });
+  route('GET', '/api/desk', async (_q, res, url) => {
+    let view;
+    try { view = desk.view(url.searchParams.get('market') ?? '', (url.searchParams.get('asset') ?? '').toLowerCase()); }
+    catch (e) { throw new HttpError(404, (e as Error).message); }
+    try { send(res, 200, await view); }
+    catch (e) { throw new HttpError(502, `The price feed did not answer: ${(e as Error).message}`); }
+  });
   // A runner's own report of its paper trades. Without a token configured nobody can write it.
   route('POST', '/api/arena/state', async (req, res, url) => {
     if (!opts.ingestToken || req.headers.authorization !== `Bearer ${opts.ingestToken}`) throw new HttpError(401, 'Bad or missing token');
