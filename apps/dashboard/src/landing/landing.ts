@@ -10,7 +10,7 @@ import type { ArenaRecord } from '../../../../packages/arena/src/debate.ts';
 import type { ArenaState } from '../../../../packages/arena/src/ledger.ts';
 import type { Side } from '../../../../packages/arena/src/playbook.ts';
 import type { ArenaSummary, ArenaView } from '../lib/api.ts';
-import { NAMES, inWords, nameOf, named } from '../lib/arena-words.ts';
+import { NAMES, inWords, nameOf, named, whyOf } from '../lib/arena-words.ts';
 import { mountDeal } from '../lib/deal-viz.ts';
 import { mountDuelViz } from '../lib/duel-viz.ts';
 import './landing.css';
@@ -204,7 +204,10 @@ function showArena(view: ArenaView | null, primary = true) {
   if (dealt && state && rows.length >= 6) {
     dealt.hidden = false;
     deal = mountDeal(dealt, {
-      rows: rows.map(t => ({ asset: t.asset, start: t.start, arm: t.arm, side: t.side, won: !!t.won, profit: t.profit ?? 0 })),
+      rows: rows.map(t => ({
+        asset: t.asset, start: t.start, arm: t.arm, side: t.side, won: !!t.won, profit: t.profit ?? 0,
+        why: whyOf(record.finalists[t.arm as AgentKey]?.playbook, t.rule, view.venue?.leader),
+      })),
       arms: state.order.map(k => ({ key: k, label: name(k) })),
       sides: held ? { up: 'Long', down: 'Short' } : { up: 'Up', down: 'Down' },
       caption: `The last ${rows.length} settled paper trades${replayed ? ' of the replay' : ''}, in the order they happened.`,

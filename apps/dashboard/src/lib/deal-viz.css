@@ -44,6 +44,14 @@
 .deal[data-step='1'] .deal-track { animation: deal-flash 520ms var(--deal-ease); }
 @keyframes deal-flash { 30% { border-color: var(--deal-c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--deal-c) 22%, transparent); } }
 
+/* Why the version made its call: the rule of its playbook that fitted. Two lines at most, so the card keeps its height. */
+.deal-why {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 32px; margin: 0;
+  font-family: var(--deal-mono); font-size: 12px; line-height: 16px; color: var(--deal-muted); text-align: center; text-wrap: balance; opacity: 0;
+}
+.deal[data-step='2'] .deal-why, .deal[data-step='3'] .deal-why { opacity: 1; }
+.deal[data-step='2'] .deal-why { animation: deal-pop 420ms var(--deal-spring) both; }
+
 /* The call, then how the market settled. */
 .deal-side, .deal-out { opacity: 0; }
 .deal-side::before {

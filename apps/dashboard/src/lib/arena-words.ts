@@ -42,6 +42,15 @@ export function inWords(rule: Rule, leader?: string): string {
 }
 
 /** What each version is called. The keys are Flagsmith's and never change; the names are for people. */
+/** Why a version made its call: the rule of its playbook that fitted, in plain words. The coin has no playbook. */
+export function whyOf(playbook: { rules: Rule[] } | undefined, rule: number, leader?: string): string {
+  if (!playbook) return 'One bit of a hash of the seed and the market';
+  const fitted = playbook.rules[rule - 1];
+  if (!fitted) return 'No rule fitted, so its otherwise call';
+  const words = inWords(fitted, leader);
+  return `Rule ${rule}: ${words.charAt(0).toLowerCase()}${words.slice(1)}`;
+}
+
 export interface Names { control: string; agent_a: string; agent_b: string }
 /** The names as they come, for a page that has not heard from the server. */
 export const NAMES: Names = { control: 'Coin', agent_a: 'Flagbearer', agent_b: 'Turncoat' };

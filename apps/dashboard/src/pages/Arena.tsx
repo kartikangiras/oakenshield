@@ -8,7 +8,7 @@ import { Icon } from '../components/Icons.tsx';
 import { Card, CodeBlock, Empty, ErrorState, Legend, PageHead, Section, Skeleton, cx } from '../components/ui.tsx';
 import { ApiError, api } from '../lib/api.ts';
 import type { ArenaCheck, ArenaSummary, ArenaView } from '../lib/api.ts';
-import { breakEven, heartbeat, inWords, nameOf, named } from '../lib/arena-words.ts';
+import { breakEven, heartbeat, inWords, nameOf, named, whyOf } from '../lib/arena-words.ts';
 import type { Names } from '../lib/arena-words.ts';
 import { mountDeal } from '../lib/deal-viz.ts';
 import { mountDuelViz } from '../lib/duel-viz.ts';
@@ -230,7 +230,10 @@ function Deal({ scene, rows }: { scene: Scene; rows: FeedRow[] }) {
   useEffect(() => {
     if (!stage.current || settled.length < 6) return;
     const deal = mountDeal(stage.current, {
-      rows: [...settled].reverse().map(t => ({ asset: t.asset, start: t.start, arm: t.arm, side: t.side, won: !!t.won, profit: t.profit ?? 0 })),
+      rows: [...settled].reverse().map(t => ({
+        asset: t.asset, start: t.start, arm: t.arm, side: t.side, won: !!t.won, profit: t.profit ?? 0,
+        why: whyOf(scene.record.finalists[t.arm as AgentKey]?.playbook, t.rule, scene.venue.leader),
+      })),
       arms: ['control', ...AGENTS].map(k => ({ key: k, label: armName(scene, k) })),
       sides: position(scene) ? { up: 'Long', down: 'Short' } : { up: 'Up', down: 'Down' },
       caption: `The last ${settled.length} settled paper trades${scene.recorded ? ' of the replay' : ''}, in the order they happened.`,

@@ -19,6 +19,8 @@ export interface DealRow {
   side: 'up' | 'down';
   won: boolean;
   profit: number;
+  /** Why the version made that call, in a sentence. */
+  why?: string;
 }
 
 export interface DealOptions {
@@ -77,8 +79,9 @@ export function mountDeal(root: HTMLElement, opt: DealOptions): { destroy(): voi
   const knob = el('span', 'deal-knob');
   const track = el('div', 'deal-track');
   track.append(...arms.map(() => el('span', 'deal-slot')), knob);
+  const why = el('p', 'deal-why');
   const flag = el('div', 'deal-switch');
-  flag.append(names, track);
+  flag.append(names, track, why);
 
   const side = el('b', 'deal-side');
   const out = el('span', 'deal-out');
@@ -106,6 +109,7 @@ export function mountDeal(root: HTMLElement, opt: DealOptions): { destroy(): voi
       asset.textContent = t.asset.toUpperCase();
       time.textContent = when(t.start);
       count.textContent = `Trade ${i + 1} of ${rows.length}`;
+      why.textContent = t.why ?? '';
       side.textContent = t.side === 'up' ? opt.sides.up : opt.sides.down;
       side.dataset.side = t.side;
       out.textContent = `${t.won ? 'Won' : 'Lost'} ${money(t.profit)}`;
