@@ -1,6 +1,7 @@
 /*
  * The arena's server: it shows what the runners report and serves the built pages. It holds no
- * Flagsmith key and decides nothing. A runner trades on another machine and pushes its state here;
+ * Flagsmith admin key and decides nothing. For the trading desk it reads public prices, and the
+ * desk's switches from Flagsmith with the Desk environment's client side key. A runner trades on another machine and pushes its state here;
  * the pages read it back.
  */
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
@@ -9,6 +10,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 import type { Health } from './api-types.ts';
 import { Arenas } from './arena.ts';
 import { Desk, tradersOf } from './desk.ts';
+import { deskEnvironment, Operator } from './operator.ts';
 
 export const VERSION: string = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
@@ -22,6 +24,8 @@ export interface AppOptions {
   arenaDir?: string;
   /** The folder name of the arena the pages open on. Without it, or until it exists, that is the default arena. */
   primaryArena?: string;
+  /** The desk's switches in Flagsmith. Without it, the Desk environment named beside the server, if any. */
+  operator?: Operator;
 }
 
 class HttpError extends Error {
@@ -81,12 +85,17 @@ export function createApp(opts: AppOptions): { server: Server } {
   route('GET', '/api/arenas', (_q, res) => send(res, 200, { arenas: arenas.list() }));
   route('GET', '/api/arena', (_q, res, url) => send(res, 200, arenas.view(arenaId(url))));
   // The trading desk: the sealed traders of an arena on a market a visitor picks, from public prices. Reads only.
+  const operator = opts.operator ?? new Operator(deskEnvironment());
   const desk = new Desk(id => {
     const view = arenas.has(id) ? arenas.view(id) : null;
     const traders = view && tradersOf(view.record);
     return traders ? { traders, names: view.names } : null;
-  });
+  }, operator);
+  // The desk's switches in Flagsmith, for the page to follow while it is open.
+  route('GET', '/api/desk/flags', async (_q, res) => send(res, 200, await operator.flags()));
   route('GET', '/api/desk', async (_q, res, url) => {
+    // The operator's kill switch closes the desk before any price is asked for.
+    if ((await operator.flags())?.open === false) throw new HttpError(503, 'The desk is closed: its operator switched desk_open off in Flagsmith.');
     let view;
     try { view = desk.view(url.searchParams.get('market') ?? '', (url.searchParams.get('asset') ?? '').toLowerCase()); }
     catch (e) { throw new HttpError(404, (e as Error).message); }

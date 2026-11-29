@@ -88,6 +88,20 @@ export interface DeskWindow {
   /** What the traders read, one minute before the market opened. */
   signals: Signals;
   calls: Partial<Record<Seat, { side: Side; rule: number }>>;
+  /** The seat Flagsmith's desk_dealer dealt this market to, when the dealer is on. */
+  dealt?: Seat;
+}
+
+/** The desk's switches as Flagsmith serves them in its Desk environment. */
+export interface DeskFlags {
+  environment: string;
+  /** desk_open: off closes the desk. */
+  open: boolean;
+  /** desk_flagbearer, desk_turncoat, desk_coin: whether each seat sits at the desk. */
+  seats: Record<Seat, boolean>;
+  /** desk_dealer: whether Flagsmith deals the markets, so a visitor can let it. */
+  dealer: boolean;
+  at: string;
 }
 
 /**
@@ -115,5 +129,7 @@ export interface DeskView {
   /** One minute candles, oldest first: half an hour before the first market to the latest closed minute. */
   candles: { t: number; o: number; h: number; l: number; c: number; v: number }[];
   windows: DeskWindow[];
+  /** Flagsmith's switches when the view was made. Null when the server has no Desk environment or Flagsmith did not answer. */
+  flags: DeskFlags | null;
   at: string;
 }

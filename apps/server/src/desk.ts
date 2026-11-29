@@ -11,6 +11,7 @@ import { byMinute, priceAt, signalsAt, WINDOW } from '../../../packages/arena/sr
 import type { Candle } from '../../../packages/arena/src/signals.ts';
 import { sessionOf, tidy } from '../../../packages/arena/src/stocks.ts';
 import type { DeskMarket, DeskView, DeskWindow, Seat } from './api-types.ts';
+import type { Operator } from './operator.ts';
 
 /** The two markets a visitor picks from, and the arena whose sealed traders call each one. */
 const MARKETS: Record<DeskMarket, { arena: string; assets: string[]; leader: string; stake: number; fee: number }> = {
@@ -115,7 +116,8 @@ export function windowsOf(market: DeskMarket, asset: string, own: Candle[], lead
 export class Desk {
   private kept = new Map<string, { at: number; view: Promise<DeskView> }>();
   private sealed: SealedTraders;
-  constructor(sealed: SealedTraders) { this.sealed = sealed; }
+  private operator: Operator | null;
+  constructor(sealed: SealedTraders, operator: Operator | null = null) { this.sealed = sealed; this.operator = operator; }
 
   /** The market a visitor asked for. Throws on a market or asset the desk does not offer. */
   view(market: string, asset: string): Promise<DeskView> {
@@ -157,6 +159,12 @@ export class Desk {
       for (let s = first; s <= now; s += WINDOW) starts.push(s);
     }
     const windows = windowsOf(market, asset, own, leader, starts, sealed.traders, now);
+    // Flagsmith deals each market to one seat, the market's name its identity, as in the arenas.
+    const flags = (await this.operator?.flags()) ?? null;
+    if (flags?.dealer && this.operator) {
+      const seats = await this.operator.dealAll(windows.map(w => marketName(market, asset, w.start)));
+      windows.forEach((w, i) => { if (seats[i]) w.dealt = seats[i]!; });
+    }
     const last = own.at(-1)?.t ?? 0;
     // Live while the latest closed minute is a few minutes old and, for stocks, New York is in its session.
     const live = now - (last + 60) < 5 * 60 && (market === 'crypto' || sessionOf(Math.floor(now / WINDOW) * WINDOW));
@@ -168,6 +176,7 @@ export class Desk {
       traders: sealed.traders,
       candles: own.filter(c => c.t >= shownFrom),
       windows,
+      flags,
       at: new Date(now * 1000).toISOString(),
     };
   }

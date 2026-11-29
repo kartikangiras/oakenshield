@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
-import type { DeskMarket, DeskView, DeskWindow, Seat } from '../../../server/src/api-types.ts';
+import type { DeskFlags, DeskMarket, DeskView, DeskWindow, Seat } from '../../../server/src/api-types.ts';
 import type { Side, Trader } from '../../../../packages/arena/src/playbook.ts';
 import { cx, ErrorState, Skeleton } from '../components/ui.tsx';
-import { api } from '../lib/api.ts';
+import { api, ApiError } from '../lib/api.ts';
 import { leaderName, whyOf } from '../lib/arena-words.ts';
 import { useLocalStorage } from '../lib/hooks.ts';
 import '../lib/desk.css';
@@ -13,6 +13,8 @@ import '../lib/desk.css';
  * paper: the playbooks an arena sealed, called on every five minute market from public prices, with
  * their positions, fills and profit the way an exchange shows them. The visitor can trade beside them.
  * Nothing leaves the page but the request for prices: no order, no Flagsmith event, no arena file.
+ * Its operator runs it from Flagsmith: a kill switch, a switch per seat, and a dealer that can deal
+ * each market to one seat the way the arenas' flags do.
  */
 
 type Mode = 'demo' | 'live';
@@ -68,7 +70,7 @@ const SIGNALS: [key: string, label: string, unit: string][] = [
 interface Fill { w: DeskWindow; who: Who; side: Side; rule: number; state: 'open' | 'won' | 'lost'; exit: number; pnl: number }
 
 /** Every position the seats hold or held by the time `tc`: a seat trades a market when it was on as the market opened. */
-function fillsAt(view: DeskView, tc: number, stake: number, wasOn: (who: Seat, t: number) => boolean, mine: Record<number, Side>, mark: number | null): Fill[] {
+function fillsAt(view: DeskView, tc: number, stake: number, wasOn: (who: Seat, t: number) => boolean, mine: Record<number, Side>, mark: number | null, dealt: boolean): Fill[] {
   const fee = (view.fee * stake) / view.stake;
   const out: Fill[] = [];
   for (const w of view.windows) {
@@ -76,7 +78,9 @@ function fillsAt(view: DeskView, tc: number, stake: number, wasOn: (who: Seat, t
     const settled = w.close !== null && w.end <= tc;
     const exit = settled ? w.close! : mark ?? w.open;
     for (const who of WHO) {
-      const call = who === 'you' ? (mine[w.start] ? { side: mine[w.start]!, rule: 0 } : undefined) : wasOn(who, w.start) ? w.calls[who] : undefined;
+      // When the flag deals, a seat trades only the markets Flagsmith dealt to it.
+      const seated = who !== 'you' && wasOn(who, w.start) && (!dealt || w.dealt === who);
+      const call = who === 'you' ? (mine[w.start] ? { side: mine[w.start]!, rule: 0 } : undefined) : seated ? w.calls[who] : undefined;
       if (!call) continue;
       const dir = call.side === 'up' ? 1 : -1;
       // A tie is up, the arenas' rule.
@@ -113,11 +117,44 @@ function useDesk(market: DeskMarket, asset: string, mode: Mode) {
     setError(undefined);
     const load = () => api.desk(market, asset).then(v => { if (alive) { setView(v); setError(undefined); } }, (e: unknown) => { if (alive) setError(e instanceof Error ? e : new Error(String(e))); });
     load();
-    if (mode !== 'live') return () => { alive = false; };
+    // Asked again in the replay too, so a desk reopened or a dealer switched on in Flagsmith shows without a reload.
     const t = setInterval(() => { if (document.visibilityState === 'visible') load(); }, POLL);
     return () => { alive = false; clearInterval(t); };
   }, [market, asset, mode, nonce]);
   return { view, error, retry: () => setNonce(n => n + 1) };
+}
+
+const FLAGS_POLL = 15_000;
+/** The desk's switches in Flagsmith, asked for again while the tab is in view. Undefined until the first answer. */
+function useFlags() {
+  const [flags, setFlags] = useState<DeskFlags | null>();
+  useEffect(() => {
+    let alive = true;
+    const load = () => { api.deskFlags().then(f => { if (alive) setFlags(f); }, () => { if (alive) setFlags(null); }); };
+    load();
+    const t = setInterval(() => { if (document.visibilityState === 'visible') load(); }, FLAGS_POLL);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  return flags;
+}
+
+const FLAG_OF: Record<Seat, string> = { agent_a: 'desk_flagbearer', agent_b: 'desk_turncoat', control: 'desk_coin' };
+
+/** What Flagsmith serves the desk now, flag by flag. */
+function Operated({ flags }: { flags: DeskFlags | null | undefined }) {
+  const [, tick] = useState(0);
+  useEffect(() => { const t = setInterval(() => tick(n => n + 1), 1000); return () => clearInterval(t); }, []);
+  if (flags === undefined) return <section className="desk-flags"><span className="desk-flags-h">Operated from Flagsmith</span><span className="desk-note">Reading the switches…</span></section>;
+  if (flags === null) return <section className="desk-flags"><span className="desk-flags-h">Operated from Flagsmith</span><span className="desk-note">Flagsmith did not answer, so the desk runs as it would without it: open, every seat on, no dealer.</span></section>;
+  const rows: [string, boolean][] = [['desk_open', flags.open], ...SEATS.map(s => [FLAG_OF[s], flags.seats[s]] as [string, boolean]), ['desk_dealer', flags.dealer]];
+  const ago = Math.max(0, Math.round((Date.now() - Date.parse(flags.at)) / 1000));
+  return (
+    <section className="desk-flags" aria-label="The desk's switches in Flagsmith">
+      <span className="desk-flags-h">Operated from Flagsmith<span>{flags.environment} environment</span></span>
+      <ul>{rows.map(([name, on]) => <li key={name} className={cx(on ? 'on' : 'off')}><i />{name}<b>{on ? 'on' : 'off'}</b></li>)}</ul>
+      <span className="desk-note">Read {ago} s ago. A change in Flagsmith reaches this page within half a minute, without a deploy.</span>
+    </section>
+  );
 }
 
 /** The width an element has, kept up to date. */
@@ -293,6 +330,13 @@ export function DeskPage() {
   const [picked, setPicked] = useLocalStorage<string>('oak-desk-asset', 'aapl');
   const asset = MARKETS[market].assets.includes(picked) ? picked : MARKETS[market].assets[0]!;
   const { view, error, retry } = useDesk(market, asset, mode);
+  const flags = useFlags();
+  const [dealing, setDealing] = useLocalStorage<'all' | 'flag'>('oak-desk-dealing', 'all');
+  // Flagsmith's seat switches and the dealer win over the page's: a seat switched off there is not at the desk.
+  const allowed: Record<Seat, boolean> = { agent_a: flags?.seats.agent_a ?? true, agent_b: flags?.seats.agent_b ?? true, control: flags?.seats.control ?? true };
+  const canDeal = !!flags?.dealer && !!view?.windows.some(w => w.dealt);
+  const dealt = dealing === 'flag' && canDeal;
+  const closed = flags?.open === false || (error instanceof ApiError && error.status === 503);
 
   const [stake, setStake] = useState(10_000);
   // Seats start on. A switch changes the markets that open after it, the way a desk changes its orders, never a fill.
@@ -343,18 +387,21 @@ export function DeskPage() {
 
   const clockAt = view ? (mode === 'live' ? Math.max(now, (view.candles.at(-1)?.t ?? 0) + 60) : tc) : 0;
   const wasOn = (who: Seat, t: number) => {
+    if (!allowed[who]) return false;
     let v = base[who];
     for (const c of changes) if (c.who === who && c.at < t) v = c.on;
     return v;
   };
   const current: Record<Seat, boolean> = { agent_a: wasOn('agent_a', Infinity), agent_b: wasOn('agent_b', Infinity), control: wasOn('control', Infinity) };
+  // What the visitor's own switches say, before Flagsmith's.
+  const chosen = (who: Seat) => { let v = base[who]; for (const c of changes) if (c.who === who) v = c.on; return v; };
   const onNow: Record<Who, boolean> = { ...current, you: true };
-  const flip = (who: Seat) => setChanges(c => [...c, { who, at: clockAt, on: !current[who] }]);
+  const flip = (who: Seat) => setChanges(c => [...c, { who, at: clockAt, on: !chosen(who) }]);
 
   const mark = view ? (view.candles.filter(c => c.t + 60 <= clockAt).at(-1)?.c ?? null) : null;
-  const fills = useMemo(() => (view ? fillsAt(view, clockAt, stake, wasOn, mine, mark) : []),
+  const fills = useMemo(() => (view ? fillsAt(view, clockAt, stake, wasOn, mine, mark, dealt) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [view, clockAt, stake, changes, base, mine, mark]);
+    [view, clockAt, stake, changes, base, mine, mark, dealt, allowed.agent_a, allowed.agent_b, allowed.control]);
   const score = scores(fills);
   const total = WHO.reduce((s, w) => s + score[w].pnl, 0);
 
@@ -368,22 +415,31 @@ export function DeskPage() {
   const pending = mine[next];
 
   const sessionDone = !!view && mode === 'demo' && clockAt >= endOf(view);
-  const closed = !!view && !view.live;
+  const shut = !!view && !view.live;
 
   return (
     <div className="desk fade-in">
       <header className="page-hd">
         <div>
           <h1 className="page-title">Trading desk</h1>
-          <div className="page-sub">Pick a market and switch the agents on. They call every five minute market with the playbooks their arena sealed, and trade it on paper. You can trade beside them. Nothing here places an order or reaches Flagsmith.</div>
+          <div className="page-sub">Pick a market and switch the agents on. They call every five minute market with the playbooks their arena sealed, and trade it on paper. You can trade beside them. Nothing here places an order, and nothing you do is sent to Flagsmith.</div>
         </div>
         <div className="row wrap">
           <span className="chip"><span className="dot" />Paper money</span>
-          <span className={cx('chip', mode === 'live' && !closed && 'desk-live')}><span className="dot" />{mode === 'demo' ? 'Replay of real prices' : closed ? 'Market closed' : 'Live prices'}</span>
+          <span className={cx('chip', mode === 'live' && !shut && 'desk-live')}><span className="dot" />{mode === 'demo' ? 'Replay of real prices' : shut ? 'Market closed' : 'Live prices'}</span>
         </div>
       </header>
 
-      <div className="desk-steps">
+      <Operated flags={flags} />
+
+      {closed && (
+        <section className="card desk-closed">
+          <div className="desk-ticker">The desk is closed</div>
+          <p className="desk-note">Its operator switched <span className="mono">desk_open</span> off in Flagsmith, so the server stops asking for prices and nobody trades. It opens again within half a minute of the flag going back on. The arenas are not affected.</p>
+        </section>
+      )}
+
+      {!closed && <div className="desk-steps">
         <section className="desk-step">
           <div className="desk-step-h"><b>1</b>Mode</div>
           <div className="desk-seg" role="radiogroup" aria-label="Mode">
@@ -412,6 +468,11 @@ export function DeskPage() {
 
         <section className="desk-step desk-step-wide">
           <div className="desk-step-h"><b>3</b>Agents<span className="desk-step-sub">A switch counts from the next market to open</span></div>
+          <div className="desk-seg sm desk-dealing" role="radiogroup" aria-label="Who trades each market">
+            <button type="button" role="radio" aria-checked={!dealt} className={cx(!dealt && 'on')} onClick={() => setDealing('all')}>Every agent that is on</button>
+            <button type="button" role="radio" aria-checked={dealt} className={cx(dealt && 'on')} disabled={!canDeal} onClick={() => setDealing('flag')} title={canDeal ? 'Flagsmith deals each market to one seat, the market\'s name its identity' : 'desk_dealer is off in Flagsmith'}>The flag deals</button>
+          </div>
+          <p className="desk-note">{dealt ? 'Flagsmith deals each market to one of the three, the way it dealt the arenas\' markets: desk_dealer, with the market\'s name as the identity.' : canDeal ? 'Or let Flagsmith deal each market to one of them, as in the arenas.' : 'The flag can deal once desk_dealer is on in Flagsmith.'}</p>
           <div className="desk-seats">
             {SEATS.map(who => {
               const s = score[who];
@@ -419,22 +480,22 @@ export function DeskPage() {
                 <div key={who} className={cx('desk-seat', !current[who] && 'off')} style={{ ['--seat' as string]: COLOR[who] }}>
                   <div className="desk-seat-top">
                     <span className="desk-seat-name"><i />{view?.names[who] ?? who}</span>
-                    <button type="button" role="switch" aria-checked={current[who]} aria-label={`${view?.names[who] ?? who} trades`} className="desk-switch" onClick={() => flip(who)} disabled={!view}><span /></button>
+                    <button type="button" role="switch" aria-checked={current[who]} aria-label={`${view?.names[who] ?? who} trades`} className="desk-switch" onClick={() => flip(who)} disabled={!view || !allowed[who]}><span /></button>
                   </div>
                   <div className="desk-seat-about">{view ? aboutOf(view.traders[who]) : ' '}</div>
                   <div className={cx('desk-seat-pnl', s.pnl > 0 && 'gain', s.pnl < 0 && 'loss')}>{view ? money(s.pnl) : '$0.00'}</div>
-                  <div className="desk-seat-meta">{s.settled ? `${s.won} of ${s.settled} right` : 'No settled trade yet'}{s.open ? ' · 1 open' : ''}{!current[who] ? ' · sitting out' : ''}</div>
+                  <div className="desk-seat-meta">{s.settled ? `${s.won} of ${s.settled} right` : 'No settled trade yet'}{s.open ? ' · 1 open' : ''}{!allowed[who] ? ' · switched off in Flagsmith' : !current[who] ? ' · sitting out' : ''}</div>
                 </div>
               );
             })}
           </div>
         </section>
 
-      </div>
+      </div>}
 
-      {error && !view && <ErrorState error={error} onRetry={retry} />}
-      {!error && !view && <div className="card"><Skeleton h={480} /></div>}
-      {view && (
+      {!closed && error && !view && <ErrorState error={error} onRetry={retry} />}
+      {!closed && !error && !view && <div className="card"><Skeleton h={480} /></div>}
+      {!closed && view && (
         <>
           <section className="card desk-board">
             <div className="desk-board-h">
@@ -466,7 +527,7 @@ export function DeskPage() {
             {mode === 'live' && (
               <div className="desk-player">
                 <span className="desk-clock mono">{clock(clockAt, market)}</span>
-                <span className="desk-note">{closed ? (market === 'stocks' ? 'The desk trades US stocks from 10:35 to 15:55 New York time, Monday to Friday. Replay the session, or switch to crypto for markets that trade now.' : 'The feed has no recent prices.') : `The next market opens in ${Math.max(0, Math.ceil(next - now))} seconds. Prices refresh every 20 seconds.`}</span>
+                <span className="desk-note">{shut ? (market === 'stocks' ? 'The desk trades US stocks from 10:35 to 15:55 New York time, Monday to Friday. Replay the session, or switch to crypto for markets that trade now.' : 'The feed has no recent prices.') : `The next market opens in ${Math.max(0, Math.ceil(next - now))} seconds. Prices refresh every 20 seconds.`}</span>
               </div>
             )}
             <div className="desk-board-body">
@@ -499,7 +560,7 @@ export function DeskPage() {
                 <div className="card-title">{shownWindow ? `The ${clock(shownWindow.start, market)} market` : 'No market yet'}</div>
                 <div className="card-sub">{shownWindow ? (pinned !== null ? 'Pinned. Click it again to follow the latest.' : 'Point at a market on the chart to read it.') : 'The first market opens once the signals have their hour of prices.'}</div>
               </div>
-              {shownWindow && <Sheet view={view} w={shownWindow} tc={clockAt} fills={fills.filter(f => f.w.start === shownWindow.start)} />}
+              {shownWindow && <Sheet view={view} w={shownWindow} tc={clockAt} dealing={dealt} fills={fills.filter(f => f.w.start === shownWindow.start)} />}
             </section>
             <section className="card">
               <div className="card-head">
@@ -523,7 +584,7 @@ export function DeskPage() {
 }
 
 /** One market up close: what the traders read, and what each one did with it. */
-function Sheet({ view, w, tc, fills }: { view: DeskView; w: DeskWindow; tc: number; fills: Fill[] }) {
+function Sheet({ view, w, tc, fills, dealing }: { view: DeskView; w: DeskWindow; tc: number; fills: Fill[]; dealing: boolean }) {
   const settled = w.close !== null && w.end <= tc;
   const move = settled ? (w.close! / w.open - 1) * 100 : null;
   const sig = w.signals as unknown as Record<string, number | undefined>;
@@ -533,6 +594,7 @@ function Sheet({ view, w, tc, fills }: { view: DeskView; w: DeskWindow; tc: numb
         <span>Opened <b>{price(w.open)}</b></span>
         <span>{settled ? <>Closed <b>{price(w.close!)}</b> <span className={cx(move! >= 0 ? 'gain' : 'loss')}>{percent(move!)}</span></> : 'Open: closes at ' + clock(w.end, view.market)}</span>
         {settled && <span>Resolved <b>{move! >= 0 ? 'Up' : 'Down'}</b></span>}
+        {w.dealt && <span>Flagsmith dealt it to <b>{view.names[w.dealt]}</b></span>}
       </div>
       <div className="desk-signals">
         {SIGNALS.filter(([k]) => sig[k] !== undefined).map(([k, label, unit]) => (
@@ -548,7 +610,7 @@ function Sheet({ view, w, tc, fills }: { view: DeskView; w: DeskWindow; tc: numb
           return (
             <li key={who} style={{ ['--seat' as string]: COLOR[who] }} className={cx(!f && 'idle')}>
               <span className="desk-calls-who"><i />{nameOf(view, who)}</span>
-              <b>{f ? sideWord(f.side) : who === 'you' ? 'No order' : call ? `${sideWord(call.side)}, sat out` : 'No call'}</b>
+              <b>{f ? sideWord(f.side) : who === 'you' ? 'No order' : call ? `${sideWord(call.side)}, ${dealing && w.dealt !== who ? 'not dealt' : 'sat out'}` : 'No call'}</b>
               <span className="desk-calls-why">{who === 'you' && !f ? 'Place a call on the next market to trade beside them' : why}</span>
               <span className={cx('desk-calls-pnl mono', f && f.pnl > 0 && 'gain', f && f.pnl < 0 && 'loss')}>{f ? `${money(f.pnl)}${f.state === 'open' ? ' open' : ''}` : ''}</span>
             </li>

@@ -1,6 +1,6 @@
-import type { ArenaSummary, ArenaView, DeskMarket, DeskView } from '../../../server/src/api-types.ts';
+import type { ArenaSummary, ArenaView, DeskFlags, DeskMarket, DeskView } from '../../../server/src/api-types.ts';
 
-export type { ArenaSummary, ArenaView, DeskMarket, DeskView };
+export type { ArenaSummary, ArenaView, DeskFlags, DeskMarket, DeskView };
 /* The server passes the arena's files through untyped. These are the shapes the runner and the arena CLI write. */
 export type { ArenaState, Totals } from '../../../../packages/arena/src/ledger.ts';
 export type { ArenaCheck } from '../../../../packages/arena/src/check.ts';
@@ -37,4 +37,6 @@ export const api = {
   arena: (id?: string) => get<ArenaView | null>(id ? `/api/arena?id=${encodeURIComponent(id)}` : '/api/arena'),
   /** One market at the trading desk, called by the traders its arena sealed. */
   desk: (market: DeskMarket, asset: string) => get<DeskView>(`/api/desk?market=${market}&asset=${encodeURIComponent(asset)}`),
+  /** The desk's switches in Flagsmith. Null when the server has none. */
+  deskFlags: () => get<DeskFlags | null>('/api/desk/flags'),
 };
