@@ -1183,6 +1183,16 @@
         "approve": "6d14043f10",
         "next": "Show this line to the person and ask to roll out control. After a yes: finish --approve 6d14043f10"
       }
+    },
+    {
+      "at": "2026-11-29T11:22:32.568Z",
+      "step": "approve",
+      "line": {
+        "ok": true,
+        "approved": "finish",
+        "code": "6d14043f10",
+        "next": "finish --approve 6d14043f10"
+      }
     }
   ]
 }
