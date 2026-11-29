@@ -115,6 +115,7 @@ code, pre, .mono { font-family: var(--mono); }
 .nav-dot.ready { background: var(--warn); }
 .nav-dot.running { background: var(--brand-1); }
 .nav-dot.decided { background: var(--pass); }
+.nav-kind { font-family: var(--mono); font-size: 12px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand-1); }
 .nav-status { font-weight: 400; color: var(--text-3); }
 .nav-link.on .nav-status { color: var(--text-2); }
 .round {
@@ -171,6 +172,10 @@ code, pre, .mono { font-family: var(--mono); }
 .arena-pair > .card { display: flex; flex-direction: column; }
 
 /* The lanes (lib/duel-viz.ts): one dot per market, in the page's colours. */
+.arena-deal {
+  --deal-1: var(--text-3); --deal-2: var(--brand-1); --deal-3: var(--accent); --deal-text: var(--text); --deal-muted: var(--text-2); --deal-line: var(--border);
+  --deal-track: var(--surface-2); --deal-gain: var(--pass); --deal-loss: var(--block); --deal-mono: var(--mono);
+}
 .arena-lanes .dv { --dv-1: var(--text-3); --dv-2: var(--brand-1); --dv-3: var(--accent); --dv-track: var(--surface-2); --dv-text: var(--text); --dv-muted: var(--text-2); --dv-mono: var(--mono); }
 .arena-stage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .arena-stage-head .section-title { margin: 0; }

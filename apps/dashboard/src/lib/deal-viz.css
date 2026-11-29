@@ -1,0 +1,76 @@
+/* The flag at work (lib/deal-viz.ts): a market, the switch, the call and how it settled. */
+.deal {
+  --deal-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --deal-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --deal-at: 0;
+  --deal-c: var(--deal-1);
+  display: grid; gap: 16px; color: var(--deal-text);
+}
+.deal-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.deal-title, .deal-count, .deal-label, .deal-name, .deal-time, .deal-caption {
+  font-family: var(--deal-mono); font-size: 12px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.deal-title { color: var(--deal-c); transition: color 400ms var(--deal-ease); }
+.deal-count, .deal-label, .deal-time, .deal-caption { color: var(--deal-muted); }
+.deal-caption { letter-spacing: 0.04em; text-transform: none; }
+
+.deal-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; gap: 24px; }
+.deal-market, .deal-call { display: grid; gap: 4px; min-width: 0; }
+.deal-call { text-align: right; }
+.deal-asset, .deal-side { font-family: var(--deal-mono); font-size: 24px; line-height: 32px; font-weight: 600; }
+.deal-out { font-family: var(--deal-mono); font-size: 14px; line-height: 20px; }
+
+/* A market comes in from the left. */
+.deal[data-step='0'] .deal-asset, .deal[data-step='0'] .deal-time { animation: deal-in 460ms var(--deal-ease) both; }
+@keyframes deal-in { from { opacity: 0; transform: translateX(-24px); } }
+
+/* The switch: one slot per version, and a knob in the colour of the one the flag served. */
+.deal-switch { display: grid; gap: 8px; }
+.deal-names { display: grid; grid-template-columns: repeat(var(--deal-n), minmax(0, 1fr)); text-align: center; }
+.deal-name { color: var(--deal-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 300ms var(--deal-ease); }
+.deal-name.on { color: var(--c); }
+.deal-track {
+  position: relative; display: grid; grid-template-columns: repeat(var(--deal-n), minmax(0, 1fr)); height: 40px; padding: 4px;
+  background: var(--deal-track); border: 1px solid var(--deal-line);
+}
+.deal-slot { grid-row: 1; border-left: 1px solid var(--deal-line); }
+.deal-slot:first-child { border-left: 0; }
+.deal-knob {
+  grid-row: 1; grid-column: 1; position: relative; display: block; background: var(--deal-c);
+  transform: translateX(calc(var(--deal-at) * 100%));
+  transition: transform 520ms var(--deal-spring), background-color 300ms var(--deal-ease);
+  clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px);
+}
+.deal[data-step='1'] .deal-track { animation: deal-flash 520ms var(--deal-ease); }
+@keyframes deal-flash { 30% { border-color: var(--deal-c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--deal-c) 22%, transparent); } }
+
+/* The call, then how the market settled. */
+.deal-side, .deal-out { opacity: 0; }
+.deal-side::before {
+  content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; background: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.deal-side[data-side='down']::before { clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.deal[data-step='2'] .deal-side, .deal[data-step='3'] .deal-side { opacity: 1; color: var(--deal-c); }
+.deal[data-step='2'] .deal-side { animation: deal-pop 420ms var(--deal-spring) both; }
+.deal[data-step='3'] .deal-out { opacity: 1; animation: deal-pop 420ms var(--deal-spring) both; }
+.deal[data-won='true'] .deal-out { color: var(--deal-gain); }
+.deal[data-won='false'] .deal-out { color: var(--deal-loss); }
+@keyframes deal-pop { from { opacity: 0; transform: translateY(8px) scale(0.92); } }
+
+/* One square per settled market, the newest on the right: full when the call was right. */
+.deal-trail { display: flex; gap: 4px; height: 12px; overflow: hidden; justify-content: flex-end; }
+.deal-trail i { flex: none; width: 12px; height: 12px; border: 2px solid var(--c); animation: deal-pip 360ms var(--deal-spring) both; }
+.deal-trail i.deal-won { background: var(--c); }
+.deal-trail i.deal-lost { opacity: 0.55; }
+@keyframes deal-pip { from { transform: scale(0); } }
+
+@media (max-width: 720px) {
+  .deal-row { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .deal-switch { grid-column: 1 / -1; grid-row: 2; }
+  .deal-asset, .deal-side { font-size: 20px; line-height: 28px; }
+  .deal-name { letter-spacing: 0.04em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deal *, .deal *::before { animation: none !important; transition: none !important; }
+}

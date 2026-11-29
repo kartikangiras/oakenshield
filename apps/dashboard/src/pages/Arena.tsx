@@ -10,6 +10,7 @@ import { ApiError, api } from '../lib/api.ts';
 import type { ArenaCheck, ArenaSummary, ArenaView } from '../lib/api.ts';
 import { breakEven, heartbeat, inWords, nameOf, named } from '../lib/arena-words.ts';
 import type { Names } from '../lib/arena-words.ts';
+import { mountDeal } from '../lib/deal-viz.ts';
 import { mountDuelViz } from '../lib/duel-viz.ts';
 import { num, pct } from '../lib/format.ts';
 import { useAsync } from '../lib/hooks.ts';
@@ -219,6 +220,26 @@ function Lanes({ scene, state, verdict }: { scene: Scene; state: ArenaState; ver
       <div ref={stage} />
     </div>
   );
+}
+
+/** The flag at work: the trades in the feed again, oldest first, one at a time. */
+function Deal({ scene, rows }: { scene: Scene; rows: FeedRow[] }) {
+  const stage = useRef<HTMLDivElement>(null);
+  const settled = rows.filter(t => t.won !== undefined && t.profit !== undefined);
+  const newest = settled[0]?.slug ?? '';
+  useEffect(() => {
+    if (!stage.current || settled.length < 6) return;
+    const deal = mountDeal(stage.current, {
+      rows: [...settled].reverse().map(t => ({ asset: t.asset, start: t.start, arm: t.arm, side: t.side, won: !!t.won, profit: t.profit ?? 0 })),
+      arms: ['control', ...AGENTS].map(k => ({ key: k, label: armName(scene, k) })),
+      sides: position(scene) ? { up: 'Long', down: 'Short' } : { up: 'Up', down: 'Down' },
+      caption: `The last ${settled.length} settled paper trades${scene.recorded ? ' of the replay' : ''}, in the order they happened.`,
+    });
+    return () => deal.destroy();
+    // The page polls; the replay starts again only when a newer trade has settled.
+  }, [newest, settled.length]);
+  if (settled.length < 6) return null;
+  return <div className="card arena-deal"><div className="card-pad"><div ref={stage} /></div></div>;
 }
 
 /* ---------- running: the score, the profit and the trades ---------- */
@@ -820,6 +841,7 @@ export function ArenaPage({ id, arenas }: { id?: string; arenas: ArenaSummary[] 
                   )}
               </div>
             </div>
+            {state && <Deal scene={scene} rows={state.feed} />}
             {state && (
               <div className="arena-arms">
                 {shown(state.order).map(k => <ArmTile key={k} scene={scene} k={k} t={state.arms[k]!} need={need} />)}

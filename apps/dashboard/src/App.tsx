@@ -44,6 +44,8 @@ const venueOf = (a: ArenaSummary) => {
   if (a.replay) return `${a.source === 'yahoo' ? 'US stocks' : 'Crypto spot'}, replay of recorded sessions`;
   return a.source === 'yahoo' ? 'US stocks, the regular session' : 'Crypto spot, live';
 };
+/** The market in a word, so the bar reads as a choice between markets. */
+const marketOf = (a: ArenaSummary) => (a.source === 'yahoo' ? 'Stocks' : 'Crypto');
 
 /** The arenas as links. There is nothing to switch between while the server has one. */
 function ArenaNav({ arenas, open }: { arenas: ArenaSummary[]; open: string | undefined }) {
@@ -60,6 +62,7 @@ function ArenaNav({ arenas, open }: { arenas: ArenaSummary[]; open: string | und
       {arenas.map(a => (
         <a key={a.id} className={cx('nav-link', a.id === open && 'on')} href={`#/arena/${a.id}`} aria-current={a.id === open ? 'page' : undefined} title={`${a.name}. ${venueOf(a)}.`}>
           <span className={cx('nav-dot', a.status)} aria-hidden="true" />
+          <span className="nav-kind">{marketOf(a)}</span>
           {a.name.split(':')[0]}
           <span className="nav-status">{statusOf(a)}</span>
         </a>
