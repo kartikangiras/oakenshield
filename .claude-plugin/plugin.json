@@ -1,6 +1,6 @@
 {
   "name": "flagsmith-duel",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Settle a disagreement between competing versions with one Flagsmith experiment, from plan to rollout, using the Flagsmith CLI.",
   "author": { "name": "Kartik Angiras", "url": "https://github.com/kartikangiras" },
   "homepage": "https://github.com/kartikangiras/oakenshield",
