@@ -20,9 +20,14 @@ In both arenas, playbooks that an AI wrote and argued well for were stopped on p
 
 ![The decided crypto arena on the dashboard, with the same parts](docs/images/arena-result-crypto.png)
 
+**Try the agents yourself at the trading desk.** Pick demo replay or real markets, US stocks or crypto, and a ticker. Switch Flagbearer, Turncoat and the coin on or off, size the position, and place your own call beside theirs. Every five minutes they call the next market with the playbooks their arena sealed, their orders fill, the market settles and the paper profit lands, on a chart with one lane of calls per agent. Nothing is ordered and nothing reaches Flagsmith. See [The trading desk](#the-trading-desk).
+
+![The trading desk: a replay of NVDA's latest session with each agent's calls, their banked paper profit, the order ticket, the market in focus and the blotter](docs/images/desk.png)
+
 | Part | Path | What it is |
 |---|---|---|
 | **The arena** | `packages/arena`, `arenas/us-large-caps`, `arenas/up-or-down` | Two playbooks written by AI agents and a coin paper trade five minute markets: US large caps as a replay of recorded sessions, and Polymarket's crypto markets live. One Flagsmith experiment with three versions, where one market is one unit, says whether either playbook beats the coin. Scenarios carry the same arena to US stocks, sector funds and crypto spot, for a desk to run on its own tickers. |
+| **The trading desk** | `apps/server/src/desk.ts`, `apps/dashboard/src/pages/Desk.tsx` | A page where anyone picks a market and watches the sealed playbooks and the coin trade it on paper, from public prices, and trades beside them. |
 | **The `flagsmith-duel` Agent Skill** | `skills/flagsmith-duel` | The Flagsmith half of the job for any coding agent and any flag, on the Flagsmith CLI: plan, start, seal, audit, verdict, rollout. One line of JSON per step. |
 
 ## The promotion ladder
@@ -577,9 +582,26 @@ flagsmith flag update arena_trading -e <the Arena environment's key> --value '{"
 
 **A second reading, by window.** The eight markets of one five minute window move together, so Flagsmith's chance to beat the coin, which counts every market as its own unit, is more confident than the evidence. After the verdict is read, `npm run arena -- check` reads `trades.jsonl` again: it draws whole windows with replacement, 10,000 times with a fixed seed, and writes `check.json` with each playbook's lead over the coin in right calls, the range that holds 95% of the draws, and the share of draws in which the playbook was ahead. The dashboard shows it beside Flagsmith's numbers. The check refuses to run before the verdict has been read, and it never changes the verdict: Flagsmith's numbers and the rule decide.
 
+## The trading desk
+
+An arena answers one question, and its page shows the answer. The desk at `/app/#/desk` is for trying the agents yourself, in four steps:
+
+1. **Mode.** Demo replay plays the latest markets at speed, five minutes in two seconds, so every step of a trade shows: the market opens, each agent's order fills at the first price, the one minute candles come in, the position closes and its paper profit lands. Pause, step five minutes at a time or skip to the end. Real markets follows the clock: crypto around the clock, US stocks from 10:35 to 15:55 New York time. Outside the session the stock desk shows the latest session as it ended and says so.
+2. **Market.** US stocks (the stock arena's eight large caps, SPY leads) or crypto (BTC, ETH, SOL, XRP, DOGE, Bitcoin leads).
+3. **Agents.** Flagbearer, Turncoat and the coin each have a switch. A switch counts from the next market to open, the way a desk changes its orders and never a fill.
+4. **Trade.** Pick the size of a position, 1,000 to 100,000 paper dollars, and place your own call on the next market, up or down, beside theirs.
+
+The chart shows one minute candles with the five minute markets as bands, one lane per agent with a triangle per call (filled when right, hollow when wrong, blinking while open) and a panel of the paper profit each one has banked. Point at a market to read what the agents read one minute before it opened and the rule that made each call, in words. The blotter lists every order and fill.
+
+What it is, and what it is not:
+
+- **The same traders and the same code.** The desk calls each market with the two playbooks and the coin from the arena's `record.json`, through the runner's own signal and playbook code (`packages/arena/src/signals.ts`, `playbook.ts`). For the same market it makes the same call. The coin flips on the market's name in its arena, so it flips as the arena's coin did.
+- **Public prices.** Yahoo's public chart endpoint for stocks; Binance's public market data for crypto, and Coinbase's when Binance does not answer. The server asks a feed at most once every 20 seconds for one market, whatever the number of visitors.
+- **Paper, and not a result.** A round trip costs $2 on stocks, the stock arena's cost, and $4 on crypto. Crypto at the desk is a spot position, not the Polymarket contract the crypto arena trades. Nothing is ordered, nothing goes to Flagsmith and nothing is written. A desk market is not one of an experiment's markets, and its paper profit is no one's result: the results are the arenas'.
+
 ## Dashboard and API
 
-The server shows what the runners report and serves the two built pages: the landing page at `/` and the dashboard at `/app/`. It holds no Flagsmith key, reads nothing from Flagsmith and decides nothing. The dashboard has one page per arena (`/app/#/arena/<folder>`), and each page is that arena's files, rendered. Both pages open on the US stock arena. The bar at the top of the dashboard and the switch above the landing page's scoreboard lead to the crypto arena. On both pages "The flag deals" replays the arena's latest settled paper trades one at a time: the market comes in, the switch moves to the version Flagsmith served, that version makes its call and the market settles.
+The server shows what the runners report and serves the two built pages: the landing page at `/` and the dashboard at `/app/`. It holds no Flagsmith key, reads nothing from Flagsmith and decides nothing. The dashboard has one page per arena (`/app/#/arena/<folder>`), and each page is that arena's files, rendered. The trading desk (`/app/#/desk`) is the one page that takes a visitor's choices. Both pages open on the US stock arena. The bar at the top of the dashboard and the switch above the landing page's scoreboard lead to the crypto arena. On both pages "The flag deals" replays the arena's latest settled paper trades one at a time: the market comes in, the switch moves to the version Flagsmith served, that version makes its call and the market settles.
 
 | Env | Default | |
 |---|---|---|
@@ -594,6 +616,7 @@ The server shows what the runners report and serves the two built pages: the lan
 | `GET /api/health` | The version, the start time and how many arenas the server can show |
 | `GET /api/arenas` | Every arena: its name, venue, status and experiment number |
 | `GET /api/arena?id=<folder>` | One arena: the record, seal, verdict, approvals, state and second reading, with its names, venue and loss limit. Without `id`, the arena the pages open on |
+| `GET /api/desk?market=stocks\|crypto&asset=<ticker>` | One market at the trading desk: the latest one minute prices and, for every five minute market, the price it opened at, each sealed trader's call and the price it closed at. Reads public prices only |
 | `POST /api/arena/state?id=<folder>` | A runner's report of its state and files. The server keeps it in memory and shows it in place of the files deployed with it. Without `id`, the default arena |
 
 ## Development
@@ -634,7 +657,7 @@ skills/flagsmith-duel
   references/      the plan file, the rule, what is and is not guarded
 arenas             one folder per arena: the brief, the debate, the plan, and what a run adds
 examples/skill-demo  the recorded run of the skill, kept as it happened
-apps/server/src    node:http server: the arenas' API and the built pages
+apps/server/src    node:http server: the arenas' API, the trading desk and the built pages
 apps/dashboard/src the landing page and the React dashboard, hand-written CSS and SVG
 ```
 
