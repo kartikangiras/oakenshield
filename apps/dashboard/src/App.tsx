@@ -6,6 +6,7 @@ import { api } from './lib/api.ts';
 import type { ArenaSummary } from './lib/api.ts';
 import { useLocalStorage, useRoute } from './lib/hooks.ts';
 import { ArenaPage } from './pages/Arena.tsx';
+import { DeskPage } from './pages/Desk.tsx';
 
 /*
  * The shell: a top bar and one page. The arenas the server has are the navigation, so there is
@@ -47,26 +48,29 @@ const venueOf = (a: ArenaSummary) => {
 /** The market in a word, so the bar reads as a choice between markets. */
 const marketOf = (a: ArenaSummary) => (a.source === 'yahoo' ? 'Stocks' : 'Crypto');
 
-/** The arenas as links. There is nothing to switch between while the server has one. */
-function ArenaNav({ arenas, open }: { arenas: ArenaSummary[]; open: string | undefined }) {
+/** The arenas as links, then the trading desk. */
+function ArenaNav({ arenas, open, desk }: { arenas: ArenaSummary[]; open: string | undefined; desk: boolean }) {
   const nav = useRef<HTMLElement>(null);
   // More arenas than fit scroll sideways inside the bar, so the open one is brought to the middle of what shows.
   useEffect(() => {
     const el = nav.current;
     const on = el?.querySelector<HTMLElement>('[aria-current]');
     if (el && on) el.scrollLeft += on.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - on.offsetWidth) / 2;
-  }, [open, arenas.length]);
-  if (arenas.length < 2) return null;
+  }, [open, arenas.length, desk]);
   return (
-    <nav ref={nav} className="nav" aria-label="Arenas">
-      {arenas.map(a => (
-        <a key={a.id} className={cx('nav-link', a.id === open && 'on')} href={`#/arena/${a.id}`} aria-current={a.id === open ? 'page' : undefined} title={`${a.name}. ${venueOf(a)}.`}>
+    <nav ref={nav} className="nav" aria-label="Arenas and the trading desk">
+      {arenas.length > 1 && arenas.map(a => (
+        <a key={a.id} className={cx('nav-link', !desk && a.id === open && 'on')} href={`#/arena/${a.id}`} aria-current={!desk && a.id === open ? 'page' : undefined} title={`${a.name}. ${venueOf(a)}.`}>
           <span className={cx('nav-dot', a.status)} aria-hidden="true" />
           <span className="nav-kind">{marketOf(a)}</span>
           {a.name.split(':')[0]}
           <span className="nav-status">{statusOf(a)}</span>
         </a>
       ))}
+      <a className={cx('nav-link', desk && 'on')} href="#/desk" aria-current={desk ? 'page' : undefined} title="Pick a market and watch the agents trade it on paper">
+        <span className="nav-kind">Paper</span>
+        Trading desk
+      </a>
     </nav>
   );
 }
@@ -91,6 +95,7 @@ export function App() {
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
 
   // `#/` and `#/arena` are the server's default arena and `#/arena/<folder>` is that one. Nothing else is a page.
+  const desk = route[0] === 'desk' && route.length === 1;
   const known = route.length === 0 || (route[0] === 'arena' && route.length <= 2);
   const id = known ? route[1] : undefined;
   // The server lists its default arena first.
@@ -109,14 +114,14 @@ export function App() {
             <Logo size={24} />
             <span>Oakenshield</span>
           </a>
-          <ArenaNav arenas={arenas} open={open} />
+          <ArenaNav arenas={arenas} open={open} desk={desk} />
           <button type="button" className="round" title={`Switch to the ${other} theme`} aria-label={`Switch to the ${other} theme`} onClick={() => setTheme(other)}>
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={20} />
           </button>
         </div>
       </header>
       <main id="main" tabIndex={-1} className="content">
-        {known ? <ArenaPage key={id ?? ''} id={id} arenas={arenas} /> : <NotFound />}
+        {desk ? <DeskPage /> : known ? <ArenaPage key={id ?? ''} id={id} arenas={arenas} /> : <NotFound />}
       </main>
     </div>
   );
