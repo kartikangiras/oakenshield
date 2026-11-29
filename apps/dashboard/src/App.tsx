@@ -95,7 +95,7 @@ export function App() {
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
 
   // `#/` and `#/arena` are the server's default arena and `#/arena/<folder>` is that one. Nothing else is a page.
-  const desk = route[0] === 'desk' && route.length === 1;
+  const desk = route[0] === 'desk' && route.length <= 2;
   const known = route.length === 0 || (route[0] === 'arena' && route.length <= 2);
   const id = known ? route[1] : undefined;
   // The server lists its default arena first.
@@ -121,7 +121,7 @@ export function App() {
         </div>
       </header>
       <main id="main" tabIndex={-1} className="content">
-        {desk ? <DeskPage /> : known ? <ArenaPage key={id ?? ''} id={id} arenas={arenas} /> : <NotFound />}
+        {desk ? <DeskPage start={route[1]} /> : known ? <ArenaPage key={id ?? ''} id={id} arenas={arenas} /> : <NotFound />}
       </main>
     </div>
   );

@@ -324,14 +324,19 @@ function Chart({ view, tc, fills, on, focus, onFocus }: ChartProps) {
 
 /* ---------- the page ---------- */
 
-export function DeskPage() {
+export function DeskPage({ start }: { start?: string }) {
   const [mode, setMode] = useLocalStorage<Mode>('oak-desk-mode', 'demo');
   const [market, setMarket] = useLocalStorage<DeskMarket>('oak-desk-market', 'stocks');
   const [picked, setPicked] = useLocalStorage<string>('oak-desk-asset', 'aapl');
+  // `#/desk/stocks` or `#/desk/crypto` opens the desk on that market, as the arena pages link to it.
+  useEffect(() => {
+    if ((start === 'stocks' || start === 'crypto') && start !== market) { setMarket(start); setPicked(MARKETS[start].assets[0]!); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [start]);
   const asset = MARKETS[market].assets.includes(picked) ? picked : MARKETS[market].assets[0]!;
   const { view, error, retry } = useDesk(market, asset, mode);
   const flags = useFlags();
-  const [dealing, setDealing] = useLocalStorage<'all' | 'flag'>('oak-desk-dealing', 'all');
+  const [dealing, setDealing] = useLocalStorage<'all' | 'flag'>('oak-desk-dealing', 'flag');
   // Flagsmith's seat switches and the dealer win over the page's: a seat switched off there is not at the desk.
   const allowed: Record<Seat, boolean> = { agent_a: flags?.seats.agent_a ?? true, agent_b: flags?.seats.agent_b ?? true, control: flags?.seats.control ?? true };
   const canDeal = !!flags?.dealer && !!view?.windows.some(w => w.dealt);

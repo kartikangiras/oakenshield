@@ -355,3 +355,17 @@ h1.empty-title { font-family: var(--display); font-size: 24px; line-height: 32px
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+/* The arena page: the way onto the desk, and the panel that folds the detail away for reviewers. */
+.arena-try { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; padding: 16px; border: 1px solid var(--border); background: var(--surface); }
+.arena-reviewers { margin-top: 48px; }
+.arena-reviewers > summary {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 16px 24px; cursor: pointer; list-style: none;
+  transition: background-color 400ms var(--ease);
+}
+.arena-reviewers > summary::-webkit-details-marker { display: none; }
+.arena-reviewers > summary:hover { background: var(--surface-2); }
+.arena-reviewers > summary::after { content: 'Show'; margin-left: auto; font-family: var(--mono); font-size: 12px; line-height: 16px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--brand-1); }
+.arena-reviewers[open] > summary::after { content: 'Hide'; }
+.arena-reviewers-h { font-weight: 600; font-size: 16px; line-height: 24px; }
+.arena-reviewers-body { padding: 0 24px 24px; }

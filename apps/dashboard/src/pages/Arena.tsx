@@ -532,11 +532,20 @@ function Result({ scene, seal, verdict, approvals, check }: { scene: Scene; seal
             <div className="fact"><span>Agent against agent</span><b>{verdict.head_to_head ? `p = ${verdict.head_to_head.p_value.toFixed(2)}` : 'Not compared'}</b></div>
           </div>
         )}
-        {decided && (check
-          ? <Second scene={scene} check={check} rule={verdict.rule} />
-          : <div className="small muted">The second reading, by five minute window, has not been computed yet: <span className="mono">{cli(scene, 'check')}</span></div>)}
         {decided && (
-          <div className="grid cols-2">
+          <div className="kv">
+            <div className="section-title">Who approved what</div>
+            <Approval label="The start" given={approvals.start} waiting="Not recorded" />
+            <Approval label="The rollout" given={approvals.finish} waiting="Waits for a person" />
+          </div>
+        )}
+        {decided && (
+          <details className="more">
+            <summary>The second reading by window, and what each agent predicted</summary>
+            <div className="more-body">
+              {check
+                ? <Second scene={scene} check={check} rule={verdict.rule} />
+                : <div className="small muted">The second reading, by five minute window, has not been computed yet: <span className="mono">{cli(scene, 'check')}</span></div>}
             <div className="kv">
               <div className="section-title">What each agent predicted</div>
               {AGENTS.filter(k => verdict.predictions[k]).map(k => {
@@ -549,12 +558,8 @@ function Result({ scene, seal, verdict, approvals, check }: { scene: Scene; seal
                 );
               })}
             </div>
-            <div className="kv">
-              <div className="section-title">Who approved what</div>
-              <Approval label="The start" given={approvals.start} waiting="Not recorded" />
-              <Approval label="The rollout" given={approvals.finish} waiting="Waits for a person" />
             </div>
-          </div>
+          </details>
         )}
         {decided && !seal.completed_at && !approvals.finish && (
           <CodeBlock title="A person approves the rollout, in their own terminal" code={`${cli(scene, 'approve', ' finish')}\n${cli(scene, 'finish', ' --approve <code>')}`} />
@@ -647,6 +652,10 @@ function Playbooks({ scene }: { scene: Scene }) {
             )}
           </div>
         </Card>
+        <div className="arena-try">
+          <span className="muted">The same sealed playbooks and coin, on a market you pick, with real prices and paper money.</span>
+          <a className="btn primary" href={`#/desk/${scene.venue.source === 'yahoo' ? 'stocks' : 'crypto'}`}>Try these playbooks on the trading desk</a>
+        </div>
       </div>
     </Section>
   );
@@ -873,13 +882,21 @@ export function ArenaPage({ id, arenas }: { id?: string; arenas: ArenaSummary[] 
         </Section>
       )}
 
-      <Controls scene={scene} state={state} planned={planned} />
+      <Playbooks scene={scene} />
 
       {seal && state && (
         <Section title="Paper profit" sub="The running total per version, one step per five minute window. Flagsmith shows it next to the goal; the rule does not read it.">
           <Card><Curve scene={scene} state={state} /></Card>
         </Section>
       )}
+
+      <details className="card arena-reviewers">
+        <summary>
+          <span className="arena-reviewers-h">For reviewers</span>
+          <span className="muted">The loss limit and the operator's switch, every recent trade, and the rule fixed before the start</span>
+        </summary>
+        <div className="arena-reviewers-body">
+      <Controls scene={scene} state={state} planned={planned} />
 
       {seal && state && (
         <Section
@@ -892,8 +909,9 @@ export function ArenaPage({ id, arenas }: { id?: string; arenas: ArenaSummary[] 
         </Section>
       )}
 
-      <Playbooks scene={scene} />
       <Terms scene={scene} seal={seal} />
+        </div>
+      </details>
     </div>
   );
 }
