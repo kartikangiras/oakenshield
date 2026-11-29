@@ -2,21 +2,27 @@
 
 # Oakenshield
 
-**Oakenshield is a release process for decision logic written by AI, proven on live markets.** An agent writes the change, a Flagsmith flag holds it, a randomised experiment judges it on paper, guards protect the experiment, and a person approves each step.
+**Oakenshield is a release process for decision logic written by AI, proven on real markets.** An agent writes the change, a Flagsmith flag holds it, a randomised experiment judges it on paper, guards protect the experiment, and a person approves each step.
 
-The proof is a trading arena. Two AI agents each write a trading playbook. A coin is the control. Flagsmith deals every live market to one of the three, a rule fixed in advance decides, and a person approves the start and the rollout.
+The proof is a trading arena. Two AI agents each write a trading playbook. A coin is the control. Flagsmith deals every market to one of the three, a rule fixed in advance decides, and a person approves the start and the rollout.
 
-An agent can write a trading strategy in a minute and argue well for it. Arguing does not settle whether it beats a coin. Oakenshield gives two agents the same fact sheet and opposite convictions: one trades with the recent move, the other against it. Each writes a playbook and attacks the other's. Then the argument stops: both playbooks and a coin trade Polymarket's live five minute crypto markets in one Flagsmith experiment, and Flagsmith deals every market to one of the three at random. All of it is paper trading. No order is ever placed, and there is no account, wallet or key. The agents hold no credentials. Nothing starts and nothing rolls out without a person's yes.
+An agent can write a trading strategy in a minute and argue well for it. Arguing does not settle whether it beats a coin. Oakenshield gives two agents the same fact sheet and opposite convictions: one trades with the recent move, the other against it. Each writes a playbook and attacks the other's. Then the argument stops: both playbooks and a coin trade the same five minute markets in one Flagsmith experiment, and Flagsmith deals every market to one of the three at random. The main arena trades eight US large caps, as a replay of recorded exchange sessions. A second arena trades Polymarket's crypto markets live, and it is one click away on both pages. All of it is paper trading. No order is ever placed, and there is no account, wallet or key. The agents hold no credentials. Nothing starts and nothing rolls out without a person's yes.
 
-![The dashboard: both playbooks in plain words, with their right calls on the hours the agents saw and on the hours held back](docs/images/arena.png)
+![The dashboard: both playbooks of the stock arena in plain words, with their right calls on the sessions the agents saw and on the sessions held back](docs/images/arena.png)
 
-**The result, read once on 29 November 2026: the coin stays.** On 748 live markets the coin made the right call 53.8% of the time, Turncoat 52.4% and Flagbearer 46.7%. Flagsmith gave Turncoat a 37.7% chance to beat the coin and Flagbearer 4.4%, and the rule fixed before the start asked for more than 95%. None of the three made paper money. Two changes that an AI wrote and argued well for were stopped on paper, before either decided anything. That is what the process is for. The numbers are under [Result](#result).
+**The result on US stocks, read once on 29 November 2026: the coin stays.** On 792 recorded markets from the sessions of 23 and 24 November the coin made the right call 52.8% of the time, Turncoat 52.7% and Flagbearer 42.0%. Flagsmith gave Turncoat a 48.7% chance to beat the coin and Flagbearer 0.2%, and the rule fixed before the start asked for more than 95%. After costs both playbooks lost paper money, Turncoat $329.63 and Flagbearer $1,094.46, and the coin's gain of $162.75 is a coin's luck over 282 flips. This run is a replay of recorded sessions: the prices are from the past, and Flagsmith dealt and judged every market as it would a live one. The numbers are under [Result on US large caps](#result-on-us-large-caps).
 
-![The decided arena on the dashboard: the verdict, Flagsmith's numbers for the three versions, the second reading by five minute window, each agent's prediction and who approved what](docs/images/arena-result.png)
+![The decided stock arena on the dashboard: the verdict, Flagsmith's numbers for the three versions, the second reading by five minute window, each agent's prediction and who approved what](docs/images/arena-result.png)
+
+**The result on live crypto markets, read once the same day: the coin stays.** On 748 live Polymarket markets the coin made the right call 53.8% of the time, Turncoat 52.4% and Flagbearer 46.7%. Flagsmith gave Turncoat a 37.7% chance to beat the coin and Flagbearer 4.4%. None of the three made paper money. The numbers are under [Result](#result).
+
+In both arenas, playbooks that an AI wrote and argued well for were stopped on paper, before any of them decided anything. That is what the process is for.
+
+![The decided crypto arena on the dashboard, with the same parts](docs/images/arena-result-crypto.png)
 
 | Part | Path | What it is |
 |---|---|---|
-| **The arena** | `packages/arena`, `arenas/up-or-down`, `arenas/us-large-caps` | Two playbooks written by AI agents and a coin paper trade live five minute markets. One Flagsmith experiment with three versions, where one market is one unit, says whether either playbook beats the coin. Scenarios carry the same arena to US stocks, sector funds and crypto spot, for a desk to run on its own tickers. |
+| **The arena** | `packages/arena`, `arenas/us-large-caps`, `arenas/up-or-down` | Two playbooks written by AI agents and a coin paper trade five minute markets: US large caps as a replay of recorded sessions, and Polymarket's crypto markets live. One Flagsmith experiment with three versions, where one market is one unit, says whether either playbook beats the coin. Scenarios carry the same arena to US stocks, sector funds and crypto spot, for a desk to run on its own tickers. |
 | **The `flagsmith-duel` Agent Skill** | `skills/flagsmith-duel` | The Flagsmith half of the job for any coding agent and any flag, on the Flagsmith CLI: plan, start, seal, audit, verdict, rollout. One line of JSON per step. |
 
 ## The promotion ladder
@@ -25,8 +31,8 @@ An agent can write a new rule in a minute and argue well for it. Before that rul
 
 | | Rung | What it is here | State |
 |---|---|---|---|
-| 1 | Backtest | Each playbook is replayed on past markets. The agents saw 48 hours of them, and the newest 24 hours were held back and scored afterwards. A good backtest earns a place in the experiment and nothing more. | Built |
-| 2 | Paper experiment | The arena. One Flagsmith flag holds the versions, Flagsmith deals every live market to one of them at random, and a rule fixed before the start reads the result once. The fills come from real order books, and no money moves. | Built |
+| 1 | Backtest | Each playbook is replayed on past markets. The agents saw the older ones, and the newest were held back and scored afterwards. A good backtest earns a place in the experiment and nothing more. | Built |
+| 2 | Paper experiment | The arena. One Flagsmith flag holds the versions, Flagsmith deals every market to one of them at random, and a rule fixed before the start reads the result once. The prices are real, recorded for the stock arena and live for the crypto arena, and no money moves. | Built |
 | 3 | Small canary | With real stakes, the winner would next decide a small share of the traffic under the same loss limit. This project stops before that rung: everything here is paper, so there is no small real exposure to take. | Not built |
 | 4 | Full rollout | A person approves, Flagsmith completes the experiment with the winner, and the flag serves it to every market in that environment. Here that is still paper trading. | Built, on paper |
 
@@ -183,11 +189,11 @@ Each agent's prediction is scored by its mean absolute error against the observe
 - **Nobody made paper money.** At the prices paid, a trader needed about 54% right calls to break even: 54.2% for the coin and 53.8% for each playbook. The coin lost $33.61 on $2,620 staked, Turncoat $44.47 on $2,460 and Flagbearer $364.88 on $2,400. The coin's 53.8% is a coin's luck over 262 flips, not an edge.
 - **The predictions.** Both agents predicted 50% for the coin and put themselves about two points above it. Flagbearer's mean absolute error was 3.5 points and Turncoat's 3.0. Neither predicted that the coin would have the highest rate.
 - **A second reading, by window** (`check.json`, from `npm run arena -- check`). 748 settled markets in 104 five minute windows, and 10,000 draws of whole windows. Flagbearer is 7.1 points behind the coin (95% of the draws lie between −18.5 and +4.4) and ahead of it in 10.4% of the draws, where Flagsmith says 4.4%. Turncoat is 1.4 points behind (−11.9 to +8.7) and ahead in 39.4%, where Flagsmith says 37.7%. The window reading is less sure than Flagsmith's, as expected, and both fall on the same side of the 95% line.
-- **Approvals** (`duel.approvals.json`). The start: `kartik`, 28 November 2026 at 13:40 UTC, code `81bc221176`. The rollout: not approved as this is written. The verdict asks a person to roll out the control, and until that person says yes the experiment stays open in Flagsmith.
+- **Approvals** (`duel.approvals.json`). The start: `kartik`, 28 November 2026 at 13:40 UTC, code `81bc221176`. The rollout: `kartik`, 29 November 2026 at 11:22 UTC, code `6d14043f10`. The step that carries it out, `finish --approve 6d14043f10`, had not run as this is written, so the experiment was still open in Flagsmith.
 - **Skipped before the deal: 236 markets.** 117 had no one minute prices at the decision time, 90 were no longer an even bet (one side cost more than 65 cents; 54 of these were hype and 23 zec), 12 had no order book, 12 had a book too thin for the stake and 5 had no market on Polymarket. Each was dropped before any version was asked for it. No trade was voided.
 - **The loss limit never held the run.** The limit was a paper loss of $600 over the last 100 settled markets. The log has no halt. When the verdict was read the loss over the last 100 stood at $176.33.
 - **The run took 17 hours, not eight.** The runner was on a laptop, and from 22:35 UTC to 07:20 UTC the laptop slept in bursts. Of the 208 five minute windows between the first market and the last, the runner traded in 104, skipped every market in 19 (15 of them the first window after a wake, when the one minute prices were not in yet) and never saw 85. A window the runner never saw was dealt to nobody, so it favoured no version. It made the run longer and spread the sample over more hours of the day. A host that stays up is the answer to it: see [On a host instead of a laptop](#on-a-host-instead-of-a-laptop).
-- **The files are the run as it stood at the read.** `arenas/up-or-down/trades.jsonl` is the log up to the moment the verdict was read, 2,237 lines, and `state.json` is computed from those lines. After the read the runner trades on, because the experiment is open until a person approves the rollout. Those later markets are not part of this result, and the verdict is not read a second time.
+- **The files are the run as it stood at the read.** `arenas/up-or-down/trades.jsonl` is the log up to the moment the verdict was read, 2,237 lines, and `state.json` is computed from those lines. After the read the runner trades on, because the experiment is open until the rollout is carried out. Those later markets are not part of this result, and the verdict is not read a second time.
 
 ### What this does and does not show
 
@@ -252,11 +258,11 @@ Three rules keep a replay honest.
 
 With `venue.replay` taken out, the same brief is a live arena for the next session, and `npm run arena -- run` waits for the exchange to open.
 
-### The second arena: US large caps
+### The stock arena: US large caps
 
-`arenas/us-large-caps` is the first scenario written out: the brief from `init`, the whole debate (`record.json`) and the plan (`duel.json`). **It is ready to start and has not been started. No experiment exists for it in Flagsmith, and there is no result.** The plan step read Flagsmith and reports what the start would do: make the environment `Large caps`, the flag `trader_large_caps` with both variations, the three metrics and the experiment. A person approves that on their own terminal.
+`arenas/us-large-caps` is the first scenario written out and run, and it is the arena both pages open on. The folder holds the brief from `init`, the whole debate (`record.json`), the plan (`duel.json`), the seal, the approval, the trade log, the verdict and the second reading. **Experiment 2973 in the environment `Large caps` replayed the recorded sessions of 23 and 24 November 2026 and was read once: the coin stays.** The start made the environment, the flag `trader_large_caps` with both variations, the three metrics and the experiment, after a person approved it on their own terminal. The numbers are under [Result on US large caps](#result-on-us-large-caps).
 
-Both agents are `opus`. They saw 5,442 past markets from the sessions of 2 to 16 November 2026, where Up won 48.7%. The 2,080 markets of 17 to 20 November were held back. The experiment would replay the recorded sessions from 23 November on, which no agent and no rehearsal has seen.
+Both agents are `opus`. They saw 5,442 past markets from the sessions of 2 to 16 November 2026, where Up won 48.7%. The 2,080 markets of 17 to 20 November were held back. The experiment replayed the recorded sessions from 23 November on, which no agent and no rehearsal had seen.
 
 | | Flagbearer: momentum | Turncoat: reversal |
 |---|---|---|
@@ -295,6 +301,32 @@ A rehearsal without Flagsmith (`replay --dry`) traded the four held back session
 | Paper profit after costs, dollars | −824.00 | −2,248.09 | −228.80 |
 
 Every version lost paper money. A round trip costs 2 dollars and half of the five minute moves of these stocks are worth between 4 and 18 dollars on the position, so a trader needs a real edge to pay its costs, and a coin has none. These are the held back sessions the record already scores. They are not the experiment.
+
+### Result on US large caps
+
+**The coin stays.** Neither playbook beat the coin. Experiment 2973 in the environment `Large caps` was read once, on 29 November 2026 at 12:02 UTC, after every version had its 240 recorded markets. It is a replay of recorded sessions, those of 23 and 24 November 2026: the prices are from the past, and Flagsmith dealt and judged every market as it would a live one. Every number in this table is Flagsmith's.
+
+| | Coin (control) | Flagbearer (`agent_a`) | Turncoat (`agent_b`) |
+|---|---|---|---|
+| Markets (Flagsmith's exposures) | 282 | 269 | 241 |
+| Trade won | 52.8% (149) | 42.0% (113) | 52.7% (127) |
+| Chance to beat the coin (Flagsmith) | | 0.2% | 48.7% |
+| Trade placed (guardrail) | 100.0% (282) | 100.0% (269) | 100.0% (241) |
+| Paper profit per market, mean (watched) | +$0.58 (+$162.75 in all) | −$4.07 (−$1,094.46 in all) | −$1.37 (−$329.63 in all) |
+| Predicted by Flagbearer before the start | 50% | 49% | 51% |
+| Predicted by Turncoat before the start | 50% | 49.5% | 51% |
+
+- **The verdict**, as `arenas/us-large-caps/duel.verdict.json` holds it: "Control 52.8%. agent_a 42.0% (0.2% chance to beat control): did not clear 95.0%. agent_b 52.7% (48.7% chance to beat control): did not clear 95.0%. Neither beats the control version, so it stays. No guardrail fell."
+- **The experiment.** Number 2973 on the flag `trader_large_caps`. A person approved the start on 29 November 2026 at 11:51 UTC and Flagsmith started it at 11:53 UTC. The replay dealt 792 recorded markets in 99 five minute windows in under four minutes, from the first window of 23 November to the window of 18:20 UTC on 24 November, where the last version reached its 240. The verdict was read at 12:02 UTC, once Flagsmith had counted every outcome.
+- **Flagsmith and the trade log agree.** Flagsmith counted 282, 269 and 241 markets and 149, 113 and 127 won trades. The runner's own log holds the same six numbers.
+- **The split check.** p = 0.30, by this project's chi-square test on Flagsmith's visitor counts against the planned 34/33/33. The rule voids a run below 0.001. Flagsmith excluded no visitor.
+- **Agent against agent.** Turncoat's rate is 10.7 points above Flagbearer's, with p = 0.016 by this project's two proportion test on Flagsmith's counts. On these two sessions fading the move made more right calls than following it. Flagsmith compares each version with the control only, and the rule asks only whether a playbook beats the coin, which neither did.
+- **Paper money.** A position is 10,000 paper dollars and a round trip costs 2. The coin gained $162.75 over 282 positions, Turncoat lost $329.63 over 241 and Flagbearer lost $1,094.46 over 269. A coin has no edge, so its gain is luck.
+- **The predictions.** Both agents predicted 50% for the coin and put Turncoat at 51%. Flagbearer predicted 49% for itself and Turncoat predicted 49.5% for it. Flagbearer's mean absolute error was 3.8 points and Turncoat's 4.0.
+- **A second reading, by window** (`check.json`, from `npm run arena -- check arenas/us-large-caps`). 792 settled markets in 99 five minute windows, and 10,000 draws of whole windows. Flagbearer is 10.8 points behind the coin (95% of the draws lie between −20.3 and −0.9) and ahead of it in 1.6% of the draws, where Flagsmith says 0.2%. Turncoat is 0.1 points behind the coin (−10.4 to +10.1) and ahead in 48.8%, where Flagsmith says 48.7%. Both readings fall on the same side of the 95% line.
+- **Approvals** (`duel.approvals.json`). The start: `kartik`, 29 November 2026 at 11:51 UTC, code `9ac250ee65`. The rollout: not approved as this is written. The verdict asks a person to roll out the control, and until that person says yes the experiment stays open in Flagsmith.
+- **Nothing was skipped and the loss limit never held the run.** Every recorded market had a price at its open and at its end. The limit was a paper loss of $1,800 over the last 100 settled markets, and the log has no halt. When the replay ended the loss over the last 100 stood at $117.48.
+- **What a replay leaves out.** There is no slippage, no order that fails to fill and no feed that arrives late. It shows what the playbooks would have called on sessions they never saw, and nothing about a session that has not happened yet.
 
 ### The replay rehearsed against Flagsmith
 
