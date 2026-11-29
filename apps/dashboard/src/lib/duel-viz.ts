@@ -224,10 +224,7 @@ export function mountDuelViz(root: HTMLElement, opt: VizOptions): { destroy(): v
       const dots = (from: number, to: number, alpha: number) => {
         ctx.globalAlpha = alpha;
         ctx.beginPath();
-        for (let s = from; s < to; s++) {
-          ctx.moveTo(x(s) + radius, y(s));
-          ctx.arc(x(s), y(s), radius, 0, Math.PI * 2);
-        }
+        for (let s = from; s < to; s++) ctx.rect(x(s) - radius, y(s) - radius, radius * 2, radius * 2);
         ctx.fill();
       };
       dots(0, r.hits, 1);
@@ -249,7 +246,8 @@ export function mountDuelViz(root: HTMLElement, opt: VizOptions): { destroy(): v
       const y0 = PAD + (depth * pitch) / 2;
       r.ctx.globalAlpha = Math.min(1, q * 6) * (hit ? 1 : 1 - (1 - DIM) * e);
       r.ctx.beginPath();
-      r.ctx.arc(x0 + (x(slot[i]!) - x0) * e, y0 + (y(slot[i]!) - y0) * e, radius * (0.6 + 0.4 * e), 0, Math.PI * 2);
+      const half = radius * (0.6 + 0.4 * e);
+      r.ctx.rect(x0 + (x(slot[i]!) - x0) * e - half, y0 + (y(slot[i]!) - y0) * e - half, half * 2, half * 2);
       r.ctx.fill();
     }
     if (opt.status) {

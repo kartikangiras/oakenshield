@@ -42,7 +42,7 @@ interface Verdict {
 type Approvals = Partial<Record<'start' | 'finish', { code: string; at: string; by: string }>>;
 
 const AGENTS: AgentKey[] = ['agent_a', 'agent_b'];
-const ARM_COLOR: Record<string, string> = { control: 'var(--text-3)', agent_a: 'var(--accent)', agent_b: 'var(--brand-1)' };
+const ARM_COLOR: Record<string, string> = { control: 'var(--text-3)', agent_a: 'var(--brand-1)', agent_b: 'var(--accent)' };
 const POLL = 10_000;
 /** The arena the arena CLI works on when it is given no directory. */
 const FIRST = 'up-or-down';

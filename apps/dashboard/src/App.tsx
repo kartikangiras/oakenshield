@@ -84,7 +84,7 @@ function NotFound() {
 export function App() {
   const route = useRoute();
   const arenas = useArenas();
-  const [theme, setTheme] = useLocalStorage<Theme>('oak-theme', (document.documentElement.dataset.theme as Theme) ?? 'light');
+  const [theme, setTheme] = useLocalStorage<Theme>('oak-theme', (document.documentElement.dataset.theme as Theme) ?? 'dark');
   useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
 
   // `#/` and `#/arena` are the server's default arena and `#/arena/<folder>` is that one. Nothing else is a page.
@@ -101,14 +101,16 @@ export function App() {
       {/* Routes live in the hash, so the skip link moves focus itself. */}
       <a className="skip" href="#main" onClick={skip}>Skip to content</a>
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Oakenshield, the landing page">
-          <Logo size={24} />
-          <span>Oakenshield</span>
-        </a>
-        <ArenaNav arenas={arenas} open={open} />
-        <button type="button" className="round" title={`Switch to the ${other} theme`} aria-label={`Switch to the ${other} theme`} onClick={() => setTheme(other)}>
-          <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={20} />
-        </button>
+        <div className="topbar-in">
+          <a className="brand" href="/" aria-label="Oakenshield, the landing page">
+            <Logo size={24} />
+            <span>Oakenshield</span>
+          </a>
+          <ArenaNav arenas={arenas} open={open} />
+          <button type="button" className="round" title={`Switch to the ${other} theme`} aria-label={`Switch to the ${other} theme`} onClick={() => setTheme(other)}>
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={20} />
+          </button>
+        </div>
       </header>
       <main id="main" tabIndex={-1} className="content">
         {known ? <ArenaPage key={id ?? ''} id={id} arenas={arenas} /> : <NotFound />}

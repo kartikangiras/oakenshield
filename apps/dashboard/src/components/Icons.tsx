@@ -41,10 +41,10 @@ export function Icon({ name, size = 16, strokeWidth = 1.75, ...rest }: { name: I
 }
 
 export function Logo({ size = 24 }: { size?: number }) {
-  // The Oakenshield mark, in the accent colour.
+  // The Oakenshield mark, in the indigo of the brand.
   return (
     <svg width={size} height={size} viewBox={MARK_VIEWBOX} aria-hidden="true">
-      <path d={MARK_PATH} fillRule="evenodd" fill="var(--accent)" />
+      <path d={MARK_PATH} fillRule="evenodd" fill="var(--brand-1)" />
     </svg>
   );
 }

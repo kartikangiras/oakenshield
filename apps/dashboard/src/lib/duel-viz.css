@@ -9,14 +9,14 @@
 .dv-name { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 600; }
 .dv-note { font-size: 12px; line-height: 16px; color: var(--dv-muted, inherit); }
 .dv-win {
-  padding: 2px 8px; border-radius: 9999px; font-size: 12px; line-height: 16px; font-weight: 600;
+  padding: 2px 8px; border-radius: 4px; font-size: 12px; line-height: 16px; font-weight: 600;
   color: var(--dv-c); background: color-mix(in srgb, var(--dv-c) 16%, transparent);
   opacity: 0; transform: translateY(4px) scale(0.92);
   transition: opacity 700ms cubic-bezier(0.32, 0.72, 0, 1), transform 700ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 .dv-done .dv-win { opacity: 1; transform: none; }
 
-.dv-field { min-width: 0; background: var(--dv-track, transparent); border-radius: 8px; }
+.dv-field { min-width: 0; background: var(--dv-track, transparent); }
 .dv-dots { display: block; max-width: 100%; color: var(--dv-c); }
 
 .dv-score { display: grid; gap: 2px; justify-items: end; font-variant-numeric: tabular-nums; }
@@ -27,11 +27,11 @@
 
 .dv-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; font-size: 12px; line-height: 16px; color: var(--dv-muted, inherit); }
 .dv-key { display: inline-flex; align-items: center; gap: 8px; }
-.dv-key i { width: 8px; height: 8px; border-radius: 9999px; background: var(--dv-text, currentColor); }
+.dv-key i { width: 8px; height: 8px; background: var(--dv-text, currentColor); }
 .dv-key .dv-miss { opacity: 0.24; }
 .dv-replay {
   display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 4px 8px;
-  border: 0; border-radius: 9999px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer;
+  border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer;
   transition: color 300ms cubic-bezier(0.32, 0.72, 0, 1), background-color 300ms cubic-bezier(0.32, 0.72, 0, 1), transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 .dv-replay:hover { color: var(--dv-text, inherit); background: var(--dv-track, transparent); }
