@@ -965,6 +965,106 @@
         "approve": "9ac250ee65",
         "next": "Show this line to the person and ask to start. After a yes: start --approve 9ac250ee65"
       }
+    },
+    {
+      "at": "2026-11-29T11:24:45.512Z",
+      "step": "plan",
+      "line": {
+        "ok": true,
+        "flag": "trader_large_caps",
+        "environment": "Large caps",
+        "protected": true,
+        "arms": {
+          "control": 34,
+          "agent_a": 33,
+          "agent_b": 33
+        },
+        "goal": "trade_won",
+        "guardrails": [
+          "trade_placed"
+        ],
+        "watch": [
+          "paper_profit (mean, shown and not judged)"
+        ],
+        "rule": "needs 240 visitors per arm; a version wins above a 95.0% chance to beat control on the goal, unless its chance to beat control on a guardrail is below 5.0%",
+        "will": [
+          "create environment Large caps",
+          "create flag trader_large_caps",
+          "add version agent_a",
+          "add version agent_b",
+          "create metric for trade_won",
+          "create metric for trade_placed",
+          "create metric for paper_profit (mean)",
+          "create experiment",
+          "start it"
+        ],
+        "files_using": {
+          "trader_large_caps": 5,
+          "trade_won": 16,
+          "trade_placed": 16,
+          "paper_profit": 14
+        },
+        "approve": "9ac250ee65",
+        "next": "Show this line to the person and ask to start. After a yes: start --approve 9ac250ee65"
+      }
+    },
+    {
+      "at": "2026-11-29T11:51:55.393Z",
+      "step": "approve",
+      "line": {
+        "ok": true,
+        "approved": "start",
+        "code": "9ac250ee65",
+        "next": "start --approve 9ac250ee65"
+      }
+    },
+    {
+      "at": "2026-11-29T11:53:10.070Z",
+      "step": "start",
+      "line": {
+        "ok": true,
+        "experiment": 2973,
+        "status": "running",
+        "environment": "Large caps",
+        "served": {
+          "control": 11,
+          "agent_a": 11,
+          "agent_b": 8
+        },
+        "seal": "arenas/us-large-caps/duel.seal.json",
+        "next": "Send visitors. Check with: audit. When each arm has 240: verdict"
+      }
+    },
+    {
+      "at": "2026-11-29T11:57:51.886Z",
+      "step": "audit",
+      "line": {
+        "ok": true,
+        "sealed": true,
+        "status": "running",
+        "experiment": 2973,
+        "since": "2026-11-29T11:53:08.393912Z",
+        "next": "verdict"
+      }
+    },
+    {
+      "at": "2026-11-29T12:02:37.183Z",
+      "step": "verdict",
+      "line": {
+        "ok": true,
+        "state": "decided",
+        "winner": "control",
+        "why": "Control 52.8%. agent_a 42.0% (0.2% chance to beat control): did not clear 95.0%. agent_b 52.7% (48.7% chance to beat control): did not clear 95.0%. Neither beats the control version, so it stays. No guardrail fell.",
+        "read_at": "2026-11-29T12:02:37.173Z",
+        "arms": {
+          "control": "149/282",
+          "agent_a": "113/269",
+          "agent_b": "127/241"
+        },
+        "details": "arenas/us-large-caps/duel.verdict.json",
+        "approve": "77c970d100",
+        "next": "Show this line to the person and ask to roll out control. After a yes: finish --approve 77c970d100"
+      }
     }
   ]
 }

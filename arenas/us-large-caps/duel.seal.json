@@ -1,0 +1,34 @@
+{
+  "code": "9ac250ee65",
+  "experiment": 2973,
+  "feature": 310104,
+  "flag": "trader_large_caps",
+  "environment": {
+    "id": 122127,
+    "key": "cLtVUTEcodRCZe5aSWEdZC",
+    "name": "Large caps"
+  },
+  "control": "{\"version\":1,\"kind\":\"coin\",\"seed\":\"oakenshield-us-large-caps-2026-11-28\"}",
+  "split": {
+    "control": 34,
+    "agent_a": 33,
+    "agent_b": 33
+  },
+  "versions": {
+    "agent_b": {
+      "id": 40436,
+      "sha": "5a9482b3b4f51fbecc106db00fc54a291cd88f047bbac0682dc6ce17dc838717"
+    },
+    "agent_a": {
+      "id": 40435,
+      "sha": "59755894206f46e4bff134016153d3bf6351b4c370688389ae59d34ba2b989c0"
+    }
+  },
+  "metrics": {
+    "trade_won": 2745,
+    "trade_placed": 2746,
+    "paper_profit": 2747
+  },
+  "started_at": "2026-11-29T11:53:08.393912Z",
+  "updated_at": "2026-11-29T11:53:08.397348Z"
+}

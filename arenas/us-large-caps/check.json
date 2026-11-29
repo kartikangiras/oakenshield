@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "computed_at": "2026-11-29T12:02:45.585Z",
+  "method": "10000 draws of whole five minute windows, with replacement, from the settled markets of the experiment; each draw compares every playbook's share of right calls with the coin's.",
+  "draws": 10000,
+  "windows": 99,
+  "markets": 792,
+  "arms": {
+    "control": {
+      "markets": 282,
+      "won": 149,
+      "rate": 0.5284,
+      "break_even": 0,
+      "profit": 162.75
+    },
+    "agent_a": {
+      "markets": 269,
+      "won": 113,
+      "rate": 0.4201,
+      "break_even": 0,
+      "profit": -1094.46
+    },
+    "agent_b": {
+      "markets": 241,
+      "won": 127,
+      "rate": 0.527,
+      "break_even": 0,
+      "profit": -329.63
+    }
+  },
+  "against_control": {
+    "agent_a": {
+      "diff": -0.1083,
+      "low": -0.2028,
+      "high": -0.0093,
+      "chance_to_win": 0.0163
+    },
+    "agent_b": {
+      "diff": -0.0014,
+      "low": -0.104,
+      "high": 0.101,
+      "chance_to_win": 0.4879
+    }
+  },
+  "flagsmith": {
+    "agent_a": 0.002364214522062147,
+    "agent_b": 0.48727796054064093
+  }
+}
