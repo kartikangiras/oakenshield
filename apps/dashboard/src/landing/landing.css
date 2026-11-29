@@ -608,3 +608,10 @@ html[data-market='stocks'] [data-for='crypto'], html[data-market='crypto'] [data
   .js [data-reveal]:not(.in) .chance-bar i { transform: none; }
   .tape { overflow-x: auto; }
 }
+
+/* The trading desk, as a picture of the page, with the flags that run it. */
+.desk-shot { margin: 48px 0 0; border: 1px solid var(--line); background: var(--card); }
+.desk-shot img { display: block; width: 100%; height: auto; }
+.desk-shot figcaption { padding: 16px 24px; border-top: 1px solid var(--line); font-size: 14px; line-height: 20px; color: var(--muted); text-wrap: pretty; }
+.desk-shot code { font-family: var(--mono); font-size: 12px; color: var(--text-2); }
+.desk-cta { margin-top: 32px; display: flex; justify-content: center; }

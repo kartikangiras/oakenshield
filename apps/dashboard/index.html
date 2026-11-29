@@ -35,14 +35,11 @@
           <span>Oakenshield</span>
         </a>
         <ul class="nav-links">
-          <li><a href="#ladder">The ladder</a></li>
           <li><a href="#how">How it works</a></li>
-          <li><a href="#arena">The arena</a></li>
-          <li><a href="#scenarios">Scenarios</a></li>
-          <li><a href="#guards">Guards</a></li>
-          <li><a href="#skill">Skill</a></li>
+          <li><a href="#arena">The result</a></li>
+          <li><a href="#skill">Agent Skill</a></li>
+          <li><a href="#desk">Trading desk</a></li>
           <li><a href="#faq">FAQ</a></li>
-          <li><a href="/app/#/desk">Trading desk</a></li>
         </ul>
         <a class="btn btn-dark btn-sm nav-cta" href="/app/">
           Watch the arena
@@ -54,14 +51,11 @@
       </nav>
       <div class="menu" id="menu" hidden>
         <ul>
-          <li><a href="#ladder">The ladder</a></li>
           <li><a href="#how">How it works</a></li>
-          <li><a href="#arena">The arena</a></li>
-          <li><a href="#scenarios">Scenarios</a></li>
-          <li><a href="#guards">Guards</a></li>
-          <li><a href="#skill">Skill</a></li>
+          <li><a href="#arena">The result</a></li>
+          <li><a href="#skill">Agent Skill</a></li>
+          <li><a href="#desk">Trading desk</a></li>
           <li><a href="#faq">FAQ</a></li>
-          <li><a href="/app/#/desk">Trading desk</a></li>
           <li><a href="/app/">Watch the arena</a></li>
         </ul>
       </div>
@@ -222,90 +216,10 @@
         </p>
       </section>
 
-      <section class="section" id="ladder" aria-labelledby="ladder-title">
-        <div class="wrap">
-          <header class="section-head" data-reveal>
-            <p class="eyebrow">01 <span>/</span> The promotion ladder</p>
-            <h2 id="ladder-title">A release process for decisions an AI wrote</h2>
-            <p class="section-lede">An agent can write a new rule in a minute and argue well for it. Before that rule decides anything, it climbs one rung at a time, and a person approves each climb. The arena is the second rung, run in the open.</p>
-          </header>
-          <ol class="ladder">
-            <li class="rung" data-reveal>
-              <span class="step-n">01</span>
-              <h3>Backtest</h3>
-              <p>Each playbook is replayed on past markets. <span data-for="stocks">The agents saw the sessions of 2 to 16 November, and the sessions of 17 to 20 November were held back and scored afterwards.</span><span data-for="crypto">The agents saw <span data-fill="hours.seen">48</span> hours of them, and the newest <span data-fill="hours.held">24</span> hours were held back and scored afterwards.</span> A good backtest earns a place in the experiment and nothing more.</p>
-              <span class="rung-state">Built</span>
-            </li>
-            <li class="rung here" data-reveal>
-              <span class="step-n">02</span>
-              <h3>Paper experiment</h3>
-              <p>One Flagsmith flag holds the versions. Flagsmith deals every <span data-for="stocks">recorded</span><span data-for="crypto">live</span> market to one of them at random, and a rule fixed before the start reads the result once. <span data-for="stocks">The prices are the recorded prices of real sessions, and no money moves.</span><span data-for="crypto">The fills come from real order books, and no money moves.</span></p>
-              <span class="rung-state">The arena</span>
-            </li>
-            <li class="rung" data-reveal>
-              <span class="step-n">03</span>
-              <h3>Small canary</h3>
-              <p>With real stakes, the winner would next decide a small share of the traffic under the same loss limit. This project stops before that rung: everything here is paper, so there is no small real exposure to take.</p>
-              <span class="rung-state none">Not built</span>
-            </li>
-            <li class="rung" data-reveal>
-              <span class="step-n">04</span>
-              <h3>Full rollout</h3>
-              <p>A person approves. Flagsmith completes the experiment with the winner and the flag serves it to every market in that environment. Here that is still paper trading.</p>
-              <span class="rung-state">Built, on paper</span>
-            </li>
-          </ol>
-          <p class="fine" data-reveal>Beating the coin is not making money: a playbook also has to pay for <span data-for="stocks">what every round trip costs</span><span data-for="crypto">the spread and the fee</span>. A win on one rung earns the next rung, not real money.</p>
-
-          <div class="sub" data-reveal>
-            <h3 class="sub-title">The same rungs for other decision logic</h3>
-            <p class="sub-lede">Trading is the proof because a market answers in five minutes and a paper trade costs nothing. The same flag, experiment, guards and approvals fit any decision an agent can write as a flag's value and a metric can judge. These are examples of where it fits, not customers.</p>
-            <ul class="cases">
-              <li>
-                <h4>Pricing and discount rules</h4>
-                <dl>
-                  <div><dt>Control</dt><dd>The price list in use today</dd></div>
-                  <div><dt>Unit</dt><dd>One customer</dd></div>
-                  <div><dt>Goal</dt><dd>Orders paid</dd></div>
-                  <div><dt>Guardrail</dt><dd>Refunds</dd></div>
-                </dl>
-              </li>
-              <li>
-                <h4>Fraud thresholds</h4>
-                <dl>
-                  <div><dt>Control</dt><dd>The threshold in use today</dd></div>
-                  <div><dt>Unit</dt><dd>One payment</dd></div>
-                  <div><dt>Goal</dt><dd>Fraud caught before it settles</dd></div>
-                  <div><dt>Guardrail</dt><dd>Good payments declined</dd></div>
-                </dl>
-              </li>
-              <li>
-                <h4>Prompt or model version changes</h4>
-                <dl>
-                  <div><dt>Control</dt><dd>The prompt and model in use today</dd></div>
-                  <div><dt>Unit</dt><dd>One conversation</dd></div>
-                  <div><dt>Goal</dt><dd>Tasks finished without a person</dd></div>
-                  <div><dt>Guardrail</dt><dd>Answers a person had to correct</dd></div>
-                </dl>
-              </li>
-              <li>
-                <h4>Ranking</h4>
-                <dl>
-                  <div><dt>Control</dt><dd>The order of results today</dd></div>
-                  <div><dt>Unit</dt><dd>One visitor</dd></div>
-                  <div><dt>Goal</dt><dd>Searches that end in a click</dd></div>
-                  <div><dt>Guardrail</dt><dd>Searches typed again in other words</dd></div>
-                </dl>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
       <section class="section" id="how" aria-labelledby="how-title">
         <div class="wrap">
           <header class="section-head" data-reveal>
-            <p class="eyebrow">02 <span>/</span> How it works</p>
+            <p class="eyebrow">01 <span>/</span> How it works</p>
             <h2 id="how-title">An argument about trading, settled like any other experiment</h2>
             <p class="section-lede">An agent can write a trading playbook in a minute and argue well for it. A good backtest does not settle whether it works, so the arena hands the question to <span data-for="stocks">markets no agent has seen</span><span data-for="crypto">live markets</span> and to a rule written down before the first one.</p>
           </header>
@@ -326,28 +240,13 @@
               <p>The verdict is read once, when every version has its <span data-fill="rule.min">240</span> markets, by a rule fixed before the start. Nothing starts and nothing rolls out without a person's yes, typed on their own terminal.</p>
             </li>
           </ol>
-
-          <div class="sub" data-reveal>
-            <h3 class="sub-title">The eight steps, and who does each</h3>
-            <ol class="timeline">
-              <li><span class="t-n">01</span><span class="t-name">The brief</span><span class="who who-person">A person</span><span class="t-what">Writes one goal, the event that counts, the venue, the paper stake and the rule.</span></li>
-              <li><span class="t-n">02</span><span class="t-name">Two playbooks</span><span class="who who-agents">The agents</span><span class="t-what">Each gets the same fact sheet on <span data-fill="past.seen">5,442</span> past markets: how often Up won, split by each of ten price signals. Each writes rules over those signals, a hypothesis in one sentence and a prediction.</span></li>
-              <li><span class="t-n">03</span><span class="t-name">Cross examination</span><span class="who who-agents">The agents</span><span class="t-what">Each attacks the other's playbook and may revise its own once. The newest <span data-fill="past.held">2,080</span> markets are held back from both and scored afterwards.</span></li>
-              <li><span class="t-n">04</span><span class="t-name">Start approved</span><span class="who who-person">A person</span><span class="t-what">Nothing exists in Flagsmith until now. The person types the environment's name on their own terminal and passes an approval code.</span></li>
-              <li><span class="t-n">05</span><span class="t-name">The deal</span><span class="who who-flagsmith">Flagsmith</span><span class="t-what">One flag, three versions. For every <span data-for="stocks">recorded</span><span data-for="crypto">live</span> market the runner calls <code>getExperimentFlag</code> with the market as the identity, and Flagsmith answers who trades it.</span></li>
-              <li><span class="t-n">06</span><span class="t-name">Paper trades</span><span class="who who-runner">The runner</span><span class="t-what">Makes that version's call, <span data-for="stocks">opens a paper position at the recorded price and closes it five minutes later</span><span data-for="crypto">fills it from the real order book and settles it when Polymarket resolves the market</span>. Each outcome goes to Flagsmith as an event.</span></li>
-              <li><span class="t-n">07</span><span class="t-name">The verdict</span><span class="who who-referee">The referee</span><span class="t-what">Read once, when every version has its planned sample. "Neither beats the coin" is a valid answer.</span></li>
-              <li><span class="t-n">08</span><span class="t-name">Rollout approved</span><span class="who who-person">A person</span><span class="t-what">A second yes. Flagsmith completes the experiment with the winner, and the flag serves it to every market in that environment.</span></li>
-            </ol>
-            <p class="fine">The start, the verdict and the rollout are the <code>flagsmith-duel</code> skill's script, which reaches Flagsmith's experiments API through the Flagsmith CLI. The runner reads the flag and sends its events with the Flagsmith SDK.</p>
-          </div>
         </div>
       </section>
 
       <section class="section" id="arena" aria-labelledby="arena-title">
         <div class="wrap">
           <header class="section-head" data-reveal>
-            <p class="eyebrow">03 <span>/</span> The experiment</p>
+            <p class="eyebrow">02 <span>/</span> The experiment</p>
             <h2 id="arena-title">Momentum against reversal, with a coin in between</h2>
             <p class="section-lede"><span data-for="stocks">The venue is eight large US stocks, AAPL, MSFT, NVDA, AMZN, GOOGL, META, TSLA and JPM, in five minute markets of the regular session, replayed from recorded sessions.</span><span data-for="crypto">The venue is Polymarket's five minute Up or Down markets on eight crypto assets.</span> A market resolves Up when the price at the end of its five minutes is at or above the price at the start. <span data-for="stocks">A version goes long for Up or short for Down with $10,000 of paper money, and a round trip costs $2.</span><span data-for="crypto">Counting the spread and the fee, a trader breaks even at about 53 percent right calls.</span></p>
           </header>
@@ -448,149 +347,10 @@
         </div>
       </section>
 
-      <section class="section" id="scenarios" aria-labelledby="scenarios-title">
-        <div class="wrap">
-          <header class="section-head" data-reveal>
-            <p class="eyebrow">04 <span>/</span> Scenarios</p>
-            <h2 id="scenarios-title">The same experiment on the markets a desk trades</h2>
-            <p class="section-lede">A scenario is a ready made brief: the venue, the assets, what a paper trade costs there and the loss limit it trades under. The experiment around it stays the same: two playbooks and a coin, one flag, a rule fixed before the start, read once. Four ship with the arena.</p>
-          </header>
-          <!-- landing.ts shows a scenario's state when the server lists an arena under the name in data-scene. -->
-          <ul class="cases scenes">
-            <li data-reveal>
-              <div class="scene-name">
-                <h3>US large caps</h3>
-                <code>us-large-caps</code>
-                <a class="scene-state none" href="/app/#/arena/us-large-caps" data-scene="us-large-caps" hidden></a>
-              </div>
-              <dl>
-                <div><dt>Market</dt><dd>Eight large US stocks, long or short for five minutes. The playbooks also read SPY.</dd></div>
-                <div><dt>When it trades</dt><dd>A replay of recorded sessions, 10:35 to 15:55 New York time</dd></div>
-                <div><dt>A paper trade</dt><dd>A $10,000 position, $2 a round trip</dd></div>
-                <div><dt>Loss limit</dt><dd>$1,800 over 100 settled markets</dd></div>
-              </dl>
-            </li>
-            <li data-reveal>
-              <div class="scene-name">
-                <h3>Crypto, up or down</h3>
-                <code>crypto-up-or-down</code>
-                <a class="scene-state none" href="/app/#/arena/up-or-down" data-scene="up-or-down">Open the arena</a>
-              </div>
-              <dl>
-                <div><dt>Market</dt><dd>Polymarket's five minute Up or Down markets on eight crypto assets</dd></div>
-                <div><dt>When it trades</dt><dd>Around the clock, as each market opens</dd></div>
-                <div><dt>A paper trade</dt><dd>$10 on one side, filled from the real order book</dd></div>
-                <div><dt>Loss limit</dt><dd>$600 over 100 settled markets</dd></div>
-              </dl>
-            </li>
-            <li data-reveal>
-              <div class="scene-name">
-                <h3>US sector funds</h3>
-                <code>us-sectors</code>
-                <a class="scene-state none" href="/app/#/arena/us-sectors" data-scene="us-sectors" hidden></a>
-              </div>
-              <dl>
-                <div><dt>Market</dt><dd>Eight sector funds, from technology to utilities, long or short for five minutes. The playbooks also read SPY.</dd></div>
-                <div><dt>When it trades</dt><dd>A replay of recorded sessions, 10:35 to 15:55 New York time</dd></div>
-                <div><dt>A paper trade</dt><dd>A $10,000 position, $2 a round trip</dd></div>
-                <div><dt>Loss limit</dt><dd>$1,100 over 100 settled markets</dd></div>
-              </dl>
-            </li>
-            <li data-reveal>
-              <div class="scene-name">
-                <h3>Crypto spot</h3>
-                <code>crypto-spot</code>
-                <a class="scene-state none" href="/app/#/arena/crypto-spot" data-scene="crypto-spot" hidden></a>
-              </div>
-              <dl>
-                <div><dt>Market</dt><dd>Eight crypto assets, long or short for five minutes, priced from Binance's one minute spot prices. The playbooks also read Bitcoin.</dd></div>
-                <div><dt>When it trades</dt><dd>Around the clock, 96 markets an hour</dd></div>
-                <div><dt>A paper trade</dt><dd>A $1,000 position, 40 cents a round trip</dd></div>
-                <div><dt>Loss limit</dt><dd>$300 over 100 settled markets</dd></div>
-              </dl>
-            </li>
-          </ul>
-          <p class="fine" data-reveal>Stocks and funds trade on paper from a public one minute price feed, and a desk with its own prices adds them as one venue driver. There is no broker and no order is ever placed. The agents study the weeks before the replayed sessions and never see those sessions. With the replay taken out of its brief, a stock arena trades the regular session on a market day.</p>
-
-          <div class="sub" data-reveal>
-            <h3 class="sub-title">Start one for your desk</h3>
-            <p class="sub-lede">Your own tickers, your own costs, your own loss limit, your own two ideas. One command writes the brief from a scenario, and every arena is its own experiment: its own flag in its own Flagsmith environment.</p>
-            <div class="install">
-              <pre><code id="desk-line">npm run arena -- init arenas/my-desk --scenario us-large-caps --assets aapl,msft</code></pre>
-              <button class="copy" type="button" data-copy="desk-line">
-                <svg class="copy-ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg>
-                <svg class="done-ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg>
-                <span class="copy-label" aria-live="polite">Copy</span>
-              </button>
-            </div>
-            <ol class="timeline desk">
-              <li><span class="t-n">01</span><span class="t-name">The brief</span><span class="who who-person">A person</span><span class="t-what">Edits <code>arenas/my-desk/brief.json</code>: the assets, the stake, what a trade costs, the loss limit, and the name, stance and conviction of either agent.</span></li>
-              <li><span class="t-n">02</span><span class="t-name">The debate</span><span class="who who-agents">The agents</span><span class="t-what"><code>npm run arena -- debate arenas/my-desk</code>. Each agent studies the venue's past markets, writes its playbook, attacks its rival's and may revise once. The newest markets are held back from both.</span></li>
-              <li><span class="t-n">03</span><span class="t-name">The start</span><span class="who who-person">A person</span><span class="t-what"><code>npm run arena -- approve arenas/my-desk start</code>, typed on their own terminal. Nothing exists in Flagsmith before that.</span></li>
-              <li><span class="t-n">04</span><span class="t-name">Run or replay</span><span class="who who-runner">The runner</span><span class="t-what"><code>run</code> trades the venue's markets as they open, and <code>replay</code> trades the recorded sessions a brief names. <code>replay --dry</code> rehearses first, without Flagsmith.</span></li>
-            </ol>
-            <p class="fine">An arena with a brief shows up on the dashboard beside the others, with its own names, venue and state.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="guards" aria-labelledby="guards-title">
-        <div class="wrap">
-          <header class="section-head" data-reveal>
-            <p class="eyebrow">05 <span>/</span> Guards</p>
-            <h2 id="guards-title">Three guards keep the run honest</h2>
-            <p class="section-lede">An arena can go wrong in three places: in what an agent writes, in Flagsmith while the experiment runs, and in which markets get counted. Each has its own guard.</p>
-          </header>
-          <ul class="cards">
-            <li class="card" data-reveal>
-              <svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M239.43,133l-32-80h0a8,8,0,0,0-9.16-4.84L136,62V40a8,8,0,0,0-16,0V65.58L54.26,80.19A8,8,0,0,0,48.57,85h0v.06L16.57,165a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32a7.92,7.92,0,0,0-.57-3L66.92,93.77,120,82V208H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16H136V78.42L187,67.1,160.57,133a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32A7.92,7.92,0,0,0,239.43,133ZM56,184c-7.53,0-22.76-3.61-23.93-14.64L56,109.54l23.93,59.82C78.76,180.39,63.53,184,56,184Zm144-32c-7.53,0-22.76-3.61-23.93-14.64L200,77.54l23.93,59.82C222.76,148.39,207.53,152,200,152Z"/></svg>
-              <p class="when">Before the start</p>
-              <h3>The playbook referee</h3>
-              <p>A playbook is data, not code: at most 8 rules over ten price signals. The referee runs each one on the past markets and rejects it when it says the same side more than 70% of the time or has a rule that fired fewer than 5 times.</p>
-            </li>
-            <li class="card" data-reveal>
-              <svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z"/></svg>
-              <p class="when">During the run, in Flagsmith</p>
-              <h3>The seal and the audit</h3>
-              <p>The start writes a seal: the experiment, the split, the metrics and a hash of every version's contents. The audit compares Flagsmith with the seal and reports a changed split, an edited, deleted, added or renamed version, changed metrics, a changed audience or a pause.</p>
-            </li>
-            <li class="card" data-reveal>
-              <svg class="ico" viewBox="0 0 256 256" aria-hidden="true"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"/></svg>
-              <p class="when">During the run, in the runner</p>
-              <h3>No say in who trades what</h3>
-              <p>A market is dropped for <span data-for="stocks">a missing price at its open or its end</span><span data-for="crypto">missing prices or a thin order book</span> before any version is asked for it, so a skip cannot favour one. Once Flagsmith has named a version, the market counts whatever happens.</p>
-            </li>
-          </ul>
-
-          <div class="note" data-reveal>
-            <h3>Why the seal exists</h3>
-            <p>We expected Flagsmith to lock a running experiment. When we tested Flagsmith Cloud on 27 November 2026, its Admin API accepted a change of split, an edit to a version's value and the deletion of a version while an experiment was running, and a paused experiment went on serving every version. So the lock is the skill's own: the verdict and the rollout refuse while the seal is broken.</p>
-          </div>
-
-          <div class="sub" data-reveal>
-            <h3 class="sub-title">Controls while it trades</h3>
-            <dl class="facts three">
-              <div><dt>Loss limit</dt><dd>Once the last 100 settled markets have lost <span data-for="stocks">1,800</span><span data-for="crypto">600</span> paper dollars between them, every version stops. All stop together, so the stop cannot favour one.</dd></div>
-              <div><dt>Restart by a person</dt><dd>A stop outlasts a restart of the runner. Trading resumes only when a person types the environment's name in their own terminal.</dd></div>
-              <div data-for="stocks"><dt>Sessions no agent saw</dt><dd>The fact sheet ends where the replay begins. A brief whose past markets run later than the first replayed session is refused.</dd></div>
-              <div data-for="crypto"><dt>A switch in Flagsmith</dt><dd>The flag <code>arena_trading</code> is the operator's. Turn it off and every version pauses in about half a minute. Turn it on and trading resumes.</dd></div>
-              <div data-for="stocks"><dt>A rehearsal never trades them</dt><dd>A dry replay trades the held back sessions, which the record already scores, and never the sessions of the experiment. Nobody knows the result before Flagsmith is read once.</dd></div>
-              <div data-for="crypto"><dt>Tighter, never looser</dt><dd>The same flag's value can lower the loss limit while the arena trades. It cannot raise it: that takes a change to the brief and a restart of the runner.</dd></div>
-              <div><dt>Heartbeat</dt><dd><span data-for="stocks">A live runner</span><span data-for="crypto">The runner</span> reports at least once a minute. After three quiet minutes the dashboard says when it was last heard.</dd></div>
-              <div><dt>Fixed sample, read once</dt><dd><span data-fill="rule.min">240</span> markets per version, set before the start. The result is read once, so nobody can stop on a lucky streak.</dd></div>
-              <div><dt>Caps on every market</dt><dd><span data-fill="stake">$10,000</span> of paper money a market. <span data-for="stocks">A recorded market with no price at its open or its end is skipped.</span><span data-for="crypto">A market is skipped when a side costs more than 0.65 a share or the order book is too thin for the stake.</span></dd></div>
-              <div data-for="stocks"><dt>Costs in every profit</dt><dd>A side costs one basis point of the position, $2 a round trip. The dashboard shows each version's paper profit after that cost, next to its right calls.</dd></div>
-              <div data-for="crypto"><dt>Break even beside the win rate</dt><dd>The dashboard shows the share of right calls each version needs to pay for the spread and the fee, next to the share it got.</dd></div>
-              <div><dt>One runner</dt><dd>A lock beside the trade log keeps a second runner from trading the same markets twice.</dd></div>
-            </dl>
-          </div>
-        </div>
-      </section>
-
       <section class="section" id="skill" aria-labelledby="skill-title">
         <div class="wrap">
           <header class="section-head" data-reveal>
-            <p class="eyebrow">06 <span>/</span> Agent Skill</p>
+            <p class="eyebrow">03 <span>/</span> Agent Skill</p>
             <h2 id="skill-title">The same job for any coding agent and any flag</h2>
             <p class="section-lede"><code>flagsmith-duel</code> is the Flagsmith half of the arena's experiment as an Agent Skill: one job from plan to rollout, on the Flagsmith CLI. A version's value is any text or JSON, so it settles a disagreement about a message, a price, a screen or a trading playbook the same way.</p>
           </header>
@@ -630,10 +390,42 @@
         </div>
       </section>
 
+      <section class="section" id="desk" aria-labelledby="desk-title">
+        <div class="wrap">
+          <header class="section-head" data-reveal>
+            <p class="eyebrow">04 <span>/</span> Trading desk</p>
+            <h2 id="desk-title">Put the agents to work on a market you pick</h2>
+            <p class="section-lede">An arena answers one question. The trading desk is for trying the agents yourself: real prices, paper money, and the whole desk run from Flagsmith flags.</p>
+          </header>
+          <ol class="steps-grid">
+            <li class="step" data-reveal>
+              <span class="step-n">01</span>
+              <h3>Pick a mode and a market</h3>
+              <p>A demo replay of the latest session at speed, or real markets as they trade. Eight large US stocks, or Bitcoin, Ether, Solana, XRP and Dogecoin.</p>
+            </li>
+            <li class="step" data-reveal>
+              <span class="step-n">02</span>
+              <h3>Switch the agents on</h3>
+              <p><span data-name="agent_a">Flagbearer</span>, <span data-name="agent_b">Turncoat</span> and the coin call every five minute market with the playbooks their arena sealed. Let them all trade, or let the flag deal each market to one of them.</p>
+            </li>
+            <li class="step" data-reveal>
+              <span class="step-n">03</span>
+              <h3>Trade beside them</h3>
+              <p>Size the position, call the next market up or down, and watch every order fill and settle, with each one's paper P&amp;L on the chart.</p>
+            </li>
+          </ol>
+          <figure class="desk-shot" data-reveal>
+            <img src="/landing/desk.jpg" width="1200" height="1110" loading="lazy" alt="The trading desk: Flagsmith's five switches for the desk, a replay of NVDA's latest session with each market dealt to one agent, their banked paper profit, the order ticket and the blotter">
+            <figcaption><code>desk_open</code> closes the desk, <code>desk_flagbearer</code>, <code>desk_turncoat</code> and <code>desk_coin</code> seat each agent, and <code>desk_dealer</code> deals the markets, the market's name its identity. A change in Flagsmith reaches the desk within half a minute, with no deploy.</figcaption>
+          </figure>
+          <p class="desk-cta" data-reveal><a class="btn btn-dark" href="/app/#/desk">Open the trading desk</a></p>
+        </div>
+      </section>
+
       <section class="section" id="faq" aria-labelledby="faq-title">
         <div class="wrap narrow">
           <header class="section-head" data-reveal>
-            <p class="eyebrow">07 <span>/</span> FAQ</p>
+            <p class="eyebrow">05 <span>/</span> FAQ</p>
             <h2 id="faq-title">Questions worth asking first</h2>
           </header>
           <div class="faq" data-reveal>
@@ -643,7 +435,7 @@
             </details>
             <details>
               <summary>Is this only for trading?</summary>
-              <p>No. Trading is the proof because a market answers in five minutes. The flag, the experiment, the guards and the approvals do not depend on what the versions decide. <a href="#ladder">The ladder</a> lists pricing rules, fraud thresholds, prompt or model changes and ranking as other fits. None of those has been run with it yet.</p>
+              <p>No. Trading is the proof because a market answers in five minutes. The flag, the experiment and the approvals do not depend on what the versions decide, so the same skill can settle a pricing rule, a fraud threshold, a prompt or a ranking. None of those has been run with it yet.</p>
             </details>
             <details>
               <summary>What stops a playbook that goes badly wrong?</summary>
@@ -654,16 +446,8 @@
               <p>Because it is the honest baseline. <span data-for="stocks">Over five minutes a stock rises about as often as it falls, so a trader with no edge is right about half the time.</span><span data-for="crypto">Both sides of a market cost about 50 cents a share when the trade is made, so a trader with no edge is right about half the time.</span> The coin's call is one bit of a hash of a published seed and the market's name, so anyone can check it.</p>
             </details>
             <details>
-              <summary>Where do the prices come from?</summary>
-              <p><span data-for="stocks">The one minute prices of the regular session in New York come from Yahoo's public chart data, a demonstration feed that a desk replaces with its own. Markets, signals and outcomes are built from those prices.</span><span data-for="crypto">Markets, order books and resolutions come from Polymarket's public data. The price signals a playbook reads come from Binance's public market data.</span> All of it is read without an account.</p>
-            </details>
-            <details>
               <summary>Which run is live and which is a replay?</summary>
               <p>The crypto arena traded Polymarket's markets live, as they opened. The stock arena is a replay of recorded sessions, those of 23 and 24 November 2026, because an exchange is closed at the weekend. The replay stopped in the second session, when every version had its 240 markets. In a replay Flagsmith still deals every market and judges the result exactly as in a live run. Only the prices are from the past, and no agent and no rehearsal saw those sessions.</p>
-            </details>
-            <details>
-              <summary>What is one unit of the experiment?</summary>
-              <p>One market: one asset in one five minute window. Its name is the identity Flagsmith randomises, so Flagsmith decides who trades it, records the exposure and counts the outcome. The runner has no say.</p>
             </details>
             <details>
               <summary>What if neither playbook beats the coin?</summary>
@@ -676,14 +460,6 @@
             <details>
               <summary>What stops an agent from starting or rolling out on its own?</summary>
               <p>The start and the rollout each need an approval code, which is a digest of what the person was shown. The arena's environment is protected, so the person also confirms on their own terminal by typing the environment's name. These approvals are a convention for an agent that follows its instructions. Against one that does not, keep the Flagsmith key out of its reach.</p>
-            </details>
-            <details>
-              <summary>Does Flagsmith lock a running experiment?</summary>
-              <p>Not when we tested Flagsmith Cloud on 27 November 2026. Its Admin API accepted a change of split, an edit to a version's value and the deletion of a version during a run. That is why the start writes a seal and the audit checks Flagsmith against it.</p>
-            </details>
-            <details>
-              <summary>What does it need to run?</summary>
-              <p>The arena needs the Flagsmith CLI 2.0, a Flagsmith organisation API key, Node 22.18 or newer, and Claude Code logged in for the two agents. The skill on its own needs the Flagsmith CLI 2.0 or later, Node 20 or later and git.</p>
             </details>
             <details id="privacy">
               <summary>What does this site record about me?</summary>
