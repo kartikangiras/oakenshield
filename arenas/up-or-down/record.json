@@ -1193,6 +1193,18 @@
         "code": "6d14043f10",
         "next": "finish --approve 6d14043f10"
       }
+    },
+    {
+      "at": "2026-11-29T12:56:03.916Z",
+      "step": "finish",
+      "line": {
+        "ok": true,
+        "status": "completed",
+        "serving": "control",
+        "checked": "10 of 10 test identities get control",
+        "removed": [],
+        "next": "Done. Tell the person what now ships and where the verdict is."
+      }
     }
   ]
 }
